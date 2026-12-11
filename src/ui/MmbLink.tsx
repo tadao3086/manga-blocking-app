@@ -175,6 +175,7 @@ export function MmbLinkSheet({ onClose, onChanged, toast }: { onClose: () => voi
       ) : (
         <div className="mmb-connect">
           <p className="hint">MANGA MASTER BASE を使っている人だけの設定です。つなぐと、画像ネームの下書きをファイルを保存せずに受け取れます。</p>
+          <p className="hint">※ つなげるのは、自分専用の MANGA MASTER BASE（しっかりコース）だけです。ログインなしの手軽コースでは、ファイル（書き出し・読み込み）で受け渡してください。</p>
           <ol className="mmb-steps">
             <li>MANGA MASTER BASE の「設定」→「MANGA BLOCKINGとの連携」で「連携コードを作る」</li>
             <li>「連携コードをコピー」を押す</li>

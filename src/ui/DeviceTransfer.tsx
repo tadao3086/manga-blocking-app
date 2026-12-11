@@ -234,6 +234,9 @@ export function DeviceSendSheet({
             ホームのいちばん下の「MANGA MASTER BASE
             とつなぐ」から、送る端末と受け取る端末の両方でつないでください。
           </p>
+          <p className="hint">
+            手軽コース（ログインなしの MANGA MASTER BASE）ではつなげません。その場合は、バックアップの書き出し・読み込みで運んでください。
+          </p>
           <button
             className="btn btn-primary device-wide"
             onClick={() => {
