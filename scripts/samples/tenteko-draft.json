@@ -1,0 +1,188 @@
+{
+  "format": "mmb-name-draft",
+  "version": 1,
+  "aspect": "9:16",
+  "characters": [
+    {
+      "id": "A",
+      "name": "ナツ",
+      "look": "見た目の特徴は決めていない（サンプル）"
+    },
+    {
+      "id": "B",
+      "name": "ハル",
+      "look": "見た目の特徴は決めていない（サンプル）"
+    }
+  ],
+  "pages": [
+    {
+      "page": 1,
+      "rows": [
+        {
+          "height": 1.15,
+          "panels": [
+            {
+              "note": "机でパソコンに向かうハル。ナツが頭をかきながらやって来る",
+              "figures": [
+                {
+                  "who": "B",
+                  "x": 0.27,
+                  "y": 0.62,
+                  "pose": "desk-work",
+                  "view": "side",
+                  "facing": "right",
+                  "size": 0.7
+                },
+                {
+                  "who": "A",
+                  "x": 0.76,
+                  "y": 0.6,
+                  "pose": "scratch-head",
+                  "view": "front3q",
+                  "facing": "left",
+                  "size": 0.85
+                }
+              ],
+              "bubbles": [
+                {
+                  "who": "A",
+                  "x": 0.6,
+                  "y": 0.18,
+                  "size": "s",
+                  "line": "いやぁ、\n今日は朝から"
+                },
+                {
+                  "who": "A",
+                  "x": 0.38,
+                  "y": 0.18,
+                  "size": "s",
+                  "line": "てんてこ舞い\nでして💦"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 1,
+          "panels": [
+            {
+              "note": "ナツがハルにスマホを見せる",
+              "figures": [
+                {
+                  "who": "B",
+                  "x": 0.24,
+                  "y": 0.64,
+                  "pose": "stand",
+                  "view": "front3q",
+                  "facing": "right",
+                  "size": 0.8
+                },
+                {
+                  "who": "A",
+                  "x": 0.66,
+                  "y": 0.64,
+                  "pose": "phone",
+                  "view": "front3q",
+                  "facing": "left",
+                  "size": 0.8
+                }
+              ],
+              "bubbles": [
+                {
+                  "who": "A",
+                  "x": 0.86,
+                  "y": 0.18,
+                  "size": "s",
+                  "line": "ほら、これ\n見てくださいよ"
+                }
+              ]
+            },
+            {
+              "note": "ナツのスマホのアップ。画面には予定がびっしり",
+              "parts": [
+                {
+                  "who": "A",
+                  "kind": "hand-grab",
+                  "x": 0.45,
+                  "y": 0.62
+                }
+              ],
+              "bubbles": [
+                {
+                  "who": "A",
+                  "x": 0.82,
+                  "y": 0.18,
+                  "size": "s",
+                  "line": "朝から\n5件もですよ…"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 1.35,
+          "panels": [
+            {
+              "note": "ハルの想像（吹き出しなし）。舞台で扇を持って華やかに舞うナツ",
+              "figures": [
+                {
+                  "who": "A",
+                  "x": 0.5,
+                  "y": 0.56,
+                  "pose": "open-arms",
+                  "view": "front",
+                  "size": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 0.95,
+          "panels": [
+            {
+              "note": "ハルがナツを指さして驚く。ナツはあわてて手を振る",
+              "figures": [
+                {
+                  "who": "B",
+                  "x": 0.72,
+                  "y": 0.52,
+                  "pose": "point",
+                  "view": "side",
+                  "facing": "left",
+                  "size": 0.9
+                },
+                {
+                  "who": "A",
+                  "x": 0.3,
+                  "y": 0.52,
+                  "pose": "surprise",
+                  "view": "front3q",
+                  "facing": "right",
+                  "size": 0.9
+                }
+              ],
+              "bubbles": [
+                {
+                  "who": "B",
+                  "shape": "jagged",
+                  "x": 0.88,
+                  "y": 0.22,
+                  "size": "m",
+                  "line": "いつから、\n踊り子に\nなったんですか⁉︎"
+                },
+                {
+                  "who": "A",
+                  "x": 0.1,
+                  "y": 0.22,
+                  "size": "m",
+                  "line": "そっちの\n“舞い”じゃ\nないです！"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

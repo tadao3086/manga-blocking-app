@@ -1,0 +1,575 @@
+{
+  "app": "manga-name-tool",
+  "appVersion": "1.1.2",
+  "exportedAt": "2026-12-10T15:23:13.311Z",
+  "from": "manga-master-base",
+  "project": {
+    "schemaVersion": 2,
+    "id": "prj_38a4b3b16575",
+    "name": "てんてこ舞い 第1話（サンプル）",
+    "createdAt": 1796916193310,
+    "updatedAt": 1796916193310,
+    "characters": [
+      {
+        "id": "chr_03c5504d1cfd",
+        "label": "A",
+        "name": "ナツ",
+        "look": "見た目の特徴は決めていない（サンプル）"
+      },
+      {
+        "id": "chr_e9c4a11a7991",
+        "label": "B",
+        "name": "ハル",
+        "look": "見た目の特徴は決めていない（サンプル）"
+      }
+    ],
+    "pageOrder": [
+      "pg_5babc8f4ea35"
+    ],
+    "pages": {
+      "pg_5babc8f4ea35": {
+        "id": "pg_5babc8f4ea35",
+        "aspectId": "9:16",
+        "width": 1000,
+        "height": 1778,
+        "panelIds": [
+          "pnl_47d0e069cdad",
+          "pnl_0320a66b977e",
+          "pnl_49827959cd8b",
+          "pnl_1a72776367a9",
+          "pnl_71b8d58d6d94"
+        ],
+        "layerOrder": [
+          "fig_145048e52e5e",
+          "fig_92e7e79fb128",
+          "fig_7dc049159ee2",
+          "fig_8f2118687c5e",
+          "prt_2ab4d0b33871",
+          "fig_389417462ef1",
+          "fig_3b2cf9b17eed",
+          "fig_2e80cd1e19f7",
+          "bub_67e5ae55ea2c",
+          "bub_5b320cbe4f8e",
+          "bub_69f28db85a5c",
+          "bub_167061e41955",
+          "bub_5440a87ab84f",
+          "bub_34a0ae89d139"
+        ]
+      }
+    },
+    "panels": {
+      "pnl_47d0e069cdad": {
+        "id": "pnl_47d0e069cdad",
+        "pageId": "pg_5babc8f4ea35",
+        "points": [
+          {
+            "x": 60,
+            "y": 70
+          },
+          {
+            "x": 940,
+            "y": 70
+          },
+          {
+            "x": 940,
+            "y": 470
+          },
+          {
+            "x": 60,
+            "y": 470
+          }
+        ],
+        "memberIds": [
+          "fig_145048e52e5e",
+          "fig_92e7e79fb128",
+          "bub_67e5ae55ea2c",
+          "bub_5b320cbe4f8e"
+        ],
+        "allowOverflow": false,
+        "locked": false,
+        "textName": "机でパソコンに向かうハル。ナツが頭をかきながらやって来る"
+      },
+      "pnl_0320a66b977e": {
+        "id": "pnl_0320a66b977e",
+        "pageId": "pg_5babc8f4ea35",
+        "points": [
+          {
+            "x": 510,
+            "y": 500
+          },
+          {
+            "x": 940,
+            "y": 500
+          },
+          {
+            "x": 940,
+            "y": 848
+          },
+          {
+            "x": 510,
+            "y": 848
+          }
+        ],
+        "memberIds": [
+          "fig_7dc049159ee2",
+          "fig_8f2118687c5e",
+          "bub_69f28db85a5c"
+        ],
+        "allowOverflow": false,
+        "locked": false,
+        "textName": "ナツがハルにスマホを見せる"
+      },
+      "pnl_49827959cd8b": {
+        "id": "pnl_49827959cd8b",
+        "pageId": "pg_5babc8f4ea35",
+        "points": [
+          {
+            "x": 60,
+            "y": 500
+          },
+          {
+            "x": 490,
+            "y": 500
+          },
+          {
+            "x": 490,
+            "y": 848
+          },
+          {
+            "x": 60,
+            "y": 848
+          }
+        ],
+        "memberIds": [
+          "prt_2ab4d0b33871",
+          "bub_167061e41955"
+        ],
+        "allowOverflow": false,
+        "locked": false,
+        "textName": "ナツのスマホのアップ。画面には予定がびっしり"
+      },
+      "pnl_1a72776367a9": {
+        "id": "pnl_1a72776367a9",
+        "pageId": "pg_5babc8f4ea35",
+        "points": [
+          {
+            "x": 60,
+            "y": 878
+          },
+          {
+            "x": 940,
+            "y": 878
+          },
+          {
+            "x": 940,
+            "y": 1348
+          },
+          {
+            "x": 60,
+            "y": 1348
+          }
+        ],
+        "memberIds": [
+          "fig_389417462ef1"
+        ],
+        "allowOverflow": false,
+        "locked": false,
+        "textName": "ハルの想像（吹き出しなし）。舞台で扇を持って華やかに舞うナツ"
+      },
+      "pnl_71b8d58d6d94": {
+        "id": "pnl_71b8d58d6d94",
+        "pageId": "pg_5babc8f4ea35",
+        "points": [
+          {
+            "x": 60,
+            "y": 1378
+          },
+          {
+            "x": 940,
+            "y": 1378
+          },
+          {
+            "x": 940,
+            "y": 1708
+          },
+          {
+            "x": 60,
+            "y": 1708
+          }
+        ],
+        "memberIds": [
+          "fig_3b2cf9b17eed",
+          "fig_2e80cd1e19f7",
+          "bub_5440a87ab84f",
+          "bub_34a0ae89d139"
+        ],
+        "allowOverflow": false,
+        "locked": false,
+        "textName": "ハルがナツを指さして驚く。ナツはあわてて手を振る"
+      }
+    },
+    "figures": {
+      "fig_145048e52e5e": {
+        "id": "fig_145048e52e5e",
+        "pageId": "pg_5babc8f4ea35",
+        "characterId": "chr_e9c4a11a7991",
+        "panelId": "pnl_47d0e069cdad",
+        "x": 297.6,
+        "y": 355.3333333333333,
+        "scale": 0.6533333333333333,
+        "rotation": 0,
+        "flipX": false,
+        "view": "side",
+        "framing": "full",
+        "pose": {
+          "preset": "desk-work",
+          "joints": {
+            "torso": 10,
+            "neck": 16,
+            "shoulderL": 14,
+            "elbowL": 74,
+            "shoulderR": 18,
+            "elbowR": 72,
+            "hipL": 85,
+            "kneeL": -85,
+            "hipR": 90,
+            "kneeR": -90,
+            "headTurn": 0,
+            "torsoLen": 1,
+            "thighLen": 1
+          }
+        },
+        "locked": false
+      },
+      "fig_92e7e79fb128": {
+        "id": "fig_92e7e79fb128",
+        "pageId": "pg_5babc8f4ea35",
+        "characterId": "chr_03c5504d1cfd",
+        "panelId": "pnl_47d0e069cdad",
+        "x": 728.8,
+        "y": 347.3333333333333,
+        "scale": 0.7933333333333333,
+        "rotation": 0,
+        "flipX": true,
+        "view": "front3q",
+        "framing": "full",
+        "pose": {
+          "preset": "scratch-head",
+          "joints": {
+            "torso": 0,
+            "neck": 0,
+            "shoulderL": 6,
+            "elbowL": 8,
+            "shoulderR": 133,
+            "elbowR": 106,
+            "hipL": 3,
+            "kneeL": -3,
+            "hipR": -3,
+            "kneeR": -2,
+            "headTurn": 0,
+            "torsoLen": 1,
+            "thighLen": 1
+          }
+        },
+        "locked": false
+      },
+      "fig_7dc049159ee2": {
+        "id": "fig_7dc049159ee2",
+        "pageId": "pg_5babc8f4ea35",
+        "characterId": "chr_e9c4a11a7991",
+        "panelId": "pnl_0320a66b977e",
+        "x": 613.2,
+        "y": 755.2,
+        "scale": 0.6496,
+        "rotation": 0,
+        "flipX": false,
+        "view": "front3q",
+        "framing": "full",
+        "pose": {
+          "preset": "stand",
+          "joints": {
+            "torso": 0,
+            "neck": 0,
+            "shoulderL": 6,
+            "elbowL": 8,
+            "shoulderR": -4,
+            "elbowR": 8,
+            "hipL": 3,
+            "kneeL": -3,
+            "hipR": -3,
+            "kneeR": -2,
+            "headTurn": 0,
+            "torsoLen": 1,
+            "thighLen": 1
+          }
+        },
+        "locked": false
+      },
+      "fig_8f2118687c5e": {
+        "id": "fig_8f2118687c5e",
+        "pageId": "pg_5babc8f4ea35",
+        "characterId": "chr_03c5504d1cfd",
+        "panelId": "pnl_0320a66b977e",
+        "x": 793.8,
+        "y": 755.2,
+        "scale": 0.6496,
+        "rotation": 0,
+        "flipX": true,
+        "view": "front3q",
+        "framing": "full",
+        "pose": {
+          "preset": "phone",
+          "joints": {
+            "torso": 0,
+            "neck": 22,
+            "shoulderL": 38,
+            "elbowL": 95,
+            "shoulderR": 42,
+            "elbowR": 92,
+            "hipL": 3,
+            "kneeL": -3,
+            "hipR": -3,
+            "kneeR": -2,
+            "headTurn": 0,
+            "torsoLen": 1,
+            "thighLen": 1
+          }
+        },
+        "locked": false
+      },
+      "fig_389417462ef1": {
+        "id": "fig_389417462ef1",
+        "pageId": "pg_5babc8f4ea35",
+        "characterId": "chr_03c5504d1cfd",
+        "panelId": "pnl_1a72776367a9",
+        "x": 500,
+        "y": 1185.0666666666666,
+        "scale": 1.0966666666666667,
+        "rotation": 0,
+        "flipX": false,
+        "view": "front",
+        "framing": "full",
+        "pose": {
+          "preset": "open-arms",
+          "joints": {
+            "torso": 0,
+            "neck": 0,
+            "shoulderL": 62,
+            "elbowL": 20,
+            "shoulderR": -62,
+            "elbowR": -20,
+            "hipL": 4,
+            "kneeL": 0,
+            "hipR": -4,
+            "kneeR": 0,
+            "headTurn": 0,
+            "torsoLen": 1,
+            "thighLen": 1
+          }
+        },
+        "locked": false
+      },
+      "fig_3b2cf9b17eed": {
+        "id": "fig_3b2cf9b17eed",
+        "pageId": "pg_5babc8f4ea35",
+        "characterId": "chr_e9c4a11a7991",
+        "panelId": "pnl_71b8d58d6d94",
+        "x": 693.6,
+        "y": 1580.3999999999999,
+        "scale": 0.693,
+        "rotation": 0,
+        "flipX": true,
+        "view": "side",
+        "framing": "full",
+        "pose": {
+          "preset": "point",
+          "joints": {
+            "torso": 0,
+            "neck": 0,
+            "shoulderL": 6,
+            "elbowL": 8,
+            "shoulderR": 88,
+            "elbowR": 0,
+            "hipL": 3,
+            "kneeL": -3,
+            "hipR": -3,
+            "kneeR": -2,
+            "headTurn": 0,
+            "torsoLen": 1,
+            "thighLen": 1
+          }
+        },
+        "locked": false
+      },
+      "fig_2e80cd1e19f7": {
+        "id": "fig_2e80cd1e19f7",
+        "pageId": "pg_5babc8f4ea35",
+        "characterId": "chr_03c5504d1cfd",
+        "panelId": "pnl_71b8d58d6d94",
+        "x": 324,
+        "y": 1580.3999999999999,
+        "scale": 0.693,
+        "rotation": 0,
+        "flipX": false,
+        "view": "front3q",
+        "framing": "full",
+        "pose": {
+          "preset": "surprise",
+          "joints": {
+            "torso": -18,
+            "neck": -12,
+            "shoulderL": 120,
+            "elbowL": -25,
+            "shoulderR": 140,
+            "elbowR": -20,
+            "hipL": -12,
+            "kneeL": -6,
+            "hipR": 8,
+            "kneeR": -10,
+            "headTurn": 0,
+            "torsoLen": 1,
+            "thighLen": 1
+          }
+        },
+        "locked": false
+      }
+    },
+    "bubbles": {
+      "bub_67e5ae55ea2c": {
+        "id": "bub_67e5ae55ea2c",
+        "pageId": "pg_5babc8f4ea35",
+        "panelId": "pnl_47d0e069cdad",
+        "shape": "ellipse",
+        "x": 533,
+        "y": 74,
+        "w": 110,
+        "h": 145,
+        "tail": {
+          "x": 726.4461430587517,
+          "y": 284.4072171399075
+        },
+        "tailType": "normal",
+        "flipX": false,
+        "speakerId": "chr_03c5504d1cfd",
+        "text": "",
+        "locked": false,
+        "dialogue": "いやぁ、\n今日は朝から"
+      },
+      "bub_5b320cbe4f8e": {
+        "id": "bub_5b320cbe4f8e",
+        "pageId": "pg_5babc8f4ea35",
+        "panelId": "pnl_47d0e069cdad",
+        "shape": "ellipse",
+        "x": 339.4,
+        "y": 74,
+        "w": 110,
+        "h": 145,
+        "tail": {
+          "x": 726.4461430587517,
+          "y": 284.4072171399075
+        },
+        "tailType": "normal",
+        "flipX": false,
+        "speakerId": "chr_03c5504d1cfd",
+        "text": "",
+        "locked": false,
+        "dialogue": "てんてこ舞い\nでして💦"
+      },
+      "bub_69f28db85a5c": {
+        "id": "bub_69f28db85a5c",
+        "pageId": "pg_5babc8f4ea35",
+        "panelId": "pnl_0320a66b977e",
+        "shape": "ellipse",
+        "x": 824.8,
+        "y": 504,
+        "w": 110,
+        "h": 145,
+        "tail": {
+          "x": 774.5980271966162,
+          "y": 701.3608491002049
+        },
+        "tailType": "normal",
+        "flipX": false,
+        "speakerId": "chr_03c5504d1cfd",
+        "text": "",
+        "locked": false,
+        "dialogue": "ほら、これ\n見てくださいよ"
+      },
+      "bub_167061e41955": {
+        "id": "bub_167061e41955",
+        "pageId": "pg_5babc8f4ea35",
+        "panelId": "pnl_49827959cd8b",
+        "shape": "ellipse",
+        "x": 357.59999999999997,
+        "y": 504,
+        "w": 110,
+        "h": 145,
+        "tail": {
+          "x": 275,
+          "y": 691.4
+        },
+        "tailType": "normal",
+        "flipX": false,
+        "speakerId": "chr_03c5504d1cfd",
+        "text": "",
+        "locked": false,
+        "dialogue": "朝から\n5件もですよ…"
+      },
+      "bub_5440a87ab84f": {
+        "id": "bub_5440a87ab84f",
+        "pageId": "pg_5babc8f4ea35",
+        "panelId": "pnl_71b8d58d6d94",
+        "shape": "jagged",
+        "x": 759.4,
+        "y": 1382,
+        "w": 150,
+        "h": 195,
+        "tail": {
+          "x": 668.3266078437883,
+          "y": 1527.1351268187873
+        },
+        "tailType": "normal",
+        "flipX": false,
+        "speakerId": "chr_e9c4a11a7991",
+        "text": "",
+        "locked": false,
+        "dialogue": "いつから、\n踊り子に\nなったんですか⁉︎"
+      },
+      "bub_34a0ae89d139": {
+        "id": "bub_34a0ae89d139",
+        "pageId": "pg_5babc8f4ea35",
+        "panelId": "pnl_71b8d58d6d94",
+        "shape": "ellipse",
+        "x": 73,
+        "y": 1382,
+        "w": 150,
+        "h": 195,
+        "tail": {
+          "x": 328.52617210832665,
+          "y": 1532.4618338925504
+        },
+        "tailType": "normal",
+        "flipX": false,
+        "speakerId": "chr_03c5504d1cfd",
+        "text": "",
+        "locked": false,
+        "dialogue": "そっちの\n“舞い”じゃ\nないです！"
+      }
+    },
+    "parts": {
+      "prt_2ab4d0b33871": {
+        "id": "prt_2ab4d0b33871",
+        "pageId": "pg_5babc8f4ea35",
+        "panelId": "pnl_49827959cd8b",
+        "characterId": "chr_03c5504d1cfd",
+        "kind": "hand-grab",
+        "x": 253.5,
+        "y": 715.76,
+        "scale": 1.4914285714285713,
+        "rotation": 0,
+        "flipX": false,
+        "locked": false
+      }
+    }
+  }
+}

@@ -1,0 +1,477 @@
+{
+  "format": "mmb-name-draft",
+  "version": 1,
+  "aspect": "9:16",
+  "characters": [
+    {
+      "id": "A",
+      "name": "ソラ",
+      "look": "見た目の特徴は決めていない（サンプル）"
+    },
+    {
+      "id": "B",
+      "name": "ジン",
+      "look": "見た目の特徴は決めていない（サンプル）"
+    },
+    {
+      "id": "C",
+      "name": "時計台のおばあさん",
+      "look": "見た目の特徴は決めていない（サンプル）"
+    }
+  ],
+  "pages": [
+    {
+      "page": 1,
+      "rows": [
+        {
+          "height": 1,
+          "panels": [
+            {
+              "note": "朝の空と町を見下ろす。空を走る自転車が小さく見える",
+              "camera": "high",
+              "figures": [
+                {
+                  "who": "A",
+                  "x": 0.68,
+                  "y": 0.45,
+                  "pose": "run",
+                  "view": "side",
+                  "facing": "left",
+                  "size": 0.35
+                }
+              ],
+              "bubbles": [
+                {
+                  "who": "narration",
+                  "shape": "rect",
+                  "x": 0.22,
+                  "y": 0.2,
+                  "size": "s",
+                  "line": "空飛ぶ自転車の配達便がある町。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 1,
+          "panels": [
+            {
+              "note": "配達所の前。ソラが自転車にまたがり、荷物を受け取る",
+              "figures": [
+                {
+                  "who": "A",
+                  "x": 0.35,
+                  "y": 0.6,
+                  "pose": "reach",
+                  "view": "side",
+                  "facing": "right",
+                  "size": 0.8
+                }
+              ],
+              "bubbles": [
+                {
+                  "who": "narration",
+                  "shape": "rect",
+                  "x": 0.84,
+                  "y": 0.2,
+                  "size": "s",
+                  "line": "時計台のおばあさんへ。\n正午までの速達。"
+                },
+                {
+                  "who": "A",
+                  "x": 0.68,
+                  "y": 0.42,
+                  "size": "m",
+                  "line": "まかせて、\nぜったい間に合わせるから！"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 1.2,
+          "panels": [
+            {
+              "note": "ソラが空へ飛び立つ（下から見上げる）",
+              "camera": "low",
+              "figures": [
+                {
+                  "who": "A",
+                  "x": 0.42,
+                  "y": 0.58,
+                  "pose": "jump",
+                  "view": "front3q",
+                  "facing": "right",
+                  "size": 1
+                }
+              ],
+              "bubbles": [
+                {
+                  "who": "A",
+                  "shape": "jagged",
+                  "x": 0.8,
+                  "y": 0.2,
+                  "size": "m",
+                  "line": "お届けものでーす！"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": 2,
+      "rows": [
+        {
+          "height": 1,
+          "panels": [
+            {
+              "note": "空を走るソラ。横にジンがすっと並ぶ",
+              "figures": [
+                {
+                  "who": "A",
+                  "x": 0.3,
+                  "y": 0.6,
+                  "pose": "run",
+                  "view": "side",
+                  "facing": "left",
+                  "size": 0.7
+                },
+                {
+                  "who": "B",
+                  "x": 0.68,
+                  "y": 0.6,
+                  "pose": "run",
+                  "view": "side",
+                  "facing": "left",
+                  "size": 0.7
+                }
+              ],
+              "bubbles": [
+                {
+                  "who": "B",
+                  "x": 0.86,
+                  "y": 0.2,
+                  "size": "m",
+                  "line": "その荷物、\n俺なら5分で届く。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 1,
+          "panels": [
+            {
+              "note": "ソラがむっとしてジンを見る",
+              "figures": [
+                {
+                  "who": "A",
+                  "x": 0.42,
+                  "y": 0.62,
+                  "pose": "stand",
+                  "view": "front3q",
+                  "facing": "right",
+                  "shot": "upper"
+                }
+              ],
+              "bubbles": [
+                {
+                  "who": "A",
+                  "x": 0.8,
+                  "y": 0.22,
+                  "size": "s",
+                  "line": "なにそれ、\n勝負ってこと？"
+                }
+              ]
+            },
+            {
+              "note": "ジンは前を向いたまま",
+              "figures": [
+                {
+                  "who": "B",
+                  "x": 0.5,
+                  "y": 0.62,
+                  "pose": "arms-crossed",
+                  "view": "front3q",
+                  "facing": "left",
+                  "size": 0.85
+                }
+              ],
+              "bubbles": [
+                {
+                  "who": "B",
+                  "x": 0.82,
+                  "y": 0.22,
+                  "size": "s",
+                  "line": "最速以外に\n意味はない。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 1.1,
+          "panels": [
+            {
+              "note": "2人が同時に加速する",
+              "figures": [
+                {
+                  "who": "A",
+                  "x": 0.35,
+                  "y": 0.62,
+                  "pose": "run",
+                  "view": "side",
+                  "facing": "left",
+                  "size": 0.8
+                },
+                {
+                  "who": "B",
+                  "x": 0.68,
+                  "y": 0.62,
+                  "pose": "run",
+                  "view": "side",
+                  "facing": "left",
+                  "size": 0.8
+                }
+              ],
+              "bubbles": [
+                {
+                  "who": "A",
+                  "shape": "jagged",
+                  "x": 0.14,
+                  "y": 0.22,
+                  "size": "m",
+                  "line": "負けないよっ！"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": 3,
+      "rows": [
+        {
+          "height": 1,
+          "panels": [
+            {
+              "note": "行く手に黒い雷雲（効果音：ゴロゴロ…）",
+              "figures": [
+                {
+                  "who": "A",
+                  "x": 0.72,
+                  "y": 0.75,
+                  "pose": "run",
+                  "view": "back3q",
+                  "facing": "left",
+                  "size": 0.35
+                },
+                {
+                  "who": "B",
+                  "x": 0.55,
+                  "y": 0.72,
+                  "pose": "run",
+                  "view": "back3q",
+                  "facing": "left",
+                  "size": 0.35
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 1,
+          "panels": [
+            {
+              "note": "ジンが迷わず雲の中へ突っこむ",
+              "figures": [
+                {
+                  "who": "B",
+                  "x": 0.42,
+                  "y": 0.6,
+                  "pose": "run",
+                  "view": "side",
+                  "facing": "left",
+                  "size": 0.8
+                }
+              ],
+              "bubbles": [
+                {
+                  "who": "B",
+                  "x": 0.82,
+                  "y": 0.2,
+                  "size": "s",
+                  "line": "突っ切る。"
+                }
+              ]
+            },
+            {
+              "note": "ソラが急ブレーキ。肩をすくめてひるむ",
+              "figures": [
+                {
+                  "who": "A",
+                  "x": 0.45,
+                  "y": 0.62,
+                  "pose": "surprise",
+                  "view": "front3q",
+                  "facing": "right",
+                  "shot": "upper"
+                }
+              ],
+              "bubbles": [
+                {
+                  "who": "A",
+                  "shape": "wavy",
+                  "x": 0.82,
+                  "y": 0.22,
+                  "size": "s",
+                  "line": "か、雷は\nムリ…"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 1.1,
+          "panels": [
+            {
+              "note": "ソラが地図を思い出し、横の道へ大きく曲がる",
+              "figures": [
+                {
+                  "who": "A",
+                  "x": 0.42,
+                  "y": 0.6,
+                  "pose": "run",
+                  "view": "front3q",
+                  "facing": "right",
+                  "size": 0.85
+                }
+              ],
+              "bubbles": [
+                {
+                  "who": "A",
+                  "x": 0.82,
+                  "y": 0.2,
+                  "size": "m",
+                  "line": "そうだ、\n風の通り道！"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": 4,
+      "rows": [
+        {
+          "height": 1.1,
+          "panels": [
+            {
+              "note": "時計台。正午の鐘（効果音：ゴーン）。ソラが荷物を差し出す",
+              "figures": [
+                {
+                  "who": "A",
+                  "x": 0.42,
+                  "y": 0.62,
+                  "pose": "reach",
+                  "view": "side",
+                  "facing": "left",
+                  "size": 0.8
+                },
+                {
+                  "who": "C",
+                  "x": 0.14,
+                  "y": 0.62,
+                  "pose": "stand",
+                  "view": "front3q",
+                  "facing": "right",
+                  "size": 0.7
+                }
+              ],
+              "bubbles": [
+                {
+                  "who": "A",
+                  "x": 0.78,
+                  "y": 0.2,
+                  "size": "m",
+                  "line": "お届けものでーす！"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 1,
+          "panels": [
+            {
+              "note": "ずぶぬれのジンが遅れて到着する",
+              "figures": [
+                {
+                  "who": "B",
+                  "x": 0.4,
+                  "y": 0.62,
+                  "pose": "depressed",
+                  "view": "front3q",
+                  "facing": "left",
+                  "size": 0.75
+                }
+              ],
+              "bubbles": [
+                {
+                  "who": "B",
+                  "shape": "dotted",
+                  "x": 0.82,
+                  "y": 0.24,
+                  "size": "m",
+                  "line": "……道を知ってるやつが\n速い、か。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "height": 1.1,
+          "panels": [
+            {
+              "note": "ソラが笑ってジンに手を振る。ジンは少しだけ笑う",
+              "figures": [
+                {
+                  "who": "A",
+                  "x": 0.66,
+                  "y": 0.62,
+                  "pose": "wave",
+                  "view": "front3q",
+                  "facing": "left",
+                  "size": 0.8
+                },
+                {
+                  "who": "B",
+                  "x": 0.3,
+                  "y": 0.62,
+                  "pose": "stand",
+                  "view": "front3q",
+                  "facing": "right",
+                  "size": 0.8
+                }
+              ],
+              "bubbles": [
+                {
+                  "who": "A",
+                  "x": 0.88,
+                  "y": 0.2,
+                  "size": "s",
+                  "line": "次も\n負けないよ！"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

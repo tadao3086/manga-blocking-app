@@ -1,0 +1,107 @@
+import { useEffect, type ReactNode } from 'react';
+import { Icon } from './Icon';
+
+/** 下から出るシート。右上の×で必ず閉じられる。背景タップでも閉じる */
+export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  return (
+    <div className="sheet-backdrop" onClick={onClose}>
+      <div className="sheet" role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()}>
+        <div className="sheet-head">
+          <h2>{title}</h2>
+          <button className="icon-btn" data-tour="sheet-close" onClick={onClose} aria-label="閉じる">
+            <Icon name="close" />
+          </button>
+        </div>
+        <div className="sheet-body">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+export function ConfirmSheet({
+  title,
+  message,
+  okLabel,
+  danger,
+  onOk,
+  onClose,
+}: {
+  title: string;
+  message: ReactNode;
+  okLabel: string;
+  danger?: boolean;
+  onOk: () => void;
+  onClose: () => void;
+}) {
+  return (
+    <Sheet title={title} onClose={onClose}>
+      <div className="confirm-msg">{message}</div>
+      <div className="sheet-actions">
+        <button className="btn" onClick={onClose}>
+          やめる
+        </button>
+        <button
+          data-tour="confirm-ok"
+          className={danger ? 'btn btn-danger' : 'btn btn-primary'}
+          onClick={() => {
+            onOk();
+            onClose();
+          }}
+        >
+          {okLabel}
+        </button>
+      </div>
+    </Sheet>
+  );
+}
+
+export function TextInputSheet({
+  title,
+  initial,
+  placeholder,
+  okLabel,
+  onOk,
+  onClose,
+}: {
+  title: string;
+  initial: string;
+  placeholder?: string;
+  okLabel: string;
+  onOk: (v: string) => void;
+  onClose: () => void;
+}) {
+  return (
+    <Sheet title={title} onClose={onClose}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          const v = (new FormData(e.currentTarget).get('v') as string).trim();
+          if (!v) return;
+          onOk(v);
+          onClose();
+        }}
+      >
+        <input className="text-input" name="v" defaultValue={initial} placeholder={placeholder} autoFocus maxLength={60} />
+        <div className="sheet-actions">
+          <button type="button" className="btn" onClick={onClose}>
+            やめる
+          </button>
+          <button type="submit" className="btn btn-primary">
+            {okLabel}
+          </button>
+        </div>
+      </form>
+    </Sheet>
+  );
+}
+
+/** 画面下に一瞬出るお知らせ */
+export function Toast({ text }: { text: string | null }) {
+  if (!text) return null;
+  return <div className="toast">{text}</div>;
+}

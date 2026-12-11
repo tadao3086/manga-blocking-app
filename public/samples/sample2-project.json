@@ -1,0 +1,592 @@
+{
+  "app": "manga-name-tool",
+  "appVersion": "1.4.0",
+  "exportedAt": "2026-12-07T13:13:05.921Z",
+  "project": {
+    "schemaVersion": 2,
+    "id": "prj_e3f0d27e65f0",
+    "name": "見本：今日からマンガ家",
+    "createdAt": 1796649185915,
+    "updatedAt": 1796649185915,
+    "characters": [
+      {
+        "id": "chr_9b51445e3235",
+        "label": "A",
+        "name": "DAOちゃん",
+        "look": "うさ耳、黒髪ロングで前髪の一部が白、白いポンポンのイヤリング"
+      },
+      {
+        "id": "chr_d415644315cb",
+        "label": "B",
+        "name": "そうた",
+        "look": "明るい金髪のくせっ毛、丸メガネ、オリーブ色のジャケットにクリーム色のパーカー、茶色のチェックのパンツ"
+      }
+    ],
+    "pageOrder": [
+      "pg_dfd07ce1b701"
+    ],
+    "pages": {
+      "pg_dfd07ce1b701": {
+        "id": "pg_dfd07ce1b701",
+        "aspectId": "9:16",
+        "width": 1000,
+        "height": 1778,
+        "panelIds": [
+          "pnl_598ccd244639",
+          "pnl_c054b1f83560",
+          "pnl_b872052b40fe",
+          "pnl_caf42f523cef",
+          "pnl_f14ae4b57cc7"
+        ],
+        "layerOrder": [
+          "fig_b313f3499249",
+          "fig_05f285632693",
+          "fig_1c8531f259ff",
+          "fig_efe55392dbb6",
+          "prt_7597d34cd666",
+          "fig_ba70294e62cc",
+          "fig_7fdf0630fbc7",
+          "fig_7aa058871435",
+          "bub_fc188d588f5b",
+          "bub_483758a7c20d",
+          "bub_b6828840d05e",
+          "bub_58bd4ae6d492",
+          "bub_1018713efb22",
+          "bub_c2f210b59ea2"
+        ]
+      }
+    },
+    "panels": {
+      "pnl_598ccd244639": {
+        "id": "pnl_598ccd244639",
+        "pageId": "pg_dfd07ce1b701",
+        "points": [
+          {
+            "x": 16.96712619300106,
+            "y": 21.229850746268653
+          },
+          {
+            "x": 979.8515376458113,
+            "y": 21.229850746268653
+          },
+          {
+            "x": 979.8515376458113,
+            "y": 459.6262686567164
+          },
+          {
+            "x": 16.96712619300106,
+            "y": 459.6262686567164
+          }
+        ],
+        "memberIds": [
+          "fig_b313f3499249",
+          "fig_05f285632693",
+          "bub_fc188d588f5b",
+          "bub_483758a7c20d"
+        ],
+        "allowOverflow": false,
+        "locked": false,
+        "textName": "部屋。Bはパソコンの前のいすに座り、右をふり向いてきょとん。Aは立って、頭の後ろに手をやってにこにこ。\nA「そうたくん、マンガ描いてみたいって言ってたよね？」\nA「わたし、いいもの見つけたんだ」"
+      },
+      "pnl_c054b1f83560": {
+        "id": "pnl_c054b1f83560",
+        "pageId": "pg_dfd07ce1b701",
+        "points": [
+          {
+            "x": 449.62884411452814,
+            "y": 480.85611940298503
+          },
+          {
+            "x": 979.8515376458113,
+            "y": 480.85611940298503
+          },
+          {
+            "x": 979.8515376458113,
+            "y": 854.5014925373134
+          },
+          {
+            "x": 449.62884411452814,
+            "y": 854.5014925373134
+          }
+        ],
+        "memberIds": [
+          "fig_1c8531f259ff",
+          "fig_efe55392dbb6",
+          "bub_b6828840d05e"
+        ],
+        "allowOverflow": false,
+        "locked": false,
+        "textName": "バストアップ。Aがスマホの画面を見せ、Bがのぞきこむ。\nA「これこれ」"
+      },
+      "pnl_b872052b40fe": {
+        "id": "pnl_b872052b40fe",
+        "pageId": "pg_dfd07ce1b701",
+        "points": [
+          {
+            "x": 16.96712619300106,
+            "y": 480.85611940298503
+          },
+          {
+            "x": 434.7826086956522,
+            "y": 480.85611940298503
+          },
+          {
+            "x": 434.7826086956522,
+            "y": 854.5014925373134
+          },
+          {
+            "x": 16.96712619300106,
+            "y": 854.5014925373134
+          }
+        ],
+        "memberIds": [
+          "prt_7597d34cd666",
+          "bub_58bd4ae6d492"
+        ],
+        "allowOverflow": false,
+        "locked": false,
+        "textName": "Aの手とスマホのアップ。画面は白いまま。\nA「コマを割って、人形を置くだけ。絵はAIが描いてくれるの」"
+      },
+      "pnl_caf42f523cef": {
+        "id": "pnl_caf42f523cef",
+        "pageId": "pg_dfd07ce1b701",
+        "points": [
+          {
+            "x": 16.96712619300106,
+            "y": 874.6698507462686
+          },
+          {
+            "x": 979.8515376458113,
+            "y": 874.6698507462686
+          },
+          {
+            "x": 979.8515376458113,
+            "y": 1392.678208955224
+          },
+          {
+            "x": 16.96712619300106,
+            "y": 1392.678208955224
+          }
+        ],
+        "memberIds": [
+          "fig_ba70294e62cc"
+        ],
+        "allowOverflow": false,
+        "locked": false,
+        "textName": "Bの想像のシーン（コマのふちはもくもくの想像の形）。ベレー帽をかぶり、ペンを持ってドヤ顔のB。まわりに原稿の山とキラキラ。セリフなし。"
+      },
+      "pnl_f14ae4b57cc7": {
+        "id": "pnl_f14ae4b57cc7",
+        "pageId": "pg_dfd07ce1b701",
+        "points": [
+          {
+            "x": 16.96712619300106,
+            "y": 1411.7850746268655
+          },
+          {
+            "x": 979.8515376458113,
+            "y": 1411.7850746268655
+          },
+          {
+            "x": 979.8515376458113,
+            "y": 1759.9546268656713
+          },
+          {
+            "x": 16.96712619300106,
+            "y": 1759.9546268656713
+          }
+        ],
+        "memberIds": [
+          "fig_7fdf0630fbc7",
+          "fig_7aa058871435",
+          "bub_1018713efb22",
+          "bub_c2f210b59ea2"
+        ],
+        "allowOverflow": false,
+        "locked": false,
+        "textName": "我にかえったBが、自分を指さしてあせって驚く（汗）。Aはにっこりして、Bを指さす。\nB「えっ…ボクにも描けるの！？」\nA「今日から、そうたくんもマンガ家だよ」"
+      }
+    },
+    "figures": {
+      "fig_b313f3499249": {
+        "id": "fig_b313f3499249",
+        "pageId": "pg_dfd07ce1b701",
+        "characterId": "chr_d415644315cb",
+        "panelId": "pnl_598ccd244639",
+        "x": 139.90285601266663,
+        "y": 449.3796047381184,
+        "scale": 1.9931878296957422,
+        "rotation": 0,
+        "flipX": false,
+        "view": "front3q",
+        "framing": "custom",
+        "pose": {
+          "preset": "sit-chair",
+          "joints": {
+            "torso": 0,
+            "neck": 0,
+            "shoulderL": 22,
+            "elbowL": 55,
+            "shoulderR": 18,
+            "elbowR": 60,
+            "hipL": 85,
+            "kneeL": -85,
+            "hipR": 90,
+            "kneeR": -90,
+            "headTurn": 0,
+            "torsoLen": 1,
+            "thighLen": 1
+          }
+        },
+        "locked": false,
+        "crop": {
+          "top": null,
+          "bottom": 0.02
+        }
+      },
+      "fig_05f285632693": {
+        "id": "fig_05f285632693",
+        "pageId": "pg_dfd07ce1b701",
+        "characterId": "chr_9b51445e3235",
+        "panelId": "pnl_598ccd244639",
+        "x": 790.8455475479138,
+        "y": 245.68635717081858,
+        "scale": 1.2997988013037194,
+        "rotation": 0,
+        "flipX": true,
+        "view": "front3q",
+        "framing": "full",
+        "pose": {
+          "preset": "scratch-head",
+          "joints": {
+            "torso": 0,
+            "neck": 0,
+            "shoulderL": 6,
+            "elbowL": 8,
+            "shoulderR": 133,
+            "elbowR": 106,
+            "hipL": 3,
+            "kneeL": -3,
+            "hipR": -3,
+            "kneeR": -2,
+            "headTurn": 0,
+            "torsoLen": 1,
+            "thighLen": 1
+          }
+        },
+        "locked": false
+      },
+      "fig_1c8531f259ff": {
+        "id": "fig_1c8531f259ff",
+        "pageId": "pg_dfd07ce1b701",
+        "characterId": "chr_d415644315cb",
+        "panelId": "pnl_c054b1f83560",
+        "x": 568.1552856428777,
+        "y": 785.000378966689,
+        "scale": 1.6371785335968538,
+        "rotation": 0,
+        "flipX": false,
+        "view": "side",
+        "framing": "custom",
+        "pose": {
+          "preset": "peek",
+          "joints": {
+            "torso": 28,
+            "neck": 18,
+            "shoulderL": -61,
+            "elbowL": 101,
+            "shoulderR": -58,
+            "elbowR": 102,
+            "hipL": -6,
+            "kneeL": -3,
+            "hipR": -10,
+            "kneeR": -2,
+            "headTurn": 0,
+            "torsoLen": 1,
+            "thighLen": 1
+          }
+        },
+        "locked": false,
+        "crop": {
+          "top": null,
+          "bottom": 0.02
+        }
+      },
+      "fig_efe55392dbb6": {
+        "id": "fig_efe55392dbb6",
+        "pageId": "pg_dfd07ce1b701",
+        "characterId": "chr_9b51445e3235",
+        "panelId": "pnl_c054b1f83560",
+        "x": 916.02466997785,
+        "y": 875.7682583984599,
+        "scale": 1.698794469861747,
+        "rotation": 0,
+        "flipX": true,
+        "view": "side",
+        "framing": "custom",
+        "pose": {
+          "preset": "show-phone",
+          "joints": {
+            "torso": 0,
+            "neck": 0,
+            "shoulderL": 6,
+            "elbowL": 8,
+            "shoulderR": 72,
+            "elbowR": 28,
+            "hipL": 3,
+            "kneeL": -3,
+            "hipR": -3,
+            "kneeR": -2,
+            "headTurn": 0,
+            "torsoLen": 1,
+            "thighLen": 1
+          }
+        },
+        "locked": false,
+        "crop": {
+          "top": null,
+          "bottom": 0.02
+        }
+      },
+      "fig_ba70294e62cc": {
+        "id": "fig_ba70294e62cc",
+        "pageId": "pg_dfd07ce1b701",
+        "characterId": "chr_d415644315cb",
+        "panelId": "pnl_caf42f523cef",
+        "x": 498.40933191940616,
+        "y": 1378.3006260476511,
+        "scale": 2.796736918422961,
+        "rotation": 0,
+        "flipX": false,
+        "view": "front",
+        "framing": "custom",
+        "pose": {
+          "preset": "hands-hips",
+          "joints": {
+            "torso": 0,
+            "neck": 0,
+            "shoulderL": 45,
+            "elbowL": -115,
+            "shoulderR": -45,
+            "elbowR": 115,
+            "hipL": 4,
+            "kneeL": 0,
+            "hipR": -4,
+            "kneeR": 0,
+            "headTurn": 0,
+            "torsoLen": 1,
+            "thighLen": 1
+          }
+        },
+        "locked": false,
+        "crop": {
+          "top": null,
+          "bottom": 0.02
+        }
+      },
+      "fig_7fdf0630fbc7": {
+        "id": "fig_7fdf0630fbc7",
+        "pageId": "pg_dfd07ce1b701",
+        "characterId": "chr_d415644315cb",
+        "panelId": "pnl_f14ae4b57cc7",
+        "x": 319.2887615959412,
+        "y": 1743.8830969493245,
+        "scale": 1.5395103038901574,
+        "rotation": 0,
+        "flipX": false,
+        "view": "front3q",
+        "framing": "custom",
+        "pose": {
+          "preset": "point-self",
+          "joints": {
+            "torso": -6,
+            "neck": 0,
+            "shoulderL": 6,
+            "elbowL": 8,
+            "shoulderR": 40,
+            "elbowR": 128,
+            "hipL": 3,
+            "kneeL": -3,
+            "hipR": -3,
+            "kneeR": -2,
+            "headTurn": 0,
+            "torsoLen": 1,
+            "thighLen": 1
+          }
+        },
+        "locked": false,
+        "crop": {
+          "top": null,
+          "bottom": 0.02
+        }
+      },
+      "fig_7aa058871435": {
+        "id": "fig_7aa058871435",
+        "pageId": "pg_dfd07ce1b701",
+        "characterId": "chr_9b51445e3235",
+        "panelId": "pnl_f14ae4b57cc7",
+        "x": 686.1180880488923,
+        "y": 1751.8168405090123,
+        "scale": 1.582967574189354,
+        "rotation": 0,
+        "flipX": true,
+        "view": "side",
+        "framing": "custom",
+        "pose": {
+          "preset": "point",
+          "joints": {
+            "torso": 0,
+            "neck": 0,
+            "shoulderL": 6,
+            "elbowL": 8,
+            "shoulderR": 88,
+            "elbowR": 0,
+            "hipL": 3,
+            "kneeL": -3,
+            "hipR": -3,
+            "kneeR": -2,
+            "headTurn": 0,
+            "torsoLen": 1,
+            "thighLen": 1
+          }
+        },
+        "locked": false,
+        "crop": {
+          "top": null,
+          "bottom": 0.02
+        }
+      }
+    },
+    "bubbles": {
+      "bub_fc188d588f5b": {
+        "id": "bub_fc188d588f5b",
+        "pageId": "pg_dfd07ce1b701",
+        "panelId": "pnl_598ccd244639",
+        "shape": "ellipse",
+        "x": 455.9915164369035,
+        "y": 37.15223880597014,
+        "w": 180.27571580063628,
+        "h": 137.99402985074624,
+        "tail": {
+          "x": 747.2219934850949,
+          "y": 101.43902344221681
+        },
+        "tailType": "normal",
+        "flipX": false,
+        "speakerId": "chr_9b51445e3235",
+        "text": "",
+        "locked": false
+      },
+      "bub_483758a7c20d": {
+        "id": "bub_483758a7c20d",
+        "pageId": "pg_dfd07ce1b701",
+        "panelId": "pnl_598ccd244639",
+        "shape": "ellipse",
+        "x": 265.1113467656416,
+        "y": 37.15223880597014,
+        "w": 185.5779427359491,
+        "h": 137.99402985074624,
+        "tail": {
+          "x": 357.90031813361617,
+          "y": 175.1462686567164
+        },
+        "tailType": "none",
+        "flipX": false,
+        "speakerId": "chr_9b51445e3235",
+        "text": "",
+        "locked": false
+      },
+      "bub_b6828840d05e": {
+        "id": "bub_b6828840d05e",
+        "pageId": "pg_dfd07ce1b701",
+        "panelId": "pnl_c054b1f83560",
+        "shape": "ellipse",
+        "x": 731.7073170731708,
+        "y": 490.40955223880593,
+        "w": 118.76988335100742,
+        "h": 87.04238805970148,
+        "tail": {
+          "x": 873.5122563910363,
+          "y": 621.1538438706918
+        },
+        "tailType": "normal",
+        "flipX": false,
+        "speakerId": "chr_9b51445e3235",
+        "text": "",
+        "locked": false
+      },
+      "bub_58bd4ae6d492": {
+        "id": "bub_58bd4ae6d492",
+        "pageId": "pg_dfd07ce1b701",
+        "panelId": "pnl_b872052b40fe",
+        "shape": "ellipse",
+        "x": 302.2269353128314,
+        "y": 490.40955223880593,
+        "w": 127.25344644750795,
+        "h": 132.68656716417908,
+        "tail": {
+          "x": 349.9469777306469,
+          "y": 636.8955223880596
+        },
+        "tailType": "normal",
+        "flipX": false,
+        "speakerId": "chr_9b51445e3235",
+        "text": "",
+        "locked": false
+      },
+      "bub_1018713efb22": {
+        "id": "bub_1018713efb22",
+        "pageId": "pg_dfd07ce1b701",
+        "panelId": "pnl_f14ae4b57cc7",
+        "shape": "ellipse",
+        "x": 29.692470837751856,
+        "y": 1424.5229850746268,
+        "w": 125.13255567338283,
+        "h": 93.41134328358208,
+        "tail": {
+          "x": 245.64858546359406,
+          "y": 1540.2645022968195
+        },
+        "tailType": "normal",
+        "flipX": false,
+        "speakerId": "chr_d415644315cb",
+        "text": "",
+        "locked": false
+      },
+      "bub_c2f210b59ea2": {
+        "id": "bub_c2f210b59ea2",
+        "pageId": "pg_dfd07ce1b701",
+        "panelId": "pnl_f14ae4b57cc7",
+        "shape": "ellipse",
+        "x": 795.3340402969247,
+        "y": 1424.5229850746268,
+        "w": 171.79215270413573,
+        "h": 101.90328358208954,
+        "tail": {
+          "x": 741.1074903026164,
+          "y": 1540.5734362861574
+        },
+        "tailType": "normal",
+        "flipX": false,
+        "speakerId": "chr_9b51445e3235",
+        "text": "",
+        "locked": false
+      }
+    },
+    "parts": {
+      "prt_7597d34cd666": {
+        "id": "prt_7597d34cd666",
+        "pageId": "pg_dfd07ce1b701",
+        "panelId": "pnl_b872052b40fe",
+        "characterId": "chr_9b51445e3235",
+        "kind": "hand-grab",
+        "x": 184.09331919406154,
+        "y": 705.0433432835821,
+        "scale": 2.4,
+        "rotation": 0,
+        "flipX": false,
+        "locked": false
+      }
+    }
+  }
+}
