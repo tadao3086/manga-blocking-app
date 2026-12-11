@@ -21,6 +21,7 @@ import { ConfirmSheet, Sheet, TextInputSheet } from './Sheet';
 import { MmbInboxCard, MmbLinkSheet, useMmbInbox } from './MmbLink';
 import { DeviceInboxCard, useDeviceBox } from './DeviceTransfer';
 import { SAMPLE_PROJECT_FILES, isSampleProject, sampleFromRaw } from '../core/samples';
+import { addDefaultPuppets } from '../core/puppets';
 
 export function HomeScreen({ toast }: { toast: (t: string) => void }) {
   const [projects, setProjects] = useState<ProjectDoc[] | null>(null);
@@ -344,7 +345,8 @@ export function HomeScreen({ toast }: { toast: (t: string) => void }) {
           okLabel="作成"
           onClose={() => setSheet(null)}
           onOk={async (name) => {
-            const doc = createProject(name);
+            // パペットマン2人を、最初から登録しておく
+            const doc = addDefaultPuppets(createProject(name));
             await saveProject(doc);
             navigate({ name: 'project', projectId: doc.id });
           }}

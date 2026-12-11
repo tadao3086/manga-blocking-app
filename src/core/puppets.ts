@@ -2,6 +2,9 @@
 // 最初から入っているオリジナルキャラ「パペットマン」（3アプリ共通・配布版）
 // 顔を描かない役者キャラ。だれの話にも使える。ID は3アプリで同じ（CHARACTER BASE → MMB の参照がつながるように）
 // ============================================================
+import { addCharacter, updateCharacter } from './ops';
+import type { ProjectDoc } from './types';
+
 export interface PuppetChar {
   id: string;
   name: string;
@@ -56,3 +59,14 @@ export const PUPPETS: PuppetChar[] = [
     },
   },
 ];
+
+// ---------------- MANGA BLOCKING：新しい作品には、最初から2人を登録しておく（2026-12-12 本人が決定） ----------------
+
+/** まだ登録されていないパペットマンを、A・B… の順で登録する（使わないときは、キャラ登録から消せる） */
+export function addDefaultPuppets(doc: ProjectDoc): ProjectDoc {
+  for (const p of PUPPETS) {
+    if (doc.characters.some((c) => c.name === p.name)) continue;
+    updateCharacter(doc, addCharacter(doc, p.name), { look: p.look });
+  }
+  return doc;
+}

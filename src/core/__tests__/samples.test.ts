@@ -23,3 +23,14 @@ describe('サンプル作品', () => {
     expect(isSampleProject({})).toBe(false);
   });
 });
+
+describe('最初から登録されているキャラ', () => {
+  it('新しい作品には、パペットマン2人が A・B で入り、二重には入らない', async () => {
+    const { createProject } = await import('../ops');
+    const { addDefaultPuppets } = await import('../puppets');
+    const d = addDefaultPuppets(createProject('テスト'));
+    expect(d.characters.map((c) => `${c.label}${c.name}`)).toEqual(['Aパペットマン', 'Bパペットマン（女の子Ver.）']);
+    expect(d.characters.every((c) => c.look && c.look.length <= 80)).toBe(true);
+    expect(addDefaultPuppets(d).characters).toHaveLength(2);
+  });
+});
