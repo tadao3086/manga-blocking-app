@@ -11,6 +11,7 @@ import { FigureShape } from '../render/FigureShape';
 import type { ProjectStore } from '../state/projectStore';
 import { Icon } from './Icon';
 import { CbPastePanel } from './CbPaste';
+import { PUPPETS } from '../core/puppets';
 import { ConfirmSheet, Sheet } from './Sheet';
 
 /** 小さな人物の見本 */
@@ -254,6 +255,41 @@ export function CharacterManageSheet({ store, onClose, toast }: { store: Project
           }}
         />
       )}
+      <h3 className="sheet-sub">最初から入っているキャラ</h3>
+      <div className="puppet-list">
+        {PUPPETS.map((p) => {
+          const has = chars.some((c) => c.name === p.name);
+          return (
+            <div key={p.id} className="puppet-card">
+              <img src={p.sheet} alt={`${p.name}の設定画`} loading="lazy" />
+              <div className="puppet-body">
+                <strong>{p.name}</strong>
+                <small>顔を描かない、どんな話にも使える役者キャラ</small>
+                <div className="puppet-actions">
+                  <button
+                    className={`btn btn-small ${has ? '' : 'btn-primary'}`}
+                    disabled={has}
+                    onClick={() => {
+                      store.update((d) => {
+                        const id = addCharacter(d, p.name);
+                        updateCharacter(d, id, { look: p.look });
+                      });
+                      refresh();
+                      toast?.(`${p.name}を登録しました`);
+                    }}
+                  >
+                    {has ? '登録済み' : 'この作品に登録'}
+                  </button>
+                  <a className="btn btn-small" href={p.sheet} download={`${p.name} 設定画.jpg`}>
+                    設定画を保存
+                  </a>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <p className="hint">設定画は、ChatGPT に画像ネームを渡すときの「キャラクター参照画像」として添付します。</p>
       <div className="char-list">
         {chars.map((c) => (
           <div key={c.id} className="char-row">
@@ -312,7 +348,7 @@ export function CharacterManageSheet({ store, onClose, toast }: { store: Project
           refresh();
         }}
       >
-        <input className="text-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="キャラの名前（例：DAOちゃん）" maxLength={30} />
+        <input className="text-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="キャラの名前（例：ミナ）" maxLength={30} />
         <button type="submit" className="btn btn-primary" disabled={!name.trim()}>
           追加
         </button>

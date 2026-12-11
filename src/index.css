@@ -861,3 +861,14 @@ button:disabled { opacity: 0.35; cursor: default; }
 .sample-card-small { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; font-size: 13px; color: var(--muted); padding: 8px 12px; }
 .sample-badge { display: inline-block; font-size: 11px; font-weight: 700; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 6px; margin-right: 6px; vertical-align: 1px; }
 .sample-add { display: block; margin: 8px auto 0; background: none; border: 0; color: var(--accent); font-size: 13px; text-decoration: underline; padding: 8px; }
+
+/* 最初から入っているキャラ（パペットマン） */
+.puppet-list { display: grid; gap: 10px; margin-bottom: 6px; }
+.puppet-card { display: flex; gap: 12px; align-items: center; padding: 10px; border: 1px solid var(--line, #ddd); border-radius: 12px; background: var(--card, #fff); }
+.puppet-card img { width: 72px; height: 96px; object-fit: cover; object-position: top left; border-radius: 8px; border: 1px solid var(--line, #ddd); background: #fff; flex: none; }
+.puppet-body { display: grid; gap: 4px; min-width: 0; }
+.puppet-body small { color: var(--muted, #666); }
+.puppet-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.puppet-export { display: flex; gap: 10px; align-items: center; margin: 6px 0; font-size: 14px; }
+.puppet-export img { width: 48px; height: 64px; object-fit: cover; object-position: top left; border-radius: 6px; border: 1px solid var(--line, #ddd); background: #fff; }
+.puppet-actions a.btn, .puppet-export a.btn { text-decoration: none; color: inherit; }

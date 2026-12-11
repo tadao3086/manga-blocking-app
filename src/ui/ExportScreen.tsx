@@ -13,6 +13,7 @@ import { loadLink, loadOrigins, mmbSend } from '../core/mmbLink';
 import { shareOrDownload } from '../export/share';
 import { useProject, type ProjectStore } from '../state/projectStore';
 import { Icon } from './Icon';
+import { PUPPETS } from '../core/puppets';
 import { TutorialBand } from './TutorialBand';
 import { signal } from './lessonSignals';
 import { goBack, navigate, type Route } from './router';
@@ -373,6 +374,21 @@ export function ExportScreen({
                 {total > ATTACH_LIMIT ? `　→ ${ATTACH_LIMIT}個を超えています。チェックを外してください` : ''}
               </small>
             </div>
+            {PUPPETS.filter((p) => doc.characters.some((c) => c.name === p.name)).map((p) => {
+              const c = doc.characters.find((x) => x.name === p.name)!;
+              return (
+                <div key={p.id} className="puppet-export">
+                  <img src={p.sheet} alt="" />
+                  <span>
+                    {c.label}：{p.name}の参照画像（設定画）
+                    <br />
+                    <a className="btn btn-small" href={p.sheet} download={`ref-${c.label} ${p.name}.jpg`}>
+                      設定画を保存
+                    </a>
+                  </span>
+                </div>
+              );
+            })}
             <p className="hint">ページ全体の画像は必ず入れます。コマごとの画像は予備なので、細かいコマを優先して選んであります。参照画像は最初に添付し、ファイル名は「ref-A」のようにキャラIDで始めてください。</p>
             <button className="btn btn-primary wide" disabled={pickedList.length === 0} onClick={() => void save(pickedList)}>
               <Icon name="download" size={18} /> 選んだ画像{pickedList.length}枚を書き出す（保存・共有）
