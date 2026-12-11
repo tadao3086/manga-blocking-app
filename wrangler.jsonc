@@ -1,6 +1,6 @@
 {
   // Cloudflare Workers で静的ファイル（dist）を配信するだけの設定。サーバー処理・DBは使わない
-  "name": "manga-blocking",
+  "name": "manga-blocking-app",
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./dist"
