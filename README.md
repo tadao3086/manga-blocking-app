@@ -1,5 +1,7 @@
 # MANGA BLOCKING
 
+<p align="center"><img src="public/samples/sample-tsukuru-result.jpg" width="260" alt="サンプルマンガ「作る側へ」"></p>
+
 画像生成AI（ChatGPT など）でマンガを作画するための「画像ネーム」（コマ割り・関節で動く人型・吹き出し）を作るアプリです。
 iPhone を中心に、Mac でも使えます。作品は、あなたの端末の中にだけ保存されます。アプリの中では AI で絵を作りません。
 

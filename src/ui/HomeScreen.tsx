@@ -43,13 +43,13 @@ export function HomeScreen({ toast }: { toast: (t: string) => void }) {
     setSampleBusy(true);
     try {
       const now = Date.now();
-      // 上から A（空とぶ配達便）→ B（てんてこ舞い）の順に並ぶよう、Aを新しくする
+      // 先頭のファイルがいちばん上に並ぶよう、先頭ほど新しくする
       for (let i = SAMPLE_PROJECT_FILES.length - 1; i >= 0; i--) {
         const res = await fetch(SAMPLE_PROJECT_FILES[i]);
         if (!res.ok) throw new Error('fetch');
         await saveProject(sampleFromRaw(await res.json(), now + (SAMPLE_PROJECT_FILES.length - 1 - i)));
       }
-      toast('サンプル作品を2つ入れました');
+      toast('サンプル作品「作る側へ」を入れました');
       reload();
     } catch {
       toast('サンプルを読み込めませんでした（通信を確かめてください）');
@@ -175,7 +175,7 @@ export function HomeScreen({ toast }: { toast: (t: string) => void }) {
         {projects && projects.length === 0 && (
           <div className="sample-card">
             <strong>はじめてなら、サンプル作品で試せます</strong>
-            <p>コマ割り・人物・吹き出し（セリフ入り）までできた見本を2つ入れます。書き出しや作画AIへの渡し方を、そのまま試せます。いらなくなったら、ボタン1つでまとめて消せます。</p>
+            <p>コマ割り・人物・吹き出し（セリフ入り）までできた見本「作る側へ」（1ページ・4コマ）を入れます。書き出しや作画AIへの渡し方を、そのまま試せます。いらなくなったら、ボタン1つでまとめて消せます。</p>
             <div className="sample-actions">
               <button className="btn btn-small btn-primary" disabled={sampleBusy} onClick={() => void addSamples()}>
                 サンプル作品で試す
@@ -210,7 +210,7 @@ export function HomeScreen({ toast }: { toast: (t: string) => void }) {
         </button>
         {projects && projects.length > 0 && !projects.some(isSampleProject) && (
           <button className="text-link sample-add" disabled={sampleBusy} onClick={() => void addSamples()}>
-            サンプル作品を入れる（2つ）
+            サンプル作品を入れる
           </button>
         )}
         <p className="footnote">

@@ -13,7 +13,7 @@ const SLIDES = [
   {
     title: '人形を置いて、ネームを作る',
     body: 'コマを割って、パペットマン（関節で動く人形）を置くだけ。絵が苦手でも大丈夫。',
-    img: '/samples/sample1-name.png',
+    img: '/samples/sample-tsukuru-name.png',
   },
   {
     title: 'ChatGPTに渡す',
@@ -23,7 +23,7 @@ const SLIDES = [
   {
     title: 'マンガが完成！',
     body: '人形の位置やポーズのとおりに、ChatGPTがキャラを描いてくれます。',
-    img: '/samples/sample1-result.jpg',
+    img: '/samples/sample-tsukuru-result.jpg',
   },
 ] as const;
 
@@ -76,7 +76,7 @@ export function Welcome({ onDone }: { onDone: (startCourse: CourseId | null) => 
               <div className="welcome-flow" aria-hidden="true">
                 <div className="flow-row">
                   <span className="flow-tile">
-                    <img src="/samples/sample1-name.png" alt="" />
+                    <img src="/samples/sample-tsukuru-name.png" alt="" />
                     画像ネーム
                   </span>
                   <span className="flow-tile">
