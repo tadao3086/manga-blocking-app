@@ -29,7 +29,7 @@ const SLIDES = [
 
 const CHOICES: { label: string; sub: string; course: CourseId | null }[] = [
   { label: 'はじめて', sub: '操作のきほんから覚えたい', course: 'common' },
-  { label: '少しやったことがある', sub: '見本をまねして1ページ作りたい', course: 'sample' },
+  { label: '少しやったことがある', sub: 'コマ割りとページの操作を練習したい', course: 'panel' },
   { label: 'すぐ作りたい', sub: 'チュートリアルはあとで', course: null },
 ];
 

@@ -135,7 +135,7 @@ export function HomeScreen({ toast }: { toast: (t: string) => void }) {
                 <span className="tut-progress" aria-hidden="true">
                   <i style={{ width: `${(n / COURSES.length) * 100}%` }} />
                 </span>
-                <small>{n === COURSES.length ? '全部できた！いつでも復習できます' : recommend && !done.has(recommend) ? `おすすめ：「${courseById(recommend).name}」から` : '基本の操作を素材ごとに練習 → 見本をまねして1ページ作る'}</small>
+                <small>{n === COURSES.length ? '全部できた！いつでも復習できます' : recommend && !done.has(recommend) ? `おすすめ：「${courseById(recommend).name}」から` : '基本の操作を素材ごとに練習（人物・パーツ・吹き出し・コマ・ページ）'}</small>
               </span>
             </button>
           );

@@ -7,8 +7,8 @@ import type { ProjectDoc } from '../types';
 const ctx = (doc: ProjectDoc, base: ProjectDoc, signals: string[] = []): LessonCtx => ({ doc, base, signals: new Set(signals) });
 
 describe('基礎チュートリアル', () => {
-  it('コース一覧：共通・人物・パーツ・吹き出し・見本は始められる', () => {
-    expect(COURSES.filter((c) => c.create).map((c) => c.id)).toEqual(['common', 'figure', 'part', 'bubble', 'panel', 'page', 'sample']);
+  it('コース一覧：共通・人物・パーツ・吹き出し・コマ・ページ（見本コースは配布版で削除）', () => {
+    expect(COURSES.filter((c) => c.create).map((c) => c.id)).toEqual(['common', 'figure', 'part', 'bubble', 'panel', 'page']);
   });
 
   it('共通の操作：合図と作品の変化で判定する', () => {
@@ -104,18 +104,6 @@ describe('基礎チュートリアル', () => {
       doc = produce(doc, fn);
       expect(st.done(ctx(doc, base))).toBe(true);
     }
-  });
-});
-
-describe('見本をまねして作ろう（チェックリスト）', () => {
-  it('お手本の作品なら、最後の手順以外の全チェックが✓になる', async () => {
-    const { readFileSync } = await import('node:fs');
-    const { migrateProject } = await import('../migrate');
-    const raw = JSON.parse(readFileSync(new URL('../../../public/samples/sample2-project.json', import.meta.url), 'utf8'));
-    const doc = migrateProject(raw);
-    const c = courseById('sample');
-    const results = c.steps.map((s) => s.done({ doc, base: doc, signals: new Set() }));
-    expect(results).toEqual([true, true, true, true, true, true, true, false]);
   });
 });
 

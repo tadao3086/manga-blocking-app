@@ -3,9 +3,9 @@
 // 判定は「この手順を始めたときの作品（base）」と「今の作品（doc）」の違い、
 // または画面から届いた合図（signals：ズーム・長押し・取り消し・選択など）で行う。
 // ============================================================
-import { addBubble, addCharacter, addFigure, applyTemplate, autoAssign, changeAspect, createProject } from './ops';
+import { addBubble, addCharacter, addFigure, applyTemplate, autoAssign, changeAspect, createProject, updateCharacter } from './ops';
+import { PUPPETS } from './puppets';
 import { bbox } from './geometry';
-import { createTutorialProject, tutorialPanels } from './tutorial';
 import type { Bubble, Figure, PartCloseup, ProjectDoc } from './types';
 
 export interface LessonCtx {
@@ -96,12 +96,11 @@ const someBubbleChanged = (c: LessonCtx, fn: (now: Bubble, before: Bubble) => bo
     return !!b && fn(p, b);
   });
 
-/** 練習用の作品の土台：キャラ2人（A：DAOちゃん／B：そうた）を登録 */
+/** 練習用の作品の土台：最初から入っているキャラ2人（A：パペットマン／B：パペットマン（女の子Ver.））を登録 */
 function practice(name: string, templateId: string): ProjectDoc {
   const doc = createProject(name);
   applyTemplate(doc, doc.pageOrder[0], templateId);
-  addCharacter(doc, 'DAOちゃん');
-  addCharacter(doc, 'そうた');
+  for (const p of PUPPETS) updateCharacter(doc, addCharacter(doc, p.name), { look: p.look });
   return doc;
 }
 const centerOf = (doc: ProjectDoc, panelId: string) => {
@@ -200,7 +199,7 @@ const FIGURE: Course = {
     {
       title: '人物を置こう',
       targets: [
-        { id: 'char-A', hint: 'A（DAOちゃん）をタップ' },
+        { id: 'char-A', hint: 'A（パペットマン）をタップ' },
         { id: 'add-figure', hint: '「人物」をタップ' },
       ],
       gesture: 'tap',
@@ -275,7 +274,7 @@ const FIGURE: Course = {
     {
       title: '誰なのかを決めよう',
       targets: [
-        { id: 'char-B', hint: 'B（そうた）をタップ' },
+        { id: 'char-B', hint: 'B（女の子Ver.）をタップ' },
         { id: 'tool-fig-char', hint: '「キャラ」をタップ' },
         { id: 'joint-done', hint: '関節の調整を「終了」' },
         { id: 'figure', hint: 'まず人物をタップ' },
@@ -342,7 +341,7 @@ const PART: Course = {
     {
       title: '誰の手か決めよう',
       targets: [
-        { id: 'char-B', hint: 'B（そうた）をタップ' },
+        { id: 'char-B', hint: 'B（女の子Ver.）をタップ' },
         { id: 'tool-part-char', hint: '「キャラ」をタップ' },
         { id: 'part', hint: 'まずパーツをタップ' },
       ],
@@ -408,7 +407,7 @@ const BUBBLE: Course = {
     {
       title: '話す人を決めよう',
       targets: [
-        { id: 'char-A', hint: 'A（DAOちゃん）をタップ' },
+        { id: 'char-A', hint: 'A（パペットマン）をタップ' },
         { id: 'tool-speaker', hint: '「セリフ」をタップ' },
         { id: 'bubble', hint: 'まず吹き出しをタップ' },
       ],
@@ -642,204 +641,6 @@ const PAGE: Course = {
   ],
 };
 
-// ---------- 見本をまねして作ろう（応用） ----------
-const partsIn = (d: ProjectDoc, panelId: string | undefined) => (panelId ? Object.values(d.parts).filter((p) => p.panelId === panelId) : []);
-/** 読む順で index 番目のコマにいる、記号 label のキャラの人物 */
-const figOf = (c: LessonCtx, index: number, label: 'A' | 'B') => {
-  const panelId = tutorialPanels(c.doc)[index];
-  const ch = c.doc.characters.find((x) => x.label === label);
-  if (!panelId || !ch) return undefined;
-  return Object.values(c.doc.figures).find((f) => f.panelId === panelId && f.characterId === ch.id);
-};
-const CHAR_NAME = { A: 'DAOちゃん', B: 'そうた' } as const;
-const POSE_TAB: Record<string, string> = { 'sit-chair': 'sit', 'scratch-head': 'stand', peek: 'stand', 'show-phone': 'gesture', 'hands-hips': 'stand', 'point-self': 'gesture', point: 'stand' };
-const POSE_NAME: Record<string, string> = { 'sit-chair': '椅子に座る', 'scratch-head': '頭をかく', peek: 'のぞきこむ', 'show-phone': 'スマホを見せる', 'hands-hips': '腰に手', 'point-self': '自分を指さす', point: '指さす' };
-const TAB_NAME: Record<string, string> = { stand: '立ち', sit: '座る', gesture: 'しぐさ' };
-
-/** 「○を置く」「○を△に」の2つのチェック */
-function placeAndPose(index: number, label: 'A' | 'B', pose: string): LessonCheck[] {
-  const who = `${CHAR_NAME[label]}（${label}）`;
-  return [
-    {
-      label: `${who}を置く`,
-      done: (c) => !!figOf(c, index, label),
-      targets: [
-        { id: `char-${label}`, hint: `「${label} ${CHAR_NAME[label]}」をタップ` },
-        { id: 'add-figure', hint: '「人物」をタップ' },
-        { id: 'tool-done', hint: '「完了」で、いったん選ぶのをやめる' },
-      ],
-      gesture: 'tap',
-    },
-    {
-      label: `${CHAR_NAME[label]}を「${POSE_NAME[pose]}」に`,
-      done: (c) => figOf(c, index, label)?.pose.preset === pose,
-      targets: [
-        { id: `pose-${pose}`, hint: `「${POSE_NAME[pose]}」をタップ` },
-        { id: `posecat-${POSE_TAB[pose]}`, hint: `「${TAB_NAME[POSE_TAB[pose]]}」をタップ` },
-        { id: 'tool-pose', hint: '「ポーズ」をタップ' },
-        { id: 'figure', hint: `${CHAR_NAME[label]}をタップ` },
-      ],
-      gesture: 'tap',
-    },
-  ];
-}
-
-const allChecked = (st: { checks?: LessonCheck[] }) => (c: LessonCtx) => (st.checks ?? []).every((k) => k.done(c));
-function checklistStep(st: Omit<LessonStep, 'done'>): LessonStep {
-  return { ...st, done: allChecked(st) };
-}
-
-const SAMPLE: Course = {
-  id: 'sample',
-  name: '見本をまねして作ろう',
-  summary: 'DAOちゃんとそうたの1ページを、8つの手順で',
-  minutes: 15,
-  create: createTutorialProject,
-  sampleImage: '/samples/sample2-name.png',
-  coach: true,
-  steps: [
-    checklistStep({
-      title: 'コマを割ろう',
-      go: { kind: 'template' },
-      goLabel: 'テンプレートを開く',
-      praise: '5コマになった！',
-      checks: [
-        {
-          label: 'テンプレート「1＋2＋1＋1」を選ぶ',
-          done: (c) => tutorialPanels(c.doc).length >= 5,
-          targets: [{ id: 'tpl-t5-c', hint: '「1＋2＋1＋1」をタップ' }],
-          hint: '「テンプレートを開く」をタップ',
-          gesture: 'tap',
-        },
-      ],
-    }),
-    checklistStep({
-      title: '1コマ目：声をかける',
-      go: { kind: 'panel', index: 0 },
-      goLabel: '1コマ目へ',
-      textName: 'Bはパソコンの前のいすに座り、ふり向いてきょとん。Aは立って、頭の後ろに手をやってにこにこ。\nA「そうたくん、マンガ描いてみたいって言ってたよね？」\nA「わたし、いいもの見つけたんだ」',
-      praise: '1コマ目、完成！',
-      checks: [...placeAndPose(0, 'B', 'sit-chair'), ...placeAndPose(0, 'A', 'scratch-head')],
-    }),
-    checklistStep({
-      title: '2コマ目：スマホを見せる',
-      go: { kind: 'panel', index: 1 },
-      goLabel: '2コマ目へ',
-      textName: 'バストアップ。Aがスマホの画面を見せ、Bがのぞきこむ。\nA「これこれ」',
-      praise: '2コマ目、完成！',
-      checks: [...placeAndPose(1, 'B', 'peek'), ...placeAndPose(1, 'A', 'show-phone')],
-    }),
-    checklistStep({
-      title: '3コマ目：手のアップ',
-      go: { kind: 'panel', index: 2 },
-      goLabel: '3コマ目へ',
-      textName: 'Aの手とスマホのアップ。画面は白いまま。\nA「コマを割って、人形を置くだけ。絵はAIが描いてくれるの」',
-      praise: 'スマホは絵にせず、メモで伝えればOK',
-      checks: [
-        {
-          label: '手のパーツを置く',
-          done: (c) => partsIn(c.doc, tutorialPanels(c.doc)[2]).length >= 1,
-          targets: [
-            { id: 'kind-hand-grab', hint: '「手（つかむ）」をタップ' },
-            { id: 'add-part', hint: '「パーツ」をタップ' },
-            { id: 'tool-done', hint: '「完了」で、いったん選ぶのをやめる' },
-          ],
-          gesture: 'tap',
-        },
-        {
-          label: 'DAOちゃん（A）の手にする',
-          done: (c) => {
-            const a = c.doc.characters.find((x) => x.label === 'A');
-            return partsIn(c.doc, tutorialPanels(c.doc)[2]).some((p) => p.characterId === a?.id);
-          },
-          targets: [
-            { id: 'char-A', hint: '「A DAOちゃん」をタップ' },
-            { id: 'tool-part-char', hint: '「キャラ」をタップ' },
-            { id: 'part', hint: '手のパーツをタップ' },
-          ],
-          gesture: 'tap',
-        },
-      ],
-    }),
-    checklistStep({
-      title: '4コマ目：そうたの想像',
-      go: { kind: 'panel', index: 3 },
-      goLabel: '4コマ目へ',
-      textName: 'Bの想像のシーン（コマのふちはもくもくの想像の形）。ベレー帽をかぶり、ペンを持ってドヤ顔のB。まわりに原稿の山とキラキラ。セリフなし。',
-      praise: '絵にできないことは、メモで伝えるのがコツ',
-      checks: [
-        ...placeAndPose(3, 'B', 'hands-hips'),
-        {
-          label: 'コマのメモに「想像のシーン」と書く',
-          done: (c) => {
-            const id = tutorialPanels(c.doc)[3];
-            return !!id && c.doc.panels[id].textName.trim().length > 0;
-          },
-          targets: [
-            { id: 'textname-save', hint: '「想像のシーン。ベレー帽・ペン・原稿の山」と書いて、とじる' },
-            { id: 'more-textname', hint: '「テキストネーム（このコマのメモ）」をタップ' },
-            { id: 'tool-more', hint: '「その他」をタップ' },
-            { id: 'tool-done', hint: '「完了」で、いったん選ぶのをやめる' },
-            { id: 'tpanel-3', hint: 'このコマの、何もない所をタップ' },
-          ],
-          gesture: 'tap',
-        },
-      ],
-    }),
-    checklistStep({
-      title: '5コマ目：今日からマンガ家',
-      go: { kind: 'panel', index: 4 },
-      goLabel: '5コマ目へ',
-      textName: 'Bが自分を指さしてあせって驚く。Aはにっこりして、Bを指さす。\nB「えっ…ボクにも描けるの！？」\nA「今日から、そうたくんもマンガ家だよ」',
-      praise: '5コマ全部そろった！',
-      checks: [...placeAndPose(4, 'B', 'point-self'), ...placeAndPose(4, 'A', 'point')],
-    }),
-    checklistStep({
-      title: '吹き出しを置こう',
-      go: { kind: 'page' },
-      goLabel: 'ページ全体へ',
-      praise: 'セリフはテキストネームで、ChatGPTに伝えるよ',
-      checks: [
-        {
-          label: '吹き出しを6つ置く（1コマ目に2つ、2・3コマ目に1つ、5コマ目に2つ）',
-          done: (c) => Object.values(c.doc.bubbles).filter((b) => b.pageId === c.doc.pageOrder[0]).length >= 6,
-          targets: [
-            { id: 'add-bubble', hint: '「吹き出し」をタップして、話す人の近くへ' },
-            { id: 'tool-done', hint: '「完了」で、いったん選ぶのをやめる' },
-          ],
-          gesture: 'tap',
-        },
-        {
-          label: '全部の吹き出しの話者を決める',
-          done: (c) => {
-            const bs = Object.values(c.doc.bubbles).filter((b) => b.pageId === c.doc.pageOrder[0]);
-            return bs.length >= 6 && bs.every((b) => b.speakerId || b.narration);
-          },
-          targets: [
-            { id: 'char-A', hint: '話す人（A か B）をタップ' },
-            { id: 'tool-speaker', hint: '「セリフ」をタップ' },
-            { id: 'bubble', hint: '話者がまだの吹き出しをタップ' },
-          ],
-          hint: '話す人（A か B）をタップ',
-          gesture: 'tap',
-        },
-      ],
-    }),
-    checklistStep({
-      title: '書き出して見比べよう',
-      go: { kind: 'export' },
-      goLabel: '書き出しへ',
-      praise: '1ページ完成！お手本と見比べてみよう',
-      checks: [
-        {
-          label: '書き出し画面を開く',
-          done: (c) => c.signals.has('export'),
-          hint: '「書き出しへ」をタップ',
-        },
-      ],
-    }),
-  ],
-};
 
 
 /** 一覧に出す順 */
@@ -850,7 +651,6 @@ export const COURSES: Course[] = [
   BUBBLE,
   PANEL,
   PAGE,
-  SAMPLE,
 ];
 
-export const courseById = (id: CourseId | undefined) => COURSES.find((c) => c.id === (id ?? 'sample')) ?? SAMPLE;
+export const courseById = (id: CourseId | undefined) => COURSES.find((c) => c.id === id) ?? COMMON;
