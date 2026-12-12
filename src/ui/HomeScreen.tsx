@@ -22,6 +22,7 @@ import { MmbInboxCard, MmbLinkSheet, useMmbInbox } from './MmbLink';
 import { DeviceInboxCard, useDeviceBox } from './DeviceTransfer';
 import { SAMPLE_PROJECT_FILES, isSampleProject, sampleFromRaw } from '../core/samples';
 import { addDefaultPuppets } from '../core/puppets';
+import { UpdateNotice } from './UpdateNotice';
 
 export function HomeScreen({ toast }: { toast: (t: string) => void }) {
   const [projects, setProjects] = useState<ProjectDoc[] | null>(null);
@@ -115,6 +116,7 @@ export function HomeScreen({ toast }: { toast: (t: string) => void }) {
       </header>
 
       <main className="scroll-area">
+        <UpdateNotice />
         <FlowBar here={3} />
         <MmbInboxCard link={mmb.link} items={mmb.items} error={mmb.error} toast={toast} onReceived={() => void mmb.refresh()} />
         <DeviceInboxCard link={mmb.link} groups={box.groups} toast={toast} onReceived={() => void box.refresh()} />
