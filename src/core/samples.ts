@@ -18,3 +18,11 @@ export function sampleFromRaw(raw: unknown, now = Date.now()): ProjectDoc {
 export function isSampleProject(doc: Pick<ProjectDoc, 'isSample'>): boolean {
   return doc.isSample === true;
 }
+
+/** 今のサンプル作品の名前（これ以外の「サンプル」の印が付いた作品は、古い版のサンプル） */
+export const CURRENT_SAMPLE_NAMES = ['作る側へ 第1話（サンプル）'];
+
+/** 古い版のサンプル（てんてこ舞い・空とぶ配達便など）の作品 */
+export function oldSampleProjects<T extends Pick<ProjectDoc, 'isSample' | 'name'>>(docs: T[]): T[] {
+  return docs.filter((d) => isSampleProject(d) && !CURRENT_SAMPLE_NAMES.includes(d.name));
+}

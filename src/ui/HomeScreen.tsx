@@ -20,7 +20,7 @@ import { navigate } from './router';
 import { ConfirmSheet, Sheet, TextInputSheet } from './Sheet';
 import { MmbInboxCard, MmbLinkSheet, useMmbInbox } from './MmbLink';
 import { DeviceInboxCard, useDeviceBox } from './DeviceTransfer';
-import { SAMPLE_PROJECT_FILES, isSampleProject, sampleFromRaw } from '../core/samples';
+import { SAMPLE_PROJECT_FILES, isSampleProject, oldSampleProjects, sampleFromRaw } from '../core/samples';
 import { addDefaultPuppets } from '../core/puppets';
 import { UpdateNotice } from './UpdateNotice';
 
@@ -73,6 +73,19 @@ export function HomeScreen({ toast }: { toast: (t: string) => void }) {
   useEffect(() => {
     reload();
   }, []);
+  // 古い版のサンプル（てんてこ舞い・空とぶ配達便など）が残っていたら消して、「作る側へ」に入れ替える
+  const [oldChecked, setOldChecked] = useState(false);
+  useEffect(() => {
+    if (!projects || oldChecked) return;
+    setOldChecked(true);
+    const old = oldSampleProjects(projects);
+    if (!old.length) return;
+    void (async () => {
+      for (const p of old) await deleteProject(p.id);
+      if (!projects.some((p) => isSampleProject(p) && !old.includes(p))) await addSamples();
+      else reload();
+    })();
+  }, [projects, oldChecked]);
 
   // はじめての案内（作品がまだない端末だけ）と、新機能のお知らせ（更新のあと1回だけ）
   const [welcome, setWelcome] = useState(false);

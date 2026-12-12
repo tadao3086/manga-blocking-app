@@ -34,3 +34,16 @@ describe('最初から登録されているキャラ', () => {
     expect(addDefaultPuppets(d).characters).toHaveLength(2);
   });
 });
+
+describe('古い版のサンプル', () => {
+  it('てんてこ舞い・空とぶ配達便だけを古いサンプルとして選び、今のサンプルと自分の作品は残す', async () => {
+    const { oldSampleProjects } = await import('../samples');
+    const docs = [
+      { name: 'てんてこ舞い 第1話（サンプル）', isSample: true },
+      { name: '空とぶ配達便 第1話（サンプル）', isSample: true },
+      { name: '作る側へ 第1話（サンプル）', isSample: true },
+      { name: 'てんてこ舞い（自分で作った）', isSample: false },
+    ];
+    expect(oldSampleProjects(docs).map((d) => d.name)).toEqual(['てんてこ舞い 第1話（サンプル）', '空とぶ配達便 第1話（サンプル）']);
+  });
+});
