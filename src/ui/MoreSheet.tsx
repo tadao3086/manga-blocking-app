@@ -1,4 +1,4 @@
-// 選択中のものの「その他」メニュー：（コマなら）カメラ・重なり順・ロック・所属コマ・（コマなら）はみ出し許可・断ち切り・削除
+// 選択中のものの「カメラ・ロック」「重なり・ロック」メニュー：（コマなら）カメラ・重なり順・ロック・所属コマ・（コマなら）はみ出し許可・断ち切り・削除
 import type { LayerMove } from '../core/ops';
 import type { ProjectDoc } from '../core/types';
 import { Icon } from './Icon';
@@ -50,7 +50,7 @@ export function MoreSheet({
   const locked = !!(panel ?? el)?.locked;
   const page = doc.pages[(panel ?? el)!.pageId];
   return (
-    <Sheet title={`${kindName}のその他`} onClose={onClose}>
+    <Sheet title={kindName === 'コマ' ? 'コマの設定（カメラ・ロックなど）' : `${kindName}の設定（重なり・ロックなど）`} onClose={onClose}>
       <h3 className="sheet-sub">重なり順{panel ? '（コマどうし）' : ''}</h3>
       <div className="seg">
         {LAYER.map((l) => (

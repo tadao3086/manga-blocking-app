@@ -42,7 +42,7 @@ export function ProjectScreen({ store, toast }: { store: ProjectStore; toast: (t
         </button>
         <HistoryButtons store={store} />
         <SaveBadge store={store} />
-        <button className="icon-btn" data-tour="project-menu" aria-label="作品メニュー" onClick={() => setSheet({ kind: 'menu' })}>
+        <button className="icon-btn" data-tour="project-menu" aria-label="作品メニュー" title="作品メニュー（名前の変更・バックアップ・削除など）" onClick={() => setSheet({ kind: 'menu' })}>
           <Icon name="more" />
         </button>
       </header>
@@ -75,7 +75,7 @@ export function ProjectScreen({ store, toast }: { store: ProjectStore; toast: (t
                 <div className="page-card-foot">
                   <span className="page-no">P{i + 1}</span>
                   <span className="page-aspect">{aspectById(page.aspectId).label}</span>
-                  <button className="icon-btn small" data-tour="page-menu" aria-label="ページメニュー" onClick={() => setSheet({ kind: 'page', pageId: pid })}>
+                  <button className="icon-btn small" data-tour="page-menu" aria-label="ページメニュー" title="ページメニュー（比率・複製・削除など）" onClick={() => setSheet({ kind: 'page', pageId: pid })}>
                     <Icon name="more" size={20} />
                   </button>
                 </div>

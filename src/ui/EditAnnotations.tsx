@@ -51,7 +51,7 @@ function DialoguePreview({ b }: { b: Bubble }) {
   const longest = Math.max(1, ...cols.map((c) => c.length));
   const top = cy - (longest * fs * 1.05) / 2;
   return (
-    <g pointerEvents="none" opacity={0.55}>
+    <g pointerEvents="none" opacity={0.9}>
       {cols.map((col, ci) =>
         col.map((ch, ri) => (
           <text
@@ -59,7 +59,7 @@ function DialoguePreview({ b }: { b: Bubble }) {
             x={right - ci * colW}
             y={top + ri * fs * 1.05 + fs * 0.88}
             fontSize={fs}
-            fill="#14907f"
+            fill="#0e6f62"
             textAnchor="middle"
             fontFamily="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif"
           >

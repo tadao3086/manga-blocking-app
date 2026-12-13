@@ -65,6 +65,8 @@ export function EditorScreen({
   const [cropMode, setCropMode] = useState(false);
   const [shapeMode, setShapeMode] = useState<{ link: boolean } | null>(null);
   const [pressList, setPressList] = useState<string[] | null>(null);
+  /** キャンバスを動かしたら「追加すると入る先」を表示し直すための合図 */
+  const [viewTick, setViewTick] = useState(0);
   const pageIndex = doc.pageOrder.indexOf(pageId);
 
   // 取り消しなどで選択中のものが消えたら選択を外す
@@ -245,12 +247,14 @@ export function EditorScreen({
   };
 
   // ---------- 下部メニュー（選択対象ごと） ----------
+  void viewTick;
+  const addTarget = targetName();
   let bottom: React.ReactNode;
   if (selPanel && shapeMode) {
     bottom = (
       <div className="context-bar">
         <div className="context-title">
-          <span className="context-kind">形</span>
+          <span className="context-kind">枠の変形</span>
           <span className="context-name">●で角、◆で辺を動かす</span>
         </div>
         <div className="tool-row">
@@ -271,18 +275,18 @@ export function EditorScreen({
         <div className="context-title">
           <span className="context-kind">コマ</span>
           <span className="context-name">{selPanel.locked ? '【ロック中】' : ''}{labels.get(selPanel.id) ?? 'コマ'}{cameraName(selPanel.camera) ? ` ・ ${cameraName(selPanel.camera)}` : ''}{selPanel.textName.trim() ? ' ・ メモあり' : ''}{selPanel.allowOverflow ? ' ・ はみ出し許可' : ''}</span>
-          <button className="icon-btn small trash-btn" data-tour="trash-panel" aria-label="削除" onClick={removeSelected}>
-            <Icon name="trash" size={20} />
+          <button className="trash-btn labeled" data-tour="trash-panel" aria-label="選んでいるコマを削除" title="選んでいるコマを削除（取り消しで戻せます）" onClick={removeSelected}>
+            <Icon name="trash" size={18} /><span>削除</span>
           </button>
         </div>
         <div className="tool-row">
           {selPanel.id !== focusPanelId && (
             <button className="tool-btn" data-tour="panel-zoom" onClick={() => openPanel(selPanel.id)}><Icon name="zoom" /><span>拡大</span></button>
           )}
-          <button className="tool-btn" data-tour="panel-shape" onClick={() => setShapeMode({ link: true })}><Icon name="shape" /><span>形</span></button>
+          <button className="tool-btn" data-tour="panel-shape" onClick={() => setShapeMode({ link: true })}><Icon name="shape" /><span className="tb-label">枠を変形</span></button>
           <button className="tool-btn" data-tour="panel-split" onClick={() => setSheet('split')}><Icon name="split" /><span>分割</span></button>
           <button className="tool-btn" onClick={() => setSheet('dup-panel')}><Icon name="copy" /><span>複製</span></button>
-          <button className="tool-btn" data-tour="tool-more" onClick={() => setSheet('more')}><Icon name="more" /><span>その他</span></button>
+          <button className="tool-btn" data-tour="tool-more" title="重なり順・カメラ・ロック・メモなど" onClick={() => setSheet('more')}><Icon name="more" /><span className="tb-label">カメラ・ロック</span></button>
           <button className="tool-btn primary" data-tour="tool-done" onClick={() => setSelectedId(null)}><Icon name="check" /><span>完了</span></button>
         </div>
       </div>
@@ -340,8 +344,8 @@ export function EditorScreen({
           <span className="context-name">
             {selFig.locked ? '【ロック中】' : ''}{c ? `${c.label}：${c.name}` : 'キャラ未設定'} ・ {selFig.pose.custom ? `カスタム（元：${poseById(selFig.pose.preset).name}）` : poseById(selFig.pose.preset).name} ・ {VIEWS.find((v) => v.id === selFig.view)?.name} ・ {selFig.framing === 'custom' ? '切れ目（手動）' : FRAMINGS.find((f) => f.id === (selFig.framing ?? 'full'))?.name}
           </span>
-          <button className="icon-btn small trash-btn" data-tour="trash-figure" aria-label="削除" onClick={removeSelected}>
-            <Icon name="trash" size={20} />
+          <button className="trash-btn labeled" data-tour="trash-figure" aria-label="選んでいる人物を削除" title="選んでいる人物を削除（取り消しで戻せます）" onClick={removeSelected}>
+            <Icon name="trash" size={18} /><span>削除</span>
           </button>
         </div>
         <div className="tool-row">
@@ -349,7 +353,7 @@ export function EditorScreen({
           <button className="tool-btn" data-tour="tool-view" onClick={() => setSheet('view')}><Icon name="turn" /><span>向き</span></button>
           <button className="tool-btn" data-tour="tool-framing" onClick={() => setSheet('framing')}><Icon name="crop" /><span>範囲</span></button>
           <button className="tool-btn" data-tour="tool-fig-char" onClick={() => setSheet('fig-char')}><Icon name="user" /><span>キャラ</span></button>
-          <button className="tool-btn" data-tour="tool-more" onClick={() => setSheet('more')}><Icon name="more" /><span>その他</span></button>
+          <button className="tool-btn" data-tour="tool-more" title="重なり順・ロック・所属コマなど" onClick={() => setSheet('more')}><Icon name="more" /><span className="tb-label">重なり・ロック</span></button>
           <button className="tool-btn primary" data-tour="tool-done" onClick={() => setSelectedId(null)}><Icon name="check" /><span>完了</span></button>
         </div>
       </div>
@@ -364,15 +368,15 @@ export function EditorScreen({
           <span className="context-name">
             {selBub.locked ? '【ロック中】' : ''}{BUBBLE_SHAPES.find((s) => s.id === selBub.shape)?.name} ・ 話者 {sp ? `${sp.label}：${sp.name}` : spl.kind === 'narration' ? 'ナレーション' : '未設定'} ・ {selBub.dialogue ? 'セリフあり' : 'セリフなし'} ・ {where(selBub.panelId)}
           </span>
-          <button className="icon-btn small trash-btn" data-tour="trash-bubble" aria-label="削除" onClick={removeSelected}>
-            <Icon name="trash" size={20} />
+          <button className="trash-btn labeled" data-tour="trash-bubble" aria-label="選んでいる吹き出しを削除" title="選んでいる吹き出しを削除（取り消しで戻せます）" onClick={removeSelected}>
+            <Icon name="trash" size={18} /><span>削除</span>
           </button>
         </div>
         <div className="tool-row">
-          <button className="tool-btn" data-tour="tool-shape" onClick={() => setSheet('shape')}><Icon name="bubble" /><span>形</span></button>
+          <button className="tool-btn" data-tour="tool-shape" onClick={() => setSheet('shape')}><Icon name="bubble" /><span className="tb-label">形を選ぶ</span></button>
           <button className="tool-btn" data-tour="tool-speaker" onClick={() => setSheet('speaker')}><Icon name="dialogue" /><span>セリフ</span></button>
           <button className="tool-btn" data-tour="tool-flip" onClick={() => store.update((d) => flipBubble(d, selBub.id))}><Icon name="flip" /><span>反転</span></button>
-          <button className="tool-btn" data-tour="tool-more" onClick={() => setSheet('more')}><Icon name="more" /><span>その他</span></button>
+          <button className="tool-btn" data-tour="tool-more" title="重なり順・ロック・所属コマなど" onClick={() => setSheet('more')}><Icon name="more" /><span className="tb-label">重なり・ロック</span></button>
           <button className="tool-btn primary" data-tour="tool-done" onClick={() => setSelectedId(null)}><Icon name="check" /><span>完了</span></button>
         </div>
       </div>
@@ -386,25 +390,30 @@ export function EditorScreen({
           <span className="context-name">
             {selPart.locked ? '【ロック中】' : ''}{partName(selPart.kind)} ・ {c ? `${c.label}：${c.name}` : 'キャラ未設定'} ・ {where(selPart.panelId)}
           </span>
-          <button className="icon-btn small trash-btn" data-tour="trash-part" aria-label="削除" onClick={removeSelected}>
-            <Icon name="trash" size={20} />
+          <button className="trash-btn labeled" data-tour="trash-part" aria-label="選んでいるパーツを削除" title="選んでいるパーツを削除（取り消しで戻せます）" onClick={removeSelected}>
+            <Icon name="trash" size={18} /><span>削除</span>
           </button>
         </div>
         <div className="tool-row">
           <button className="tool-btn" data-tour="tool-part-kind" onClick={() => setSheet('part-kind')}><Icon name="hand" /><span>種類</span></button>
           <button className="tool-btn" data-tour="tool-part-char" onClick={() => setSheet('part-char')}><Icon name="user" /><span>キャラ</span></button>
           <button className="tool-btn" data-tour="tool-flip" onClick={() => store.update((d) => updatePart(d, selPart.id, { flipX: !selPart.flipX }))}><Icon name="flip" /><span>反転</span></button>
-          <button className="tool-btn" data-tour="tool-more" onClick={() => setSheet('more')}><Icon name="more" /><span>その他</span></button>
+          <button className="tool-btn" data-tour="tool-more" title="重なり順・ロック・所属コマなど" onClick={() => setSheet('more')}><Icon name="more" /><span className="tb-label">重なり・ロック</span></button>
           <button className="tool-btn primary" data-tour="tool-done" onClick={() => setSelectedId(null)}><Icon name="check" /><span>完了</span></button>
         </div>
       </div>
     );
   } else {
     bottom = (
-      <div className="tool-row">
-        <button aria-label="人物を追加" data-tour="add-figure" className="tool-btn" onClick={() => setSheet('add-figure')}><span className="add-icon"><Icon name="user" /></span><span>人物</span></button>
-        <button aria-label="パーツを追加" data-tour="add-part" className="tool-btn" onClick={() => setSheet('add-part')}><span className="add-icon"><Icon name="hand" /></span><span>パーツ</span></button>
-        <button aria-label="吹き出しを追加" data-tour="add-bubble"
+      <>
+        <div className="add-target" data-tour="add-target">
+          <Icon name="panel" size={14} />
+          <span>{addTarget ? `追加すると「${addTarget}」に入ります（画面のまん中のコマ）` : 'コマがまだないので、追加したものはページに置かれます'}</span>
+        </div>
+        <div className="tool-row">
+        <button aria-label="人物を追加" title="人物を追加" data-tour="add-figure" className="tool-btn" onClick={() => setSheet('add-figure')}><span className="add-icon"><Icon name="user" /></span><span className="tb-label">人物を追加</span></button>
+        <button aria-label="パーツを追加" title="パーツ（手・小物など）を追加" data-tour="add-part" className="tool-btn" onClick={() => setSheet('add-part')}><span className="add-icon"><Icon name="hand" /></span><span className="tb-label">パーツを追加</span></button>
+        <button aria-label="吹き出しを追加" title="吹き出しを追加" data-tour="add-bubble"
           className="tool-btn"
           onClick={() => {
             const c = center();
@@ -416,9 +425,9 @@ export function EditorScreen({
             toastPlaced('吹き出し', id);
           }}
         >
-          <span className="add-icon"><Icon name="bubble" /></span><span>吹き出し</span>
+          <span className="add-icon"><Icon name="bubble" /></span><span className="tb-label">吹き出しを追加</span>
         </button>
-        <button aria-label="コマを追加" data-tour="add-panel"
+        <button aria-label="コマを追加" title="コマを追加" data-tour="add-panel"
           className="tool-btn"
           onClick={() => {
             const c = center();
@@ -427,12 +436,14 @@ export function EditorScreen({
               id = addPanel(d, pageId, c);
             });
             setSelectedId(id);
+            toast('コマを画面のまん中に追加しました（枠をドラッグで動かせます）');
           }}
         >
-          <span className="add-icon"><Icon name="panel" /></span><span>コマ</span>
+          <span className="add-icon"><Icon name="panel" /></span><span className="tb-label">コマを追加</span>
         </button>
-        <button className="tool-btn" data-tour="tool-page" onClick={() => setSheet('page')}><Icon name="layout" /><span>ページ</span></button>
-      </div>
+        <button className="tool-btn" data-tour="tool-page" title="コマ割りテンプレート・ページの比率・キャラ登録など" onClick={() => setSheet('page')}><Icon name="layout" /><span className="tb-label">ページ設定</span></button>
+        </div>
+      </>
     );
   }
 
@@ -455,6 +466,9 @@ export function EditorScreen({
             <Icon name="right" size={20} />
           </button>
         </div>
+        <button className="btn btn-small topbar-export" aria-label="書き出す（画像とChatGPTに貼る文章）" title="書き出す（画像とChatGPTに貼る文章）" onClick={() => navigate({ name: 'export', projectId: doc.id, pageId })}>
+          <Icon name="download" size={18} /><span className="te-text">書き出す</span>
+        </button>
         <HistoryButtons store={store} />
         <SaveBadge store={store} />
       </header>
@@ -475,6 +489,9 @@ export function EditorScreen({
             <Icon name="right" size={20} />
           </button>
         </div>
+        <button className="btn btn-small topbar-export" aria-label="書き出す（画像とChatGPTに貼る文章）" title="書き出す（画像とChatGPTに貼る文章）" onClick={() => navigate({ name: 'export', projectId: doc.id, pageId })}>
+          <Icon name="download" size={18} /><span className="te-text">書き出す</span>
+        </button>
         <HistoryButtons store={store} />
         <SaveBadge store={store} />
       </header>
@@ -495,6 +512,7 @@ export function EditorScreen({
         shapeMode={selPanel ? shapeMode : null}
         onPanelOpen={focusPanelId ? undefined : openPanel}
         onLongPress={(ids) => { signal('longpress'); setPressList(ids); }}
+        onViewChange={() => setViewTick((t) => t + 1)}
       />
 
       <footer className="bottombar">{bottom}</footer>

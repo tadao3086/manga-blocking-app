@@ -42,7 +42,7 @@ export function UpdateNotice({ current = __APP_VERSION__ }: { current?: string }
   }, [current]);
   if (!latest) return null;
   return (
-    <div role="status" style={{ border: '1px solid #c9b88a', background: '#fff8e6', color: '#3a3320', borderRadius: 12, padding: '10px 12px', margin: '8px 0', fontSize: 14, lineHeight: 1.6 }}>
+    <div role="status" style={{ border: '1px solid #b9ddd6', background: '#fff', color: '#1c2321', borderLeft: '4px solid #14907f', borderRadius: 12, padding: '10px 12px', margin: '8px 0', fontSize: 14, lineHeight: 1.6 }}>
       <strong>新しい版 {latest.version} があります</strong>（いまは {current}）
       {latest.notes && <div>{latest.notes}</div>}
       <div>
@@ -53,7 +53,7 @@ export function UpdateNotice({ current = __APP_VERSION__ }: { current?: string }
       </div>
       <button
         type="button"
-        style={{ marginTop: 6, border: '1px solid #c9b88a', background: '#fff', borderRadius: 8, padding: '4px 10px', fontSize: 13, color: 'inherit' }}
+        style={{ marginTop: 6, border: '1px solid #e2e6e4', background: '#fff', borderRadius: 8, padding: '4px 10px', fontSize: 13, color: 'inherit' }}
         onClick={() => {
           try {
             localStorage.setItem(SEEN_KEY, latest.version);

@@ -181,7 +181,7 @@ export function HomeScreen({ toast }: { toast: (t: string) => void }) {
                     </div>
                   </div>
                 </button>
-                <button className="icon-btn" aria-label="作品メニュー" onClick={() => setSheet({ kind: 'menu', doc: p })}>
+                <button className="icon-btn" aria-label="作品メニュー" title="作品メニュー（名前の変更・バックアップ・削除など）" onClick={() => setSheet({ kind: 'menu', doc: p })}>
                   <Icon name="more" />
                 </button>
               </div>
@@ -229,17 +229,28 @@ export function HomeScreen({ toast }: { toast: (t: string) => void }) {
             サンプル作品を入れる
           </button>
         )}
-        <p className="footnote">
-          作品データはこの端末のブラウザ内だけに保存されます（クラウド同期はありません）。
-          <br />
-          大切な作品は、作品の「…」メニューの「バックアップを書き出す」で保存してください（7日たつとお知らせします）。
-          <br />
-          <b>ホーム画面のアイコンを削除すると、作品もいっしょに消えます</b>（アイコンを新しくするために入れ替えるときも同じです）。入れ替える前に、バックアップを書き出してください。
-          <br />
-          バージョン {APP_VERSION}
-          {pwa.latest && pwa.latest.version !== APP_VERSION ? `（最新：${pwa.latest.version}）` : pwa.latest ? '（最新です）' : ''}
-          {pwa.standalone ? '・ホーム画面のアプリ' : ''}
-          <br />
+        <details className="save-info">
+          <summary>
+            <Icon name="info" size={18} />
+            保存先とバックアップ（大切）
+            <span className="si-more">くわしく</span>
+          </summary>
+          <p className="save-info-key">
+            <b>ホーム画面のアイコンを削除すると、作品もいっしょに消えます。</b>
+            大切な作品は、作品の「…」メニューの「バックアップを書き出す」で保存してください。
+          </p>
+          <div className="save-info-body">
+            <p>作品データはこの端末のブラウザ内だけに保存されます（クラウド同期はありません）。</p>
+            <p>最後のバックアップから7日たつと、ホームでお知らせします。</p>
+            <p>アイコンを新しくするために入れ替えるときも、作品は消えます。入れ替える前に、バックアップを書き出してください。</p>
+          </div>
+        </details>
+        <div className="home-version">
+          <span>
+            バージョン {APP_VERSION}
+            {pwa.latest && pwa.latest.version !== APP_VERSION ? `（最新：${pwa.latest.version}）` : pwa.latest ? '（最新です）' : ''}
+            {pwa.standalone ? '・ホーム画面のアプリ' : ''}
+          </span>
           <button
             className="btn btn-small"
             onClick={async () => {
@@ -251,7 +262,7 @@ export function HomeScreen({ toast }: { toast: (t: string) => void }) {
           >
             更新を確認
           </button>
-        </p>
+        </div>
       </main>
 
       {courses && (

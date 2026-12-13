@@ -151,11 +151,11 @@ const COMMON: Course = {
     },
     {
       title: '手前に出そう',
-      hint: 'うしろの人物を選んでから「その他」',
+      hint: 'うしろの人物を選んでから「重なり・ロック」',
       targets: [
         { id: 'press-figure', hint: 'うしろにいる人物をタップ' },
         { id: 'layer-front', hint: '「最前面」をタップ' },
-        { id: 'tool-more', hint: '「その他」をタップ' },
+        { id: 'tool-more', hint: '「重なり・ロック」をタップ' },
         { id: 'figure', hint: 'うしろの人物をタップ' },
       ],
       gesture: 'tap',
@@ -200,7 +200,7 @@ const FIGURE: Course = {
       title: '人物を置こう',
       targets: [
         { id: 'char-A', hint: 'A（パペットマン）をタップ' },
-        { id: 'add-figure', hint: '「人物」をタップ' },
+        { id: 'add-figure', hint: '「人物を追加」をタップ' },
       ],
       gesture: 'tap',
       praise: '置けた！',
@@ -300,7 +300,7 @@ const PART: Course = {
       hint: '「手（開く）」をタップ',
       targets: [
         { id: 'kind-hand-open', hint: '「手（開く）」をタップ' },
-        { id: 'add-part', hint: '「パーツ」をタップ' },
+        { id: 'add-part', hint: '「パーツを追加」をタップ' },
       ],
       gesture: 'tap',
       praise: '置けた！口や目だけのアップにも使えるよ',
@@ -370,7 +370,7 @@ const BUBBLE: Course = {
   steps: [
     {
       title: '吹き出しを置こう',
-      targets: [{ id: 'add-bubble', hint: '「吹き出し」をタップ' }],
+      targets: [{ id: 'add-bubble', hint: '「吹き出しを追加」をタップ' }],
       gesture: 'tap',
       praise: '置けた！',
       done: (c) => Object.keys(c.doc.bubbles).length > Object.keys(c.base.bubbles).length,
@@ -397,7 +397,7 @@ const BUBBLE: Course = {
       hint: '「ギザギザ」をタップ',
       targets: [
         { id: 'shape-jagged', hint: '「ギザギザ」をタップ' },
-        { id: 'tool-shape', hint: '「形」をタップ' },
+        { id: 'tool-shape', hint: '「形を選ぶ」をタップ' },
         { id: 'bubble', hint: 'まず吹き出しをタップ' },
       ],
       gesture: 'tap',
@@ -461,7 +461,7 @@ const PANEL: Course = {
       hint: '好きなコマ割りをタップ',
       targets: [
         { id: 'page-template', hint: '「コマ割りテンプレート」をタップ' },
-        { id: 'tool-page', hint: '「ページ」をタップ' },
+        { id: 'tool-page', hint: '「ページ設定」をタップ' },
         ...DONE_FIRST,
       ],
       gesture: 'tap',
@@ -472,7 +472,7 @@ const PANEL: Course = {
       title: 'コマの形を変えよう',
       targets: [
         { id: 'panel-vertex', hint: '角の●を指で引っぱる' },
-        { id: 'panel-shape', hint: '「形」をタップ' },
+        { id: 'panel-shape', hint: '「枠を変形」をタップ' },
         PANEL_PICK,
       ],
       gesture: 'drag',
@@ -481,7 +481,7 @@ const PANEL: Course = {
     },
     {
       title: 'コマを足そう',
-      targets: [{ id: 'add-panel', hint: '「コマ」をタップ' }, ...DONE_FIRST],
+      targets: [{ id: 'add-panel', hint: '「コマを追加」をタップ' }, ...DONE_FIRST],
       gesture: 'tap',
       praise: '足せた！大きさは角の■で変えられるよ',
       done: (c) => panelsOf(c.doc).length > panelsOf(c.base).length,
@@ -514,7 +514,7 @@ const PANEL: Course = {
       targets: [
         { id: 'camera-high', hint: '「俯瞰」をタップ' },
         { id: 'more-camera', hint: '「カメラ」をタップ' },
-        { id: 'tool-more', hint: '「その他」をタップ' },
+        { id: 'tool-more', hint: '「カメラ・ロック」をタップ' },
         { id: 'shape-done', hint: '「終了」をタップ' },
         PANEL_PICK,
       ],
@@ -528,7 +528,7 @@ const PANEL: Course = {
       targets: [
         { id: 'bleed-top', hint: '「上」をタップ' },
         { id: 'more-bleed', hint: '「断ち切り」をタップ' },
-        { id: 'tool-more', hint: '「その他」をタップ' },
+        { id: 'tool-more', hint: '「カメラ・ロック」をタップ' },
         PANEL_PICK,
       ],
       gesture: 'tap',
@@ -540,7 +540,7 @@ const PANEL: Course = {
       targets: [
         { id: 'textname-save', hint: '「Aが振り向く」のように書いて、とじる' },
         { id: 'more-textname', hint: '「テキストネーム（このコマのメモ）」をタップ' },
-        { id: 'tool-more', hint: '「その他」をタップ' },
+        { id: 'tool-more', hint: '「カメラ・ロック」をタップ' },
         PANEL_PICK,
       ],
       gesture: 'tap',
@@ -579,7 +579,7 @@ const PAGE: Course = {
       targets: [
         { id: 'aspect-9:16', hint: '「9:16」をタップ' },
         { id: 'page-aspect', hint: '「ページの比率」をタップ' },
-        { id: 'tool-page', hint: '「ページ」をタップ' },
+        { id: 'tool-page', hint: '「ページ設定」をタップ' },
         { id: 'tool-done', hint: '「完了」で、いったん選ぶのをやめる' },
       ],
       gesture: 'tap',

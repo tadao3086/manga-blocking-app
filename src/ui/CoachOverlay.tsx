@@ -41,10 +41,10 @@ function findSpot(step: SpotStep, resolve: (id: string) => string): Spot | null 
 
 function findSpotInner(step: SpotStep, resolve: (id: string) => string): Spot | null {
   const targets = [...(step.targets ?? [])];
-  // ページの上の部品が画面の外に出ているときは、「全体」で戻してもらう
+  // ページの上の部品が画面の外に出ているときは、「全体を表示」で戻してもらう
   // 前の手順のシートが開いたままのときは、まず閉じてもらう（シートの中で操作する手順＝hint ありは除く）
   if (!step.hint) targets.push({ id: 'sheet-close', hint: 'まず ✕ でとじよう' });
-  if (targets.some((t) => ON_CANVAS.has(t.id))) targets.push({ id: 'fit', hint: '見つからないときは「全体」をタップ' });
+  if (targets.some((t) => ON_CANVAS.has(t.id))) targets.push({ id: 'fit', hint: '見つからないときは「全体を表示」をタップ' });
   // ページ一覧にいるときは、ページを開いてもらう
   targets.push({ id: 'page-open', hint: 'ページをタップして開こう' });
   for (const t of targets) {

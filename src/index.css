@@ -872,3 +872,126 @@ button:disabled { opacity: 0.35; cursor: default; }
 .puppet-export { display: flex; gap: 10px; align-items: center; margin: 6px 0; font-size: 14px; }
 .puppet-export img { width: 48px; height: 64px; object-fit: cover; object-position: top left; border-radius: 6px; border: 1px solid var(--line, #ddd); background: #fff; }
 .puppet-actions a.btn, .puppet-export a.btn { text-decoration: none; color: inherit; }
+
+/* ============================================================
+   1.31.0 UI整理（フェーズ1）：色の役割・読みやすさ・ラベル
+   ボタンの色は3つだけ：主な操作＝ティール／危険な操作＝赤／それ以外＝白（枠線あり）
+   黄・橙は「警告」（バックアップのお知らせなど）にだけ使う。チュートリアルや案内は白＋ティール
+   ============================================================ */
+:root {
+  /* 補助文字（更新日時・説明文など）を濃くする。白地で約7:1 */
+  --muted: #4d5753;
+  --warn-bg: #fff6e0;
+  --warn-line: #ecc96a;
+  --warn-text: #6e4a00;
+}
+
+/* 無効のボタン：薄すぎて気づけなかったので、形は見えるまま「押せない灰色」にする */
+button:disabled { opacity: 0.45; }
+.icon-btn:disabled { opacity: 1; color: #a7b0ac; }
+
+/* 取り消し・やり直し：広い画面では文字も出す（狭い画面はアイコン＋長押し説明） */
+.history-btns .icon-btn { width: auto; min-width: var(--tap); padding: 0 6px; gap: 4px; }
+.hb-text { display: none; font-size: 13px; font-weight: 600; }
+@media (min-width: 700px) { .hb-text { display: inline; } }
+
+/* 上部バーの「書き出す」（編集画面からいつでも1タップ） */
+.topbar-export { flex: none; margin: 0 2px; padding: 0 10px; gap: 4px; color: var(--accent-dark); border-color: #b9ddd6; font-size: 13px; }
+.topbar-export .te-text { white-space: nowrap; }
+@media (max-width: 480px) {
+  /* スマホ幅：上部バーに収まるよう、アイコンの下に小さく文字 */
+  .topbar-export { flex-direction: column; gap: 0; min-height: 44px; padding: 0 6px; font-size: 10px; line-height: 1.1; }
+  .save-badge .save-text { display: none; }
+  .save-badge.saved { padding: 6px; }
+}
+
+/* 選択中のバーの削除：文字付き・押しやすい大きさ・赤い文字（危険） */
+.trash-btn.labeled {
+  margin-left: auto;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid #efc9c6;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 700;
+}
+.trash-btn.labeled:active { background: #fff1f0; }
+
+/* 下のバーで、追加したものが入る先 */
+.add-target { display: flex; align-items: center; gap: 4px; margin: 0 2px 6px; font-size: 12px; color: var(--accent-dark); min-width: 0; }
+.add-target span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tool-btn .tb-label { white-space: normal; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+
+/* 吹き出しの中の「入れたセリフ」は編集画面だけの表示。濃いティールで読みやすく（PNGには描かない） */
+
+/* キャンバス右上の「全体を表示」 */
+.fit-btn { display: inline-flex; align-items: center; gap: 4px; }
+
+/* チュートリアル（黄色 → 白＋ティール） */
+.tutorial-start { background: var(--surface); border-color: var(--line); color: var(--text); }
+.tutorial-start > svg { color: var(--accent); }
+.tutorial-start em { color: var(--accent-dark); }
+.tut-progress { background: var(--line); }
+.tut-progress i { background: var(--accent); }
+.nav-band.tutorial { background: var(--surface); color: var(--text); }
+.nav-band.tutorial .nav-seg.done { background: var(--accent); }
+.nav-band.tutorial .nav-seg.now { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.tutorial-tn summary { color: var(--accent-dark); }
+.course-no { background: var(--accent-soft); color: var(--accent-dark); }
+.course-item.done .course-no { background: var(--accent); }
+.course-item.rec { border-color: var(--accent); background: #f3faf8; }
+.course-rec { background: var(--accent); }
+.course-head span { color: var(--accent-dark); }
+.course-item.done .course-text strong { color: var(--muted); }
+
+/* 操作の案内（光る枠・指・次へ）：橙をやめてティール。ティールのボタンの上でも見えるよう白いふちを付ける */
+.coach-ring { border-color: var(--accent); box-shadow: 0 0 0 3px #fff, 0 0 0 6px rgba(20, 144, 127, 0.35); }
+.coach-tip.free { border-color: var(--accent); }
+.coach-step, .welcome-no { color: var(--accent-dark); }
+.coach-dots i.done { background: #9fd6cc; }
+.coach-dots i.now, .welcome-dots i.now { background: var(--accent); }
+.coach-hand .press { border-color: var(--accent); }
+.coach-checks li.now .mark { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(20, 144, 127, 0.25); }
+.coach-checks li.done .mark, .coach-check { background: var(--accent); border-color: var(--accent); }
+.coach-checks li.done { color: var(--muted); }
+.coach-next, .coach-pill { background: var(--surface); color: var(--accent-dark); border-color: var(--line); }
+.coach-chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-dark); }
+.coach-chip.go, .welcome-next { background: var(--accent); border-color: var(--accent); }
+.coach-x, .coach-link, .welcome-skip, .welcome-later { color: var(--muted); }
+.welcome-choice small { color: var(--muted); }
+.welcome-choice:active { border-color: var(--accent); background: var(--accent-soft); }
+.flow-arrow { color: var(--accent); }
+
+/* お知らせの印（桃色 → ティール） */
+.news-badge { background: var(--accent); }
+
+/* MANGA MASTER BASE とのやりとりの枠（緑 → 白＋ティール。ボタンは主＝ティール） */
+.mmb-inbox, .mmb-send { background: var(--surface); border-color: var(--line); }
+.mmb-inbox-head, .mmb-ok, .mmb-sent, .device-ok { color: var(--accent-dark); }
+.mmb-count { background: var(--accent); }
+.mmb-entry.on { border-color: var(--accent); color: var(--accent-dark); background: var(--accent-soft); }
+
+/* 警告（バックアップのお知らせ）：黄・橙はここだけ */
+.notice-card { background: var(--warn-bg); border-color: var(--warn-line); }
+.backup-row { border-top-color: var(--warn-line); }
+
+/* マンガづくりの流れ：英字の略名の説明 */
+.flow-step small { color: var(--muted); }
+.flow-legend { margin: 6px 2px 0; font-size: 11px; line-height: 1.5; color: var(--muted); }
+
+/* ホーム下の「保存先・バックアップ」：折りたたみ＋見出し */
+.save-info { margin: 24px 0 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.save-info > summary { list-style: none; display: flex; align-items: center; gap: 8px; padding: 12px 14px; font-weight: 700; font-size: 14px; cursor: pointer; }
+.save-info > summary::-webkit-details-marker { display: none; }
+.save-info > summary .si-more { margin-left: auto; font-weight: 600; font-size: 12px; color: var(--accent-dark); }
+.save-info[open] > summary .si-more::after { content: '（とじる）'; }
+.save-info-key { margin: 0 14px 10px; padding: 8px 10px; border-radius: 10px; background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-text); font-size: 13px; line-height: 1.6; }
+.save-info-body { margin: 0 14px 12px; font-size: 13px; line-height: 1.7; color: var(--text); }
+.save-info-body p { margin: 0 0 6px; }
+.home-version { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 12px 4px 0; font-size: 13px; color: var(--muted); }

@@ -5,6 +5,7 @@
 //  選択できるもの：コマ・人物・吹き出し
 // ============================================================
 import { signal } from './lessonSignals';
+import { Icon } from './Icon';
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import { MIN_PANEL_SIZE } from '../core/constants';
 import { bbox, clamp, mapPoints, pointsToSvg } from '../core/geometry';
@@ -67,6 +68,8 @@ interface Props {
   onPanelOpen?: (id: string) => void;
   /** 長押し：その場所に重なっているもの（手前から順） */
   onLongPress?: (ids: string[]) => void;
+  /** 表示位置・倍率が変わって少し落ち着いたとき（「追加すると入る先」の表示を更新する） */
+  onViewChange?: () => void;
 }
 
 const ACCENT = '#14907f';
@@ -108,13 +111,19 @@ function resizeBox(o: Rect, handle: HandleKind, dx: number, dy: number, min: num
 }
 
 export const EditorCanvas = forwardRef<EditorCanvasHandle, Props>(function EditorCanvas(
-  { store, doc, page, selectedId, onSelect, focusPanelId, jointMode, cropMode, shapeMode, onPanelOpen, onLongPress },
+  { store, doc, page, selectedId, onSelect, focusPanelId, jointMode, cropMode, shapeMode, onPanelOpen, onLongPress, onViewChange },
   ref,
 ) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [vp, setVp] = useState<Viewport>({ s: 0.3, tx: 0, ty: 0 });
   const vpRef = useRef(vp);
   vpRef.current = vp;
+  const viewCb = useRef(onViewChange);
+  viewCb.current = onViewChange;
+  useEffect(() => {
+    const t = window.setTimeout(() => viewCb.current?.(), 160);
+    return () => window.clearTimeout(t);
+  }, [vp]);
   const pointers = useRef(new Map<number, Vec>());
   const gesture = useRef<Gesture>({ mode: 'none' });
 
@@ -597,12 +606,13 @@ export const EditorCanvas = forwardRef<EditorCanvasHandle, Props>(function Edito
     >
       <button
         className="fit-btn"
-        aria-label="全体表示"
+        aria-label="ページ全体を表示"
+        title="ページ全体が見える大きさに戻す"
         data-tour="fit"
         onPointerDown={(e) => e.stopPropagation()}
         onClick={fit}
       >
-        全体
+        <Icon name="fit" size={16} />全体を表示
       </button>
       <svg className="canvas-svg" width="100%" height="100%">
         <g transform={`translate(${vp.tx} ${vp.ty}) scale(${s})`}>

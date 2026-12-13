@@ -13,7 +13,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
       <div className="sheet" role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-head">
           <h2>{title}</h2>
-          <button className="icon-btn" data-tour="sheet-close" onClick={onClose} aria-label="閉じる">
+          <button className="icon-btn" data-tour="sheet-close" onClick={onClose} aria-label="閉じる" title="閉じる">
             <Icon name="close" />
           </button>
         </div>

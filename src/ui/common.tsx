@@ -6,11 +6,13 @@ export function HistoryButtons({ store }: { store: ProjectStore }) {
   const { canUndo, canRedo } = useProject(store);
   return (
     <div className="history-btns">
-      <button className="icon-btn" data-tour="undo" aria-label="取り消し" disabled={!canUndo} onClick={() => { signal('undo'); store.undo(); }}>
+      <button className="icon-btn" data-tour="undo" aria-label="取り消し" title="取り消し（ひとつ前に戻す）" disabled={!canUndo} onClick={() => { signal('undo'); store.undo(); }}>
         <Icon name="undo" />
+        <span className="hb-text">取り消し</span>
       </button>
-      <button className="icon-btn" aria-label="やり直し" disabled={!canRedo} onClick={() => store.redo()}>
+      <button className="icon-btn" aria-label="やり直し" title="やり直し（取り消したことを戻す）" disabled={!canRedo} onClick={() => store.redo()}>
         <Icon name="redo" />
+        <span className="hb-text">やり直し</span>
       </button>
     </div>
   );

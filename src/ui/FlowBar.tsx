@@ -28,6 +28,14 @@ export const FLOW_STEPS: FlowStep[] = [
 
 const KEY = 'mnt-flow-folded';
 
+/** 略名の正式名（説明用） */
+function appFull(app: string): string {
+  if (app === 'CHARA') return 'CHARACTER BASE';
+  if (app === 'MMB') return 'MANGA MASTER BASE';
+  if (app === 'BLOCKING') return 'MANGA BLOCKING';
+  return app;
+}
+
 export function FlowBar({ here }: { here: number }) {
   const [folded, setFolded] = useState(() => {
     try {
@@ -59,6 +67,7 @@ export function FlowBar({ here }: { here: number }) {
                 key={s.no}
                 className={`flow-step ${s.no === here ? 'here' : ''} ${s.home ? '' : 'outside'}`}
                 aria-current={s.no === here ? 'step' : undefined}
+                title={s.home ? `${s.no}. ${s.name}（${appFull(s.app)}）` : `${s.no}. ${s.name}（外のAI）`}
                 onClick={() => setInfo(info?.no === s.no ? null : s)}
               >
                 <b>{s.no}</b>
@@ -67,6 +76,9 @@ export function FlowBar({ here }: { here: number }) {
               </button>
             ))}
           </div>
+          <p className="flow-legend">
+            略名：CHARA＝CHARACTER BASE（キャラを管理するアプリ）、MMB＝MANGA MASTER BASE（話・文字と原稿をまとめるアプリ）、BLOCKING＝このアプリ（MANGA BLOCKING）。押すと説明が出ます。
+          </p>
           {info && (
             <p className="flow-info">
               {info.no === here
