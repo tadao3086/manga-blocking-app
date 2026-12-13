@@ -283,10 +283,10 @@ export function EditorScreen({
           {selPanel.id !== focusPanelId && (
             <button className="tool-btn" data-tour="panel-zoom" onClick={() => openPanel(selPanel.id)}><Icon name="zoom" /><span>拡大</span></button>
           )}
-          <button className="tool-btn" data-tour="panel-shape" onClick={() => setShapeMode({ link: true })}><Icon name="shape" /><span className="tb-label">枠を変形</span></button>
+          <button className="tool-btn" data-tour="panel-shape" onClick={() => setShapeMode({ link: true })}><Icon name="shape" /><span className="tb-label">枠を<wbr />変形</span></button>
           <button className="tool-btn" data-tour="panel-split" onClick={() => setSheet('split')}><Icon name="split" /><span>分割</span></button>
           <button className="tool-btn" onClick={() => setSheet('dup-panel')}><Icon name="copy" /><span>複製</span></button>
-          <button className="tool-btn" data-tour="tool-more" title="重なり順・カメラ・ロック・メモなど" onClick={() => setSheet('more')}><Icon name="more" /><span className="tb-label">カメラ・ロック</span></button>
+          <button className="tool-btn" data-tour="tool-more" title="重なり順・カメラ・ロック・メモなど" onClick={() => setSheet('more')}><Icon name="more" /><span className="tb-label">カメラ・<wbr />ロック</span></button>
           <button className="tool-btn primary" data-tour="tool-done" onClick={() => setSelectedId(null)}><Icon name="check" /><span>完了</span></button>
         </div>
       </div>
@@ -353,7 +353,7 @@ export function EditorScreen({
           <button className="tool-btn" data-tour="tool-view" onClick={() => setSheet('view')}><Icon name="turn" /><span>向き</span></button>
           <button className="tool-btn" data-tour="tool-framing" onClick={() => setSheet('framing')}><Icon name="crop" /><span>範囲</span></button>
           <button className="tool-btn" data-tour="tool-fig-char" onClick={() => setSheet('fig-char')}><Icon name="user" /><span>キャラ</span></button>
-          <button className="tool-btn" data-tour="tool-more" title="重なり順・ロック・所属コマなど" onClick={() => setSheet('more')}><Icon name="more" /><span className="tb-label">重なり・ロック</span></button>
+          <button className="tool-btn" data-tour="tool-more" title="重なり順・ロック・所属コマなど" onClick={() => setSheet('more')}><Icon name="more" /><span className="tb-label">重なり・<wbr />ロック</span></button>
           <button className="tool-btn primary" data-tour="tool-done" onClick={() => setSelectedId(null)}><Icon name="check" /><span>完了</span></button>
         </div>
       </div>
@@ -373,10 +373,10 @@ export function EditorScreen({
           </button>
         </div>
         <div className="tool-row">
-          <button className="tool-btn" data-tour="tool-shape" onClick={() => setSheet('shape')}><Icon name="bubble" /><span className="tb-label">形を選ぶ</span></button>
+          <button className="tool-btn" data-tour="tool-shape" onClick={() => setSheet('shape')}><Icon name="bubble" /><span className="tb-label">形を<wbr />選ぶ</span></button>
           <button className="tool-btn" data-tour="tool-speaker" onClick={() => setSheet('speaker')}><Icon name="dialogue" /><span>セリフ</span></button>
           <button className="tool-btn" data-tour="tool-flip" onClick={() => store.update((d) => flipBubble(d, selBub.id))}><Icon name="flip" /><span>反転</span></button>
-          <button className="tool-btn" data-tour="tool-more" title="重なり順・ロック・所属コマなど" onClick={() => setSheet('more')}><Icon name="more" /><span className="tb-label">重なり・ロック</span></button>
+          <button className="tool-btn" data-tour="tool-more" title="重なり順・ロック・所属コマなど" onClick={() => setSheet('more')}><Icon name="more" /><span className="tb-label">重なり・<wbr />ロック</span></button>
           <button className="tool-btn primary" data-tour="tool-done" onClick={() => setSelectedId(null)}><Icon name="check" /><span>完了</span></button>
         </div>
       </div>
@@ -398,7 +398,7 @@ export function EditorScreen({
           <button className="tool-btn" data-tour="tool-part-kind" onClick={() => setSheet('part-kind')}><Icon name="hand" /><span>種類</span></button>
           <button className="tool-btn" data-tour="tool-part-char" onClick={() => setSheet('part-char')}><Icon name="user" /><span>キャラ</span></button>
           <button className="tool-btn" data-tour="tool-flip" onClick={() => store.update((d) => updatePart(d, selPart.id, { flipX: !selPart.flipX }))}><Icon name="flip" /><span>反転</span></button>
-          <button className="tool-btn" data-tour="tool-more" title="重なり順・ロック・所属コマなど" onClick={() => setSheet('more')}><Icon name="more" /><span className="tb-label">重なり・ロック</span></button>
+          <button className="tool-btn" data-tour="tool-more" title="重なり順・ロック・所属コマなど" onClick={() => setSheet('more')}><Icon name="more" /><span className="tb-label">重なり・<wbr />ロック</span></button>
           <button className="tool-btn primary" data-tour="tool-done" onClick={() => setSelectedId(null)}><Icon name="check" /><span>完了</span></button>
         </div>
       </div>
@@ -411,8 +411,8 @@ export function EditorScreen({
           <span>{addTarget ? `追加すると「${addTarget}」に入ります（画面のまん中のコマ）` : 'コマがまだないので、追加したものはページに置かれます'}</span>
         </div>
         <div className="tool-row">
-        <button aria-label="人物を追加" title="人物を追加" data-tour="add-figure" className="tool-btn" onClick={() => setSheet('add-figure')}><span className="add-icon"><Icon name="user" /></span><span className="tb-label">人物を追加</span></button>
-        <button aria-label="パーツを追加" title="パーツ（手・小物など）を追加" data-tour="add-part" className="tool-btn" onClick={() => setSheet('add-part')}><span className="add-icon"><Icon name="hand" /></span><span className="tb-label">パーツを追加</span></button>
+        <button aria-label="人物を追加" title="人物を追加" data-tour="add-figure" className="tool-btn" onClick={() => setSheet('add-figure')}><span className="add-icon"><Icon name="user" /></span><span className="tb-label">人物を<wbr />追加</span></button>
+        <button aria-label="パーツを追加" title="パーツ（手・小物など）を追加" data-tour="add-part" className="tool-btn" onClick={() => setSheet('add-part')}><span className="add-icon"><Icon name="hand" /></span><span className="tb-label">パーツを<wbr />追加</span></button>
         <button aria-label="吹き出しを追加" title="吹き出しを追加" data-tour="add-bubble"
           className="tool-btn"
           onClick={() => {
@@ -425,7 +425,7 @@ export function EditorScreen({
             toastPlaced('吹き出し', id);
           }}
         >
-          <span className="add-icon"><Icon name="bubble" /></span><span className="tb-label">吹き出しを追加</span>
+          <span className="add-icon"><Icon name="bubble" /></span><span className="tb-label">吹き出しを<wbr />追加</span>
         </button>
         <button aria-label="コマを追加" title="コマを追加" data-tour="add-panel"
           className="tool-btn"
@@ -439,9 +439,9 @@ export function EditorScreen({
             toast('コマを画面のまん中に追加しました（枠をドラッグで動かせます）');
           }}
         >
-          <span className="add-icon"><Icon name="panel" /></span><span className="tb-label">コマを追加</span>
+          <span className="add-icon"><Icon name="panel" /></span><span className="tb-label">コマを<wbr />追加</span>
         </button>
-        <button className="tool-btn" data-tour="tool-page" title="コマ割りテンプレート・ページの比率・キャラ登録など" onClick={() => setSheet('page')}><Icon name="layout" /><span className="tb-label">ページ設定</span></button>
+        <button className="tool-btn" data-tour="tool-page" title="コマ割りテンプレート・ページの比率・キャラ登録など" onClick={() => setSheet('page')}><Icon name="layout" /><span className="tb-label">ページ<wbr />設定</span></button>
         </div>
       </>
     );

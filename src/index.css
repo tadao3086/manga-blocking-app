@@ -926,7 +926,7 @@ button:disabled { opacity: 0.45; }
 /* 下のバーで、追加したものが入る先 */
 .add-target { display: flex; align-items: center; gap: 4px; margin: 0 2px 6px; font-size: 12px; color: var(--accent-dark); min-width: 0; }
 .add-target span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.tool-btn .tb-label { white-space: normal; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.tool-btn .tb-label { white-space: normal; line-height: 1.15; text-align: center; word-break: keep-all; }
 
 /* 吹き出しの中の「入れたセリフ」は編集画面だけの表示。濃いティールで読みやすく（PNGには描かない） */
 
