@@ -875,3 +875,5 @@ button:disabled { opacity: 0.35; cursor: default; }
 .puppet-export { display: flex; gap: 10px; align-items: center; margin: 6px 0; font-size: 14px; }
 .puppet-export img { width: 48px; height: 64px; object-fit: cover; object-position: top left; border-radius: 6px; border: 1px solid var(--line, #ddd); background: #fff; }
 .puppet-actions a.btn, .puppet-export a.btn { text-decoration: none; color: inherit; }
+/* ページ一覧の下の書き出しボタン（1.30.3〜） */
+.btn.export-main { margin-bottom: 16px; justify-content: center; gap: 6px; }

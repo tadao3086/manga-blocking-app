@@ -94,6 +94,14 @@ export function ProjectScreen({ store, toast }: { store: ProjectStore; toast: (t
             <span>ページを追加</span>
           </button>
         </div>
+        {/* 書き出しを「…」の奥だけにしない（1.30.3〜） */}
+        <button
+          className="btn btn-primary wide export-main"
+          data-tour="project-export-main"
+          onClick={() => navigate({ name: 'export', projectId: doc.id })}
+        >
+          <Icon name="upload" /> 書き出し（作画AI用の画像ネーム）
+        </button>
       </main>
 
       {sheet?.kind === 'add' && (

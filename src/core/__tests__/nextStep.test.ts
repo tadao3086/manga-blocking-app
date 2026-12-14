@@ -62,6 +62,26 @@ describe('次の一歩', () => {
     expect(nextStep(doc, { skips }).step).toBe('export');
   });
 
+  it('「このページは人物なしでOK」は、そのページの人物のいないコマをまとめて飛ばす', () => {
+    let doc = createProject('テスト');
+    let p2 = '';
+    doc = produce(doc, (d) => {
+      applyTemplate(d, d.pageOrder[0], 't4-v');
+      p2 = addPage(d, d.pages[d.pageOrder[0]].aspectId, 't1');
+    });
+    const p1 = doc.pageOrder[0];
+    expect(doc.pages[p1].panelIds.length).toBeGreaterThan(1);
+    const skips = new Set(['chars:all', `panels:${p2}`]);
+    const s = nextStep(doc, { skips });
+    expect(s.step).toBe('figures');
+    expect(s.skipKey).toBe(`figures-page:${p1}`);
+    expect(s.skipLabel).toBe('このページは人物なしでOK');
+    skips.add(s.skipKey!);
+    const next = nextStep(doc, { skips });
+    expect(next.step).toBe('figures');
+    expect(next.title).toContain('P2');
+  });
+
   it('開いているページを先に案内する', () => {
     let doc = createProject('テスト');
     let p2 = '';
