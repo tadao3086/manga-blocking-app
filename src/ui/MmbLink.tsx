@@ -1,4 +1,4 @@
-// MANGA MASTER BASE との連携（使う人だけ）：ホームの「届いた下書き」と、つなぐ・やめるの画面
+// MANGA MASTER BASE との受け渡し：ホームの「届いた下書き」と、ファイルでの受け渡しの案内・連携コードでつなぐ・やめるの画面
 import { useCallback, useEffect, useState } from 'react';
 import { MmbLinkError, loadLink, mmbDone, mmbGet, mmbHello, mmbList, parseLinkPaste, rememberOrigin, saveLink, type MmbBoxItem, type MmbLink } from '../core/mmbLink';
 import { findSameProject, readProjectFile, saveImported } from './backup';
@@ -105,7 +105,7 @@ export function MmbInboxCard({ link, items, error, toast, onReceived }: { link: 
   );
 }
 
-/** つなぐ・つないだ状態を見る・やめる */
+/** ファイルでの受け渡しの案内（どなたでも）と、連携コードでつなぐ・つないだ状態を見る・やめる（しっかりコースの人だけ） */
 export function MmbLinkSheet({ onClose, onChanged, toast }: { onClose: () => void; onChanged: () => void; toast: (t: string) => void }) {
   const [link, setLink] = useState<MmbLink | null>(loadLink);
   const [text, setText] = useState('');
@@ -134,7 +134,7 @@ export function MmbLinkSheet({ onClose, onChanged, toast }: { onClose: () => voi
   };
 
   return (
-    <Sheet title="MANGA MASTER BASEとつなぐ" onClose={onClose}>
+    <Sheet title={link ? 'MANGA MASTER BASEとつなぐ' : 'MANGA MASTER BASEとの受け渡し'} onClose={onClose}>
       {link ? (
         <div className="mmb-linked">
           <p className="mmb-ok">
@@ -174,29 +174,44 @@ export function MmbLinkSheet({ onClose, onChanged, toast }: { onClose: () => voi
         </div>
       ) : (
         <div className="mmb-connect">
-          <p className="hint">MANGA MASTER BASE を使っている人だけの設定です。つなぐと、画像ネームの下書きをファイルを保存せずに受け取れます。</p>
-          <p className="hint">※ つなげるのは、自分専用の MANGA MASTER BASE（しっかりコース）だけです。ログインなしの手軽コースでは、ファイル（書き出し・読み込み）で受け渡してください。</p>
+          <p className="hint">MANGA MASTER BASE とは、ファイルで受け渡します。つなぐ設定は要りません。</p>
+          <h3 className="mmb-sub">MANGA MASTER BASE → このアプリ</h3>
           <ol className="mmb-steps">
-            <li>MANGA MASTER BASE の「設定」→「MANGA BLOCKINGとの連携」で「連携コードを作る」</li>
-            <li>「連携コードをコピー」を押す</li>
-            <li>下の欄に貼って「つなぐ」</li>
+            <li>MANGA MASTER BASE の受信箱で、届いた「画像ネームの下書き」の「ファイルで保存」を押す</li>
+            <li>このアプリのホーム右上の「読み込み」を押して、そのファイルを選ぶ</li>
           </ol>
-          <textarea
-            className="text-area mmb-paste"
-            rows={3}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="https://…/link/mmbl_… を貼る"
-            autoCapitalize="off"
-            autoCorrect="off"
-            spellCheck={false}
-            aria-label="連携コード"
-          />
-          {err && <p className="mmb-err">{err}</p>}
-          <button className="btn btn-primary mmb-wide" disabled={busy || !text.trim()} onClick={() => void connect()}>
-            {busy ? '確かめています…' : 'つなぐ'}
-          </button>
-          <p className="footnote">連携コードはこの端末の中だけに保存します。つなぎ先は、貼ったコードの MANGA MASTER BASE だけです。</p>
+          <h3 className="mmb-sub">このアプリ → MANGA MASTER BASE</h3>
+          <ol className="mmb-steps">
+            <li>作品の「…」→「書き出し」の下のほうにある「MANGA MASTER BASE へ送るファイルを作る」を押す</li>
+            <li>MANGA MASTER BASE の話の画面で「MANGA BLOCKINGから画像ネームを取り込む」を押して、そのファイルを選ぶ</li>
+          </ol>
+          <details className="mmb-advanced">
+            <summary>自分専用の MANGA MASTER BASE を作った人は、連携コードでつなげます</summary>
+            <p className="hint">
+              自分で作った MANGA MASTER BASE（しっかりコース）を使っている人だけの設定です。公開版の MANGA MASTER BASE（手軽コース）には、この設定はありません。つなぐと、ファイルを保存せずに受け渡しでき、ほかの端末へも作品を送れます。
+            </p>
+            <ol className="mmb-steps">
+              <li>MANGA MASTER BASE の「設定」→「MANGA BLOCKINGとの連携」で「連携コードを作る」</li>
+              <li>「連携コードをコピー」を押す</li>
+              <li>下の欄に貼って「つなぐ」</li>
+            </ol>
+            <textarea
+              className="text-area mmb-paste"
+              rows={3}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder="https://…/link/mmbl_… を貼る"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
+              aria-label="連携コード"
+            />
+            {err && <p className="mmb-err">{err}</p>}
+            <button className="btn btn-primary mmb-wide" disabled={busy || !text.trim()} onClick={() => void connect()}>
+              {busy ? '確かめています…' : 'つなぐ'}
+            </button>
+            <p className="footnote">連携コードはこの端末の中だけに保存します。つなぎ先は、貼ったコードの MANGA MASTER BASE だけです。</p>
+          </details>
         </div>
       )}
     </Sheet>

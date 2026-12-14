@@ -766,6 +766,9 @@ button:disabled { opacity: 0.35; cursor: default; }
 .mmb-entry.on { border-style: solid; border-color: #a9d68a; color: #2f5d17; background: #f5fbef; }
 .mmb-steps { margin: 4px 0 10px; padding-left: 1.4em; font-size: 14px; line-height: 1.7; }
 .mmb-paste { font-size: 14px; word-break: break-all; }
+.mmb-sub { font-size: 14px; margin: 14px 2px 2px; }
+.mmb-advanced { margin-top: 16px; border-top: 1px solid #e6e2d6; padding-top: 10px; }
+.mmb-advanced summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--muted); font-size: 13px; text-decoration: underline; }
 .mmb-err { color: var(--danger); font-size: 13px; margin: 6px 0 0; line-height: 1.6; }
 .mmb-wide { width: 100%; margin-top: 10px; min-height: 48px; }
 .mmb-ok { display: flex; align-items: center; gap: 6px; color: #2f5d17; font-weight: 700; margin: 0 0 6px; }

@@ -222,7 +222,7 @@ export function HomeScreen({ toast }: { toast: (t: string) => void }) {
         )}
         <button className={`mmb-entry ${mmb.link ? 'on' : ''}`} onClick={() => setLinkSheet(true)}>
           <Icon name={mmb.link ? 'check' : 'plus'} size={16} />
-          {mmb.link ? 'MANGA MASTER BASE とつながっています' : 'MANGA MASTER BASE とつなぐ（使う人だけ）'}
+          {mmb.link ? 'MANGA MASTER BASE とつながっています' : 'MANGA MASTER BASE との受け渡し（使う人だけ）'}
         </button>
         {projects && projects.length > 0 && !projects.some(isSampleProject) && (
           <button className="text-link sample-add" disabled={sampleBusy} onClick={() => void addSamples()}>

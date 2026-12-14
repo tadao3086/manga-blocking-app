@@ -248,7 +248,7 @@ export function ExportScreen({
                 <p className="hint">
                   全ページ（{doc.pageOrder.length}ページ）の「ページ全体の画像ネーム」と「ChatGPTに貼る文章」を、1つのファイルにまとめます。
                   iPhoneでは共有メニューから「ファイルに保存」を選び、MANGA MASTER BASE の話の画面で「MANGA BLOCKINGから取り込む」を押して選んでください。
-                  ホームのいちばん下で MANGA MASTER BASE とつなぐと、ボタン1つで送れます。
+                  自分専用の MANGA MASTER BASE（しっかりコース）とつないでいる人は、ボタン1つで送れます。
                 </p>
                 <button className="btn btn-primary wide" disabled={!!sending} onClick={() => void saveFile()}>
                   <Icon name="download" size={18} /> MANGA MASTER BASE へ送るファイルを作る

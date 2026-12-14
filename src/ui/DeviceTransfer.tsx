@@ -18,7 +18,7 @@ import {
 } from "../core/mmbLink";
 import { migrateProject } from "../core/migrate";
 import type { ProjectDoc } from "../core/types";
-import { findSameProject, saveImported } from "./backup";
+import { exportProject, findSameProject, saveImported } from "./backup";
 import { Icon } from "./Icon";
 import { navigate } from "./router";
 import { Sheet } from "./Sheet";
@@ -226,26 +226,36 @@ export function DeviceSendSheet({
       {!link ? (
         <div className="device-send">
           <p className="hint">
-            ほかの端末（iPhone・Mac など）へ作品を送るには、
-            <b>MANGA MASTER BASE とつなぐ</b>必要があります。作品は、本人の
-            MANGA MASTER BASE の受け渡し箱（一時置き場）を通して運びます。
+            「{doc.name}」をファイルにして、もう一方の端末（iPhone・Mac など）へ運びます。
           </p>
+          <ol className="mmb-steps">
+            <li>下の「この作品をファイルにする」を押す（iPhoneでは共有の画面が開きます。Macではダウンロードに保存されます）</li>
+            <li>メール・LINEの自分あてのトーク・iCloud Drive や Google ドライブなどで、自分あてに送る</li>
+            <li>もう一方の端末でこのアプリを開き、ホーム右上の「読み込み」でそのファイルを選ぶ</li>
+          </ol>
           <p className="hint">
-            ホームのいちばん下の「MANGA MASTER BASE
-            とつなぐ」から、送る端末と受け取る端末の両方でつないでください。
-          </p>
-          <p className="hint">
-            手軽コース（ログインなしの MANGA MASTER BASE）ではつなげません。その場合は、バックアップの書き出し・読み込みで運んでください。
+            もう一方の端末に同じ作品があるときは、読み込むときに「上書きする」か「別の作品として残す」かを選べます。
           </p>
           <button
             className="btn btn-primary device-wide"
-            onClick={() => {
-              onClose();
-              navigate({ name: "home" });
+            disabled={!!busy}
+            onClick={async () => {
+              setBusy("file");
+              try {
+                const r = await exportProject(await beforeSend());
+                if (r !== "cancelled") toast("作品をファイルにしました");
+              } catch (e) {
+                toast(`ファイルにできませんでした：${(e as Error).message}`);
+              } finally {
+                setBusy(null);
+              }
             }}
           >
-            ホームへ
+            {busy === "file" ? "ファイルにしています…" : "この作品をファイルにする"}
           </button>
+          <p className="footnote">
+            自分専用の MANGA MASTER BASE（しっかりコース）とつないでいる人は、ファイルにせずに送れます（ホームのいちばん下から）。
+          </p>
         </div>
       ) : (
         <div className="device-send">
