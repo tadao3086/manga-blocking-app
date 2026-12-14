@@ -4,7 +4,7 @@
 // ============================================================
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { panelLabels, readingOrder } from '../core/labels';
-import { COMMON_INSTRUCTIONS, DRAW_AIS, INSTRUCTIONS_FILE, NB3_FIX_TEMPLATE, instructionsFor, notesFileName, pageNotes, pasteText, templateFileName, textNameTemplate, type DrawAI } from '../core/notes';
+import { COMMON_INSTRUCTIONS, DRAW_AIS, INSTRUCTIONS_FILE, NB3_FIX_TEMPLATE, charactersOnPages, instructionsFor, notesFileName, pageNotes, pasteText, templateFileName, textNameTemplate, type DrawAI } from '../core/notes';
 import { polygonArea } from '../core/geometry';
 import { TemplateCard } from './GuideScreen';
 import { blobToDataUrl, exportFullPage, exportPageImages, EXPORT_LONG_SIDE, pageFileName, panelFileName, panelShortIds, type ExportImage } from '../export/pngExport';
@@ -123,7 +123,10 @@ export function ExportScreen({
 
   // 1回で添付できる数：ChatGPT は10個（暫定：作者の確認による）、Nano Banana 3 は14枚まで（Google のおすすめの上限）
   const ATTACH_LIMIT = drawAI === 'nb3' ? 14 : 10;
-  const refCount = doc.characters.length === 0 ? 0 : refMode === 'each' ? doc.characters.length : 1;
+  // 参照画像は、書き出すページに出てくるキャラだけ（出てこないキャラで添付の枠を使わない）
+  const refChars = useMemo(() => charactersOnPages(doc, pages), [doc, target]); // eslint-disable-line react-hooks/exhaustive-deps
+  const leftOut = doc.characters.filter((c) => !refChars.includes(c));
+  const refCount = refChars.length === 0 ? 0 : refMode === 'each' ? refChars.length : 1;
 
   // 最初の選び方：ページ全体は必ず。残りの枠に、小さい（細かい）コマから入れる
   useEffect(() => {
@@ -358,10 +361,10 @@ export function ExportScreen({
             )}
 
             <h3 className="export-head">添付する画像</h3>
-            {doc.characters.length > 0 && (
+            {refChars.length > 0 && (
               <div className="chip-list">
                 <span className="hint">参照画像：</span>
-                <button className={`chip ${refMode === 'each' ? 'active' : ''}`} onClick={() => setRefMode('each')}>キャラごと（{doc.characters.length}枚）</button>
+                <button className={`chip ${refMode === 'each' ? 'active' : ''}`} onClick={() => setRefMode('each')}>キャラごと（{refChars.length}枚）</button>
                 <button className={`chip ${refMode === 'sheet' ? 'active' : ''}`} onClick={() => setRefMode('sheet')}>キャラ表1枚</button>
               </div>
             )}
@@ -374,8 +377,14 @@ export function ExportScreen({
                 {total > ATTACH_LIMIT ? `　→ ${ATTACH_LIMIT}個を超えています。チェックを外してください` : ''}
               </small>
             </div>
-            {PUPPETS.filter((p) => doc.characters.some((c) => c.name === p.name)).map((p) => {
-              const c = doc.characters.find((x) => x.name === p.name)!;
+            {doc.characters.length > 0 && refChars.length === 0 && (
+              <p className="hint">人物やアップにキャラが決まっていないので、参照画像は入れません。人物を選んでキャラを決めると、そのキャラの参照画像が数に入ります。</p>
+            )}
+            {refChars.length > 0 && leftOut.length > 0 && (
+              <p className="hint">書き出すページに出てこない {leftOut.map((c) => `「${c.name}」`).join('')} の参照画像は入れません（数にも入れていません）。</p>
+            )}
+            {PUPPETS.filter((p) => refChars.some((c) => c.name === p.name)).map((p) => {
+              const c = refChars.find((x) => x.name === p.name)!;
               return (
                 <div key={p.id} className="puppet-export">
                   <img src={p.sheet} alt="" />
