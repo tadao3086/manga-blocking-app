@@ -9,7 +9,7 @@ import { figureCorners, figureGeometry } from './figureModel';
 import { bbox } from './geometry';
 import { panelLabels, readingOrder } from './labels';
 import { partCorners, partName } from './partModel';
-import type { Bubble, Figure, FigureView, Page, ProjectDoc, Rect } from './types';
+import type { Bubble, Character, Figure, FigureView, Page, ProjectDoc, Rect } from './types';
 
 const SHAPE_NAMES: Record<string, string> = {
   ellipse: '楕円', round: '角丸', jagged: 'ギザギザ（叫び）', rect: '四角（ナレーション）', cloud: '雲形（心の声）',
@@ -86,6 +86,23 @@ export function facingText(f: Figure): string {
   const lr = (v: FigureView) => (v === 'front' || v === 'back' ? '' : f.flipX ? '（画面の左を向く）' : '（画面の右を向く）');
   if (head === f.view) return `顔の向き：${VIEW_WORDS[head]}${lr(head)}`;
   return `体：${VIEW_WORDS[f.view]}${lr(f.view)}・顔の向き：${VIEW_WORDS[head]}${lr(head)}`;
+}
+
+/**
+ * そのページたちに出てくるキャラ（人物・アップ・吹き出しの話者）。並びは登録順のまま。
+ * 参照画像と補助情報シートの【キャラID】【参照画像】は、このキャラだけにする（出てこないキャラで添付の枠を使わない）。
+ */
+export function charactersOnPages(doc: ProjectDoc, pageIds: string[]): Character[] {
+  const used = new Set<string>();
+  for (const pid of pageIds) {
+    const page = doc.pages[pid];
+    if (!page) continue;
+    for (const id of page.layerOrder) {
+      const cid = doc.figures[id]?.characterId ?? doc.parts[id]?.characterId ?? doc.bubbles[id]?.speakerId ?? null;
+      if (cid) used.add(cid);
+    }
+  }
+  return doc.characters.filter((c) => used.has(c.id));
 }
 
 /** 参照画像のファイル名の頭（例：ref-A） */
@@ -169,9 +186,10 @@ export function pageNotes(doc: ProjectDoc, pageId: string, files?: NotesFileName
       : '※「キャラID」「話者ID」はセリフではありません。セリフはテキストネームに従ってください。',
   );
   L.push('');
-  if (doc.characters.length) {
-    L.push(`【キャラID】${doc.characters.map((c) => `${c.label}＝${c.name}${c.look?.trim() ? `（目印：${c.look.trim()}）` : ''}`).join('／')}`);
-    L.push(`【参照画像】${doc.characters.map((c) => `${refPrefix(c.label)}＝${c.name}`).join('／')}（キャラ表にまとめた場合は、絵に書いた記号で対応）`);
+  const onPage = charactersOnPages(doc, [pageId]);
+  if (onPage.length) {
+    L.push(`【キャラID】${onPage.map((c) => `${c.label}＝${c.name}${c.look?.trim() ? `（目印：${c.look.trim()}）` : ''}`).join('／')}`);
+    L.push(`【参照画像】${onPage.map((c) => `${refPrefix(c.label)}＝${c.name}`).join('／')}（キャラ表にまとめた場合は、絵に書いた記号で対応）`);
     L.push('');
   }
   L.push(`【コマの読み順】${order.map((id) => labels.get(id) ?? 'コマ').join(' → ')}`);

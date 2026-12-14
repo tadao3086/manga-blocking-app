@@ -120,8 +120,12 @@ describe('補助情報シート', () => {
     d = produce(d, (x) => {
       applyTemplate(x, pg, 't1');
       const a = addCharacter(x, 'ハナ');
-      addCharacter(x, 'ソラ');
+      const b = addCharacter(x, 'ソラ');
       x.characters.find((c) => c.id === a)!.look = 'うさ耳、黒と白の髪';
+      // 【キャラID】には、そのページに出てくるキャラだけが載る
+      const P = bbox(x.panels[x.pages[pg].panelIds[0]].points);
+      addFigure(x, pg, { x: P.x + P.w * 0.3, y: P.y + P.h * 0.5 }, a);
+      addFigure(x, pg, { x: P.x + P.w * 0.7, y: P.y + P.h * 0.5 }, b);
     });
     const t = pageNotes(d, pg);
     expect(t).toContain('【キャラID】A＝ハナ（目印：うさ耳、黒と白の髪）／B＝ソラ\n');
@@ -147,5 +151,43 @@ describe('補助情報シート', () => {
     const blockLines = one.trim().split('\n');
     for (const l of blockLines) expect(page).toContain(l);
     expect(one).toContain('（A）「」');
+  });
+});
+
+describe('参照画像は、出てくるキャラだけ', () => {
+  it('ページに出てこないキャラは【キャラID】【参照画像】に入れない', async () => {
+    const { charactersOnPages } = await import('../notes');
+    let d = createProject('テスト作品');
+    const pg = d.pageOrder[0];
+    d = produce(d, (x) => applyTemplate(x, pg, 't3-top'));
+    const B = bbox(d.panels[d.pages[pg].panelIds[0]].points);
+    let ids: string[] = [];
+    d = produce(d, (x) => {
+      const a = addCharacter(x, 'ハナ');
+      const b = addCharacter(x, 'ソラ');
+      const c = addCharacter(x, 'ミオ');
+      ids = [a, b, c];
+      addFigure(x, pg, { x: B.x + B.w * 0.5, y: B.y + B.h * 0.5 }, a);
+      const bub = addBubble(x, pg, { x: B.x + B.w * 0.2, y: B.y + B.h * 0.3 });
+      updateBubble(x, bub, { speakerId: c });
+    });
+    expect(charactersOnPages(d, [pg]).map((c) => c.id)).toEqual([ids[0], ids[2]]);
+    const t = pageNotes(d, pg);
+    expect(t).toContain('【キャラID】A＝ハナ／C＝ミオ');
+    expect(t).toContain('【参照画像】ref-A＝ハナ／ref-C＝ミオ');
+    expect(t).not.toContain('ソラ');
+  });
+
+  it('キャラが1人も出てこないページは、【キャラID】【参照画像】を書かない', async () => {
+    const { charactersOnPages } = await import('../notes');
+    let d = createProject('テスト作品');
+    const pg = d.pageOrder[0];
+    d = produce(d, (x) => {
+      addCharacter(x, 'ハナ');
+    });
+    expect(charactersOnPages(d, [pg])).toEqual([]);
+    const t = pageNotes(d, pg);
+    expect(t).not.toContain('【キャラID】');
+    expect(t).not.toContain('【参照画像】');
   });
 });
