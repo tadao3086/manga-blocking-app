@@ -356,7 +356,7 @@ export function HomeScreen({ toast }: { toast: (t: string) => void }) {
         <TextInputSheet
           title="新しい作品"
           initial=""
-          placeholder="作品名（例：第1話）"
+          placeholder="作品名（例：作る側へ 第1話）"
           okLabel="作成"
           onClose={() => setSheet(null)}
           onOk={async (name) => {

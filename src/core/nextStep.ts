@@ -76,6 +76,8 @@ export function nextStep(doc: ProjectDoc, opts: { preferPageId?: string | null; 
 
   // ③ 人物を置く（人物もパーツもいないコマ）
   for (const pid of ordered) {
+    // 「このページは人物なしでOK」で、ページごと飛ばしたもの（1.30.3〜。前の版の1コマずつのものも有効）
+    if (skips.has(`figures-page:${pid}`)) continue;
     const page = doc.pages[pid];
     const panels = page.panelIds.map((id) => doc.panels[id]).filter(Boolean);
     const labels = panelLabels(panels);
@@ -90,8 +92,8 @@ export function nextStep(doc: ProjectDoc, opts: { preferPageId?: string | null; 
           title: `${pno(pid)}の${label}に、まだ人物がいません`,
           button: `${label}へ`,
           action: { kind: 'add-figure', pageId: pid, panelId },
-          skipKey: `figures:${panelId}`,
-          skipLabel: '人物なしでOK',
+          skipKey: `figures-page:${pid}`,
+          skipLabel: 'このページは人物なしでOK',
         });
       }
     }

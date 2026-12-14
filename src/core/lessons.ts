@@ -630,6 +630,7 @@ const PAGE: Course = {
     {
       title: '書き出しを見てみよう',
       targets: [
+        { id: 'project-export-main', hint: '下の「書き出し」をタップ' },
         { id: 'project-export', hint: '「書き出し」をタップ' },
         { id: 'project-menu', hint: '「…」をタップ' },
         { id: 'back-btn', hint: '「＜」でページ一覧へ' },
