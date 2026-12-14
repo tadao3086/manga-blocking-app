@@ -381,7 +381,7 @@ export function ExportScreen({
               <p className="hint">人物やアップにキャラが決まっていないので、参照画像は入れません。人物を選んでキャラを決めると、そのキャラの参照画像が数に入ります。</p>
             )}
             {refChars.length > 0 && leftOut.length > 0 && (
-              <p className="hint">書き出すページに出てこない {leftOut.map((c) => `${c.label}：${c.name}`).join('・')} の参照画像は入れません。</p>
+              <p className="hint">書き出すページに出てこない {leftOut.map((c) => `「${c.name}」`).join('')} の参照画像は入れません（数にも入れていません）。</p>
             )}
             {PUPPETS.filter((p) => refChars.some((c) => c.name === p.name)).map((p) => {
               const c = refChars.find((x) => x.name === p.name)!;
