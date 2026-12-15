@@ -1,5 +1,5 @@
 // ============================================================
-// マンガづくりの流れ（1.22.0）：3アプリ共通の5段の帯と「今ここ」
+// マンガづくりの工程（1.22.0）：3アプリ共通の5段の帯と「今ここ」
 //  ①キャラ（CHARACTER BASE）→ ②話・文字（MANGA MASTER BASE）→ ③画像ネーム（MANGA BLOCKING）
 //  → ④作画（外のAI）→ ⑤検収・採用（MANGA MASTER BASE）
 // iPhone ではホーム画面アプリどうしをリンクで開くと Safari で開き、保存場所が別なので作品が見えない。
@@ -46,9 +46,9 @@ export function FlowBar({ here }: { here: number }) {
     }
   };
   return (
-    <section className={`flow-bar ${folded ? 'folded' : ''}`} aria-label="マンガづくりの流れ">
+    <section className={`flow-bar ${folded ? 'folded' : ''}`} aria-label="マンガづくりの工程">
       <button className="flow-head" onClick={() => fold(!folded)} aria-expanded={!folded}>
-        <span>マンガづくりの流れ</span>
+        <span>マンガづくりの工程</span>
         <span className="flow-here">{folded ? `今ここ：${here}. ${FLOW_STEPS[here - 1].name}` : 'たたむ'}</span>
       </button>
       {!folded && (

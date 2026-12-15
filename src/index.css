@@ -841,7 +841,7 @@ button:disabled { opacity: 0.35; cursor: default; }
 .cb-paste-preview em { font-style: normal; color: var(--muted); font-size: 12px; }
 .cb-paste-preview small { color: var(--muted); font-size: 12px; }
 
-/* マンガづくりの流れ（1.22.0） */
+/* マンガづくりの工程（1.22.0） */
 .flow-bar { margin: 0 0 12px; padding: 8px 10px 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
 .flow-bar.folded { padding-bottom: 8px; }
 .flow-head { display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 8px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 12px; font-weight: 700; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
