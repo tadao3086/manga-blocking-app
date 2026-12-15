@@ -26,7 +26,12 @@ describe('CHARACTER BASE からの受け渡し', () => {
     const d = parseCbHandoff(text);
     expect(d.works.map((w) => w.title)).toEqual(['架空の作品']); // キャストのない作品は出さない
     expect(d.works[0].characterIds).toEqual(['c2', 'c1']);
-    expect(d.characters.find((c) => c.id === 'c1')!.look).toBe('髪：ピンク／服：セーラー服');
+    expect(d.characters.find((c) => c.id === 'c1')!.look).toBe('髪：ピンク'); // 1.31.0：服は目印に入れない（コマごとの服装で伝える）
+  });
+
+  it('「作画時に必ず維持する特徴」があれば目印の先頭に置き、基本衣装は入れない（1.31.0）', () => {
+    const rows = [S('m1', 'c9', 'mustKeep', '丸メガネ\n頭のてっぺんの寝ぐせ'), S('m2', 'c9', 'outfit', 'ワイシャツと黄色いエプロン'), S('m3', 'c9', 'hairColor', '黒')];
+    expect(lookFrom(rows, 'c9')).toBe('丸メガネ／頭のてっぺんの寝ぐせ／髪：黒');
   });
 
   it('目印は派生デザイン・外見以外の項目を使わない。何も無ければ空', () => {

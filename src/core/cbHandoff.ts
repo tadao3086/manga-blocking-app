@@ -31,12 +31,14 @@ type Row = Record<string, unknown>;
 const rows = (v: unknown): Row[] => (Array.isArray(v) ? (v.filter((x) => x && typeof x === 'object') as Row[]) : []);
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
 
-/** 見た目の目印に使う項目（CHARACTER BASE の項目名）と、前に付ける言葉 */
+/**
+ * 見た目の目印に使う項目（CHARACTER BASE の項目名）と、前に付ける言葉。
+ * 1.31.0：服（基本衣装）は入れない。服は場面で着替えるので、コマごとの「服装」で伝える（エプロンが全ページに描かれた反省）
+ */
 const LOOK_FIELDS: [string, string][] = [
   ['hairColor', '髪'],
   ['hairStyle', '髪型'],
   ['eyeColor', '目'],
-  ['outfit', '服'],
   ['accessory', '小物'],
 ];
 /** 長い説明は最初のひと区切りだけ（16文字まで） */
@@ -45,14 +47,18 @@ const short = (v: string) => {
   return Array.from(first).length > 16 ? Array.from(first).slice(0, 15).join('') + '…' : first;
 };
 
-/** 基本の設定（派生デザイン・世界線でないもの）から、見た目の目印を作る（80文字まで） */
+/**
+ * 基本の設定（派生デザイン・世界線でないもの）から、見た目の目印を作る（80文字まで）。
+ * 「作画時に必ず維持する特徴」があれば先に置く（どのページでも描くもの）。そのあとに髪・目・小物。
+ */
 export function lookFrom(settings: Row[], characterId: string): string {
   const base = new Map(
     settings
       .filter((s) => s.characterId === characterId && !s.variantId && !s.worldId && str(s.value).trim())
       .map((s) => [str(s.fieldKey), str(s.value)] as const),
   );
-  const parts = LOOK_FIELDS.filter(([k]) => base.has(k)).map(([k, w]) => `${w}：${short(base.get(k)!)}`);
+  const keep = base.get('mustKeep')?.replace(/\s*\n+\s*/g, '／').replace(/\s+/g, ' ').trim();
+  const parts = [...(keep ? [keep] : []), ...LOOK_FIELDS.filter(([k]) => base.has(k)).map(([k, w]) => `${w}：${short(base.get(k)!)}`)];
   const out = parts.join('／');
   return Array.from(out).length > 80 ? Array.from(out).slice(0, 79).join('') + '…' : out;
 }

@@ -38,6 +38,29 @@ describe('補助情報シート', () => {
     expect(COMMON_INSTRUCTIONS).toContain('話者ID');
   });
 
+  it('コマごとの服装（1.31.0）：服装のある人物だけ「・服装」の行に書き、目印に服を入れない指示がある', () => {
+    let d = createProject('テスト作品');
+    const pg = d.pageOrder[0];
+    d = produce(d, (x) => applyTemplate(x, pg, 't3-top'));
+    const [big, left] = d.pages[pg].panelIds;
+    const B = bbox(d.panels[big].points);
+    const L = bbox(d.panels[left].points);
+    d = produce(d, (x) => {
+      const a = addCharacter(x, 'ハナ');
+      const b = addCharacter(x, 'ソラ');
+      const fa = addFigure(x, pg, { x: B.x + B.w * 0.8, y: B.y + B.h * 0.5 }, a);
+      addFigure(x, pg, { x: B.x + B.w * 0.2, y: B.y + B.h * 0.5 }, b);
+      x.figures[fa].outfit = 'パジャマ（水色のしましま上下）';
+      addFigure(x, pg, { x: L.x + L.w / 2, y: L.y + L.h / 2 }, b);
+    });
+    const t = pageNotes(d, pg);
+    expect(t).toContain('・服装：A（ハナ）＝パジャマ（水色のしましま上下）');
+    expect(t).not.toContain('B（ソラ）＝パジャマ');
+    expect(t.match(/・服装：/g)?.length).toBe(1); // 服装のないコマには書かない
+    expect(COMMON_INSTRUCTIONS).toContain('【服装】');
+    expect(COMMON_INSTRUCTIONS).not.toContain('耳、しっぽ、服など');
+  });
+
   it('ナレーションの吹き出しは「話者：なし（ナレーション）」と書き、未設定と区別する', () => {
     let d = createProject('テスト作品');
     const pg = d.pageOrder[0];
