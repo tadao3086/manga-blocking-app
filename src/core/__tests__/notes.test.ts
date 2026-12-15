@@ -61,6 +61,29 @@ describe('補助情報シート', () => {
     expect(COMMON_INSTRUCTIONS).not.toContain('耳、しっぽ、服など');
   });
 
+  it('コマごとの視線（1.32.0）：見る相手のある人物だけ「・視線」の行に書き、正面を向かせない指示がある', () => {
+    let d = createProject('テスト作品');
+    const pg = d.pageOrder[0];
+    d = produce(d, (x) => applyTemplate(x, pg, 't3-top'));
+    const [big, left] = d.pages[pg].panelIds;
+    const B = bbox(d.panels[big].points);
+    const L = bbox(d.panels[left].points);
+    d = produce(d, (x) => {
+      const a = addCharacter(x, 'パペットマン');
+      const b = addCharacter(x, 'パペットマン（女の子Ver.）');
+      const fa = addFigure(x, pg, { x: B.x + B.w * 0.8, y: B.y + B.h * 0.5 }, a);
+      const fb = addFigure(x, pg, { x: B.x + B.w * 0.2, y: B.y + B.h * 0.5 }, b);
+      x.figures[fa].lookAt = b;
+      x.figures[fb].lookAt = 'reader';
+      addFigure(x, pg, { x: L.x + L.w / 2, y: L.y + L.h / 2 }, b);
+    });
+    const t = pageNotes(d, pg);
+    expect(t).toContain('・視線：A（パペットマン）→B（パペットマン（女の子Ver.））／B（パペットマン（女の子Ver.））→読者');
+    expect(t.match(/・視線：/g)?.length).toBe(1); // 視線のないコマには書かない
+    expect(COMMON_INSTRUCTIONS).toContain('【視線】');
+    expect(COMMON_INSTRUCTIONS).not.toContain('目線や表情はテキストネームに従って');
+  });
+
   it('ナレーションの吹き出しは「話者：なし（ナレーション）」と書き、未設定と区別する', () => {
     let d = createProject('テスト作品');
     const pg = d.pageOrder[0];
