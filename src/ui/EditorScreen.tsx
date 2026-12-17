@@ -9,6 +9,7 @@ import {
   CAMERAS, cameraName, composeFigure, COMPOSITIONS, setCamera, setCrop, setOwnerPanel, setPose, setView, updateFigure, updatePart,
   setDialogue,
   placeTarget,
+  placePoint,
   setSpeaker,
   speakerLabel,
   autoAssign, moveElement, movePanel,
@@ -220,6 +221,8 @@ export function EditorScreen({
   };
 
   const center = () => canvasRef.current?.visibleCenter() ?? { x: page.width / 2, y: page.height / 2 };
+  /** 新しく置く素材の基準点（コマ拡大中は、いま開いているコマの中） */
+  const placeAt = () => placePoint(doc, pageId, center(), focusExists ? focusPanelId : null);
 
   // ---------- 下敷き ----------
   const panelBoxes = () => page.panelIds.map((id) => bbox(doc.panels[id].points));
@@ -246,7 +249,7 @@ export function EditorScreen({
 
   /** 新しく置く素材の入れる先（画面のまん中のコマの名前） */
   const targetName = () => {
-    const pid = placeTarget(doc, pageId, center());
+    const pid = placeTarget(doc, pageId, placeAt());
     return pid ? labels.get(pid) ?? 'コマ' : null;
   };
   /** 置いたあとに、どのコマのどの重なりに入ったかを知らせる */
@@ -258,7 +261,7 @@ export function EditorScreen({
   };
 
   const placeFigure = (characterId: string | null) => {
-    const c = center();
+    const c = placeAt();
     let id = '';
     store.update((d) => {
       id = addFigure(d, pageId, c, characterId);
@@ -470,7 +473,7 @@ export function EditorScreen({
         <button aria-label="吹き出しを追加" data-tour="add-bubble"
           className="tool-btn"
           onClick={() => {
-            const c = center();
+            const c = placeAt();
             let id = '';
             store.update((d) => {
               id = addBubble(d, pageId, c);
@@ -926,6 +929,7 @@ export function EditorScreen({
           doc={doc}
           title="どのキャラを置きますか？"
           target={targetName()}
+          targetIsOpenPanel={focusExists}
           value={undefined}
           allowNone
           onPick={placeFigure}
@@ -990,10 +994,11 @@ export function EditorScreen({
         <PartAddSheet
           doc={doc}
           target={targetName()}
+          targetIsOpenPanel={focusExists}
           onClose={() => setSheet(null)}
           onManage={() => openChars('add-part')}
           onAdd={(kind, cid) => {
-            const c = center();
+            const c = placeAt();
             let id = '';
             store.update((d) => {
               id = addPart(d, pageId, c, kind, cid);

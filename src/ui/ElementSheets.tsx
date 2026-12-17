@@ -78,10 +78,10 @@ export function ViewSheet({ fig, onPick, onFlip, onClose }: { fig: Figure; onPic
 
 // ---------------- キャラを選ぶ ----------------
 /** 新しく置く素材の入れる先（画面のまん中のコマ） */
-export function PlaceTarget({ target }: { target: string | null }) {
+export function PlaceTarget({ target, openPanel = false }: { target: string | null; openPanel?: boolean }) {
   return (
     <p className="place-target">
-      <Icon name="pin" size={16} /> 入れる先：{target ? `${target}（画面のまん中のコマ）` : 'コマの外（コマがまだありません）'}
+      <Icon name="pin" size={16} /> 入れる先：{target ? `${target}（${openPanel ? 'いま開いているコマ' : '画面のまん中のコマ'}）` : 'コマの外（コマがまだありません）'}
     </p>
   );
 }
@@ -97,11 +97,14 @@ export function CharacterPickSheet({
   onManage,
   onClose,
   target,
+  targetIsOpenPanel,
 }: {
   doc: ProjectDoc;
   title: string;
   /** 新しく置くときの入れる先（コマの名前）。置くときだけ出す */
   target?: string | null;
+  /** 入れる先が「いま開いているコマ」（コマ拡大中） */
+  targetIsOpenPanel?: boolean;
   value: string | null | undefined;
   allowNone: boolean;
   /** 「なし（ナレーション）」を出す（吹き出しだけ） */
@@ -113,7 +116,7 @@ export function CharacterPickSheet({
 }) {
   return (
     <Sheet title={title} onClose={onClose}>
-      {target !== undefined && <PlaceTarget target={target} />}
+      {target !== undefined && <PlaceTarget target={target} openPanel={targetIsOpenPanel} />}
       <div className="chip-list">
         {doc.characters.map((c) => (
           <button key={c.id} data-tour={`char-${c.label}`} className={`chip ${!narration && value === c.id ? 'active' : ''}`} onClick={() => onPick(c.id)}>
@@ -473,9 +476,12 @@ export function PartAddSheet({
   onManage,
   onClose,
   target,
+  targetIsOpenPanel,
 }: {
   doc: ProjectDoc;
   target: string | null;
+  /** 入れる先が「いま開いているコマ」（コマ拡大中） */
+  targetIsOpenPanel?: boolean;
   onAdd: (kind: PartKind, characterId: string | null) => void;
   onManage: () => void;
   onClose: () => void;
@@ -483,7 +489,7 @@ export function PartAddSheet({
   const [who, setWho] = useState<string | null>(null);
   return (
     <Sheet title="パーツを置く" onClose={onClose}>
-      <PlaceTarget target={target} />
+      <PlaceTarget target={target} openPanel={targetIsOpenPanel} />
       <h3 className="sheet-sub">誰のパーツ？</h3>
       <div className="chip-list">
         {doc.characters.map((c) => (
