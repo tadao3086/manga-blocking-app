@@ -101,11 +101,13 @@ export function HomeScreen({ toast }: { toast: (t: string) => void }) {
     if (!projects || decided.current) return;
     decided.current = true;
     if (!welcomeDone()) {
+      // 開いた時点で「見た」にする（途中で閉じても、2回目からは自動で開かない）
+      setWelcomeDone();
       if (projects.length === 0) {
+        saveNewsSeen(APP_VERSION);
         setWelcome(true);
         return;
       }
-      setWelcomeDone();
     }
     setNews(unseenNews(loadNewsSeen()));
   }, [projects]);
