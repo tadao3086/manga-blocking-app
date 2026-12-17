@@ -293,6 +293,20 @@ export function placeTarget(doc: ProjectDoc, pageId: string, pos: Vec): string |
   return best;
 }
 
+/**
+ * 新しく置く素材の基準点。
+ * コマ拡大編集中（focusPanelId あり）は、いま開いているコマに必ず入れる：
+ * 画面のまん中がそのコマの中ならその位置、外ならそのコマの中央。
+ * ページ全体の編集では、今までどおり画面のまん中の位置。
+ */
+export function placePoint(doc: ProjectDoc, pageId: string, center: Vec, focusPanelId?: string | null): Vec {
+  const focus = focusPanelId ? doc.panels[focusPanelId] : undefined;
+  if (!focus || !doc.pages[pageId]?.panelIds.includes(focus.id)) return center;
+  if (findPanelAt(doc, pageId, center) === focus.id) return center;
+  const b = bbox(focus.points);
+  return { x: b.x + b.w / 2, y: b.y + b.h / 2 };
+}
+
 /** 置き場所：指定位置がコマの中ならそこ、コマの外なら一番近いコマの中央 */
 function placeIn(doc: ProjectDoc, pageId: string, pos: Vec): { pos: Vec; box: Rect | null } {
   const pid = findPanelAt(doc, pageId, pos);
