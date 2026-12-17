@@ -293,6 +293,15 @@ export function HomeScreen({ toast }: { toast: (t: string) => void }) {
                       </span>
                     </button>
                   ))}
+                  <button
+                    className="menu-item"
+                    onClick={() => {
+                      setCourses(false);
+                      setWelcome(true);
+                    }}
+                  >
+                    <Icon name="info" /> はじめての案内を見る
+                  </button>
                 </div>
               </>
             );
