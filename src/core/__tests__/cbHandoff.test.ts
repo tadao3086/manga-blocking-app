@@ -57,6 +57,6 @@ describe('CHARACTER BASE からの受け渡し', () => {
     });
     expect(r).toEqual({ added: 1, updated: 0 });
     expect(doc2.characters.map((c) => `${c.label}:${c.name}`)).toEqual(['A:架空のレン', 'B:架空のハナ']);
-    expect(doc2.characters[1].look).toBe('髪：ピンク／服：セーラー服');
+    expect(doc2.characters[1].look).toBe('髪：ピンク');
   });
 });

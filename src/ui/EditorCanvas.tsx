@@ -14,6 +14,9 @@ import { currentGutter, dragTargets, setVertices, type DragTarget } from '../cor
 import { axisExtent, axisPos, cropLine, cropOf, figureCorners, figureGeometry, JOINT_NAMES, jointDrag, jointPoints, localToPage, pageToLocal, visibleBounds, type JointName, type Placed } from '../core/figureModel';
 import { partBounds, partCorners } from '../core/partModel';
 import { PageArt } from '../render/PageArt';
+import { cropViewBox } from '../core/underlay';
+import { UnderlayAlign } from './UnderlayAlign';
+import type { Underlay } from './useUnderlay';
 import type { ProjectStore } from '../state/projectStore';
 import { EditAnnotations } from './EditAnnotations';
 
@@ -67,6 +70,14 @@ interface Props {
   onPanelOpen?: (id: string) => void;
   /** 長押し：その場所に重なっているもの（手前から順） */
   onLongPress?: (ids: string[]) => void;
+  /** 下敷き（元の漫画を薄い青で重ねる。編集画面だけ・書き出しには含めない） */
+  underlays?: Underlay[];
+  /** 位置を合わせている下敷き */
+  alignId?: string | null;
+  /** 「下敷き」ボタンを押したとき */
+  onUnderlayOpen?: () => void;
+  /** 位置合わせで動かしたとき */
+  onUnderlayMove?: (r: Rect) => void;
 }
 
 const ACCENT = '#14907f';
@@ -108,7 +119,7 @@ function resizeBox(o: Rect, handle: HandleKind, dx: number, dy: number, min: num
 }
 
 export const EditorCanvas = forwardRef<EditorCanvasHandle, Props>(function EditorCanvas(
-  { store, doc, page, selectedId, onSelect, focusPanelId, jointMode, cropMode, shapeMode, onPanelOpen, onLongPress },
+  { store, doc, page, selectedId, onSelect, focusPanelId, jointMode, cropMode, shapeMode, onPanelOpen, onLongPress, underlays = [], alignId, onUnderlayOpen, onUnderlayMove },
   ref,
 ) {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -584,6 +595,9 @@ export const EditorCanvas = forwardRef<EditorCanvasHandle, Props>(function Edito
     </g>
   );
 
+  const aligned = alignId ? underlays.find((u) => u.id === alignId) : undefined;
+  const allHidden = underlays.every((u) => u.hidden);
+
   return (
     <div
       ref={wrapRef}
@@ -604,10 +618,37 @@ export const EditorCanvas = forwardRef<EditorCanvasHandle, Props>(function Edito
       >
         全体
       </button>
+      {underlays.length > 0 && !aligned && (
+        <button
+          className={`fit-btn underlay-btn ${allHidden ? '' : 'on'}`}
+          aria-label={`下敷きの設定（${underlays.length}枚${allHidden ? '・今は隠しています' : ''}）`}
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={onUnderlayOpen}
+        >
+          下敷き{underlays.length > 1 ? ` ${underlays.length}` : ''}
+        </button>
+      )}
+      {aligned && onUnderlayMove && <UnderlayAlign key={aligned.id} page={page} rect={aligned.rect} toPage={toPage} onChange={onUnderlayMove} />}
       <svg className="canvas-svg" width="100%" height="100%">
         <g transform={`translate(${vp.tx} ${vp.ty}) scale(${s})`}>
           <rect x={4 / s} y={6 / s} width={page.width} height={page.height} fill="rgba(0,0,0,0.12)" />
           <PageArt doc={doc} page={page} />
+          {/* 下敷き：人物は白く塗られているので、上から重ねて透かす。触っても反応しない */}
+          {underlays.filter((u) => !u.hidden).map((u) => (
+            // 外側の svg が切り取りの窓。中の画像は元の画素の大きさで置く。位置合わせ中は、ほかの下敷きを薄くする
+            <svg
+              key={u.id} className="underlay-view" x={u.rect.x} y={u.rect.y} width={u.rect.w} height={u.rect.h}
+              viewBox={cropViewBox(u)} preserveAspectRatio="none" overflow="hidden" opacity={aligned && aligned !== u ? u.opacity * 0.4 : u.opacity} pointerEvents="none"
+            >
+              <image href={u.url} width={u.width} height={u.height} preserveAspectRatio="none" />
+            </svg>
+          ))}
+          {aligned && (
+            <rect
+              className="underlay-frame" x={aligned.rect.x} y={aligned.rect.y} width={aligned.rect.w} height={aligned.rect.h}
+              fill="none" stroke="#1478eb" strokeWidth={2.5} strokeDasharray="8 5" vectorEffect="non-scaling-stroke" pointerEvents="none"
+            />
+          )}
           <rect x={0} y={0} width={page.width} height={page.height} fill="none" stroke="#b9c2bf" strokeWidth={1} vectorEffect="non-scaling-stroke" />
           <EditAnnotations doc={doc} page={page} scale={s} />
           {focusPanel && (

@@ -2,14 +2,14 @@ import { useEffect, type ReactNode } from 'react';
 import { Icon } from './Icon';
 
 /** 下から出るシート。右上の×で必ず閉じられる。背景タップでも閉じる */
-export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export function Sheet({ title, onClose, children, clear }: { title: string; onClose: () => void; children: ReactNode; /** うしろの編集画面を暗くしない（見ながら調整するとき） */ clear?: boolean }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
   return (
-    <div className="sheet-backdrop" onClick={onClose}>
+    <div className={`sheet-backdrop ${clear ? 'clear' : ''}`} onClick={onClose}>
       <div className="sheet" role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-head">
           <h2>{title}</h2>

@@ -32,7 +32,12 @@ import {
 } from './ElementSheets';
 import { Icon } from './Icon';
 import { goBack, navigate } from './router';
-import { Sheet } from './Sheet';
+import { ConfirmSheet, Sheet } from './Sheet';
+import { UnderlaySheet } from './UnderlaySheet';
+import { useUnderlays } from './useUnderlay';
+import { UnderlayCrop } from './UnderlayCrop';
+import { bbox } from '../core/geometry';
+import { croppedSize, FULL_CROP, fitInBox, fitUnderlay, rectAfterCrop, rectAfterReplace, scaleUnderlay, UNDERLAY_MAX_SCALE, UNDERLAY_MIN_SCALE, underlayScale } from '../core/underlay';
 import { AspectPicker, TemplatePicker } from './TemplatePicker';
 import { HistoryButtons, SaveBadge } from './common';
 
@@ -41,7 +46,10 @@ type SheetKind =
   | 'add-figure' | 'pose' | 'view' | 'fig-char' | 'framing'
   | 'add-part' | 'part-kind' | 'part-char'
   | 'shape' | 'speaker' | 'chars'
-  | 'bleed' | 'dup-panel' | 'more' | 'camera' | 'textname' | 'tn-template' | 'split';
+  | 'bleed' | 'dup-panel' | 'more' | 'camera' | 'textname' | 'tn-template' | 'split'
+  | 'underlay' | 'underlay-remove' | 'underlay-crop';
+
+const logScale = (v: number) => Math.round(Math.log(v) * 100) / 100;
 
 export function EditorScreen({
   store,
@@ -66,6 +74,18 @@ export function EditorScreen({
   const [shapeMode, setShapeMode] = useState<{ link: boolean } | null>(null);
   const [pressList, setPressList] = useState<string[] | null>(null);
   const pageIndex = doc.pageOrder.indexOf(pageId);
+  const underlays = useUnderlays(doc.id, pageId);
+  const [underlayId, setUnderlayId] = useState<string | null>(null);
+  /** 選んでいる下敷き（選んでいなければ、最後に入れたもの） */
+  const underlay = underlays.list.find((u) => u.id === underlayId) ?? underlays.list.at(-1) ?? null;
+  const changeUnderlay = (p: Parameters<typeof underlays.change>[1]) => underlay && underlays.change(underlay.id, p);
+  /** 画像を選ぶ目的：null なら足す、IDならその下敷きの差し替え */
+  const replaceId = useRef<string | null>(null);
+  const underlayFile = useRef<HTMLInputElement>(null);
+  const [alignMode, setAlignMode] = useState(false);
+  const [underlayBusy, setUnderlayBusy] = useState(false);
+  const aligning = alignMode && !!underlay;
+  useEffect(() => setAlignMode(false), [pageId]);
 
   // 取り消しなどで選択中のものが消えたら選択を外す
   const onThisPage = (id: string | null) =>
@@ -121,6 +141,8 @@ export function EditorScreen({
       } else if (mod && e.key.toLowerCase() === 'y') {
         e.preventDefault();
         store.redo();
+      } else if (aligning) {
+        if (e.key === 'Escape') setAlignMode(false);
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && selValid && !sheet) {
         e.preventDefault();
         removeSelected();
@@ -199,6 +221,14 @@ export function EditorScreen({
 
   const center = () => canvasRef.current?.visibleCenter() ?? { x: page.width / 2, y: page.height / 2 };
 
+  // ---------- 下敷き ----------
+  const panelBoxes = () => page.panelIds.map((id) => bbox(doc.panels[id].points));
+  const pickUnderlay = (id: string | null) => {
+    setSheet(null);
+    replaceId.current = id;
+    underlayFile.current?.click();
+  };
+
   // ---------- コマ拡大 ----------
   const order = readingOrder(page.panelIds.map((id) => doc.panels[id]));
   const focusIndex = focusPanelId ? order.indexOf(focusPanelId) : -1;
@@ -246,7 +276,40 @@ export function EditorScreen({
 
   // ---------- 下部メニュー（選択対象ごと） ----------
   let bottom: React.ReactNode;
-  if (selPanel && shapeMode) {
+  if (aligning) {
+    const size = underlayScale(page, underlay.rect) * 100;
+    const middle = { x: underlay.rect.x + underlay.rect.w / 2, y: underlay.rect.y + underlay.rect.h / 2 };
+    const panelId = focusExists ? focusPanelId : placeTarget(doc, pageId, middle);
+    bottom = (
+      <div className="context-bar">
+        <div className="context-title">
+          <span className="context-kind">下敷き{underlays.list.length > 1 ? underlays.list.indexOf(underlay) + 1 : ''}</span>
+          <span className="context-name">指で動かす・2本指で大きさ</span>
+        </div>
+        <label className="align-size">
+          <span>大きさ</span>
+          <input
+            type="range" aria-label="下敷きの大きさ" aria-valuetext={`${Math.round(size)}%`}
+            min={logScale(UNDERLAY_MIN_SCALE * 100)} max={logScale(UNDERLAY_MAX_SCALE * 100)} step={0.01} value={logScale(size)} /* 小さいときも細かく動かせるように、対数の目盛り */
+            onChange={(e) => {
+              changeUnderlay({ rect: scaleUnderlay(page, underlay.rect, Math.exp(Number(e.target.value)) / size, middle) });
+            }}
+          />
+          <span>{Math.round(size)}%</span>
+        </label>
+        <div className="tool-row">
+          <button className="tool-btn" onClick={() => changeUnderlay({ rect: fitUnderlay(page, croppedSize(underlay)) })}><Icon name="fit" /><span>ページに合わせる</span></button>
+          <button
+            className="tool-btn" disabled={!panelId}
+            onClick={() => panelId && changeUnderlay({ rect: fitInBox(bbox(doc.panels[panelId].points), croppedSize(underlay)) })}
+          >
+            <Icon name="panel" /><span>コマに合わせる</span>
+          </button>
+          <button className="tool-btn primary" onClick={() => setAlignMode(false)}><Icon name="check" /><span>終了</span></button>
+        </div>
+      </div>
+    );
+  } else if (selPanel && shapeMode) {
     bottom = (
       <div className="context-bar">
         <div className="context-title">
@@ -495,9 +558,105 @@ export function EditorScreen({
         shapeMode={selPanel ? shapeMode : null}
         onPanelOpen={focusPanelId ? undefined : openPanel}
         onLongPress={(ids) => { signal('longpress'); setPressList(ids); }}
+        underlays={underlays.list}
+        alignId={aligning ? underlay.id : null}
+        onUnderlayOpen={() => setSheet('underlay')}
+        onUnderlayMove={(rect) => changeUnderlay({ rect })}
       />
 
       <footer className="bottombar">{bottom}</footer>
+
+      {/* ---------- 下敷き ---------- */}
+      <input
+        ref={underlayFile}
+        type="file"
+        accept="image/*"
+        aria-label="下敷きの画像"
+        hidden
+        onChange={async (e) => {
+          const f = e.target.files?.[0];
+          e.target.value = '';
+          if (!f) return;
+          setUnderlayBusy(true);
+          toast('下敷きを準備しています…');
+          try {
+            const target = replaceId.current;
+            if (target) {
+              await underlays.replace(target, f, (old, size) => rectAfterReplace(page, panelBoxes(), old, size));
+              toast('画像を替えました');
+              return;
+            }
+            const first = underlays.list.length === 0;
+            const c = center();
+            const id = await underlays.add(f, (size) => {
+              if (focusExists && focusPanelId) return fitInBox(bbox(doc.panels[focusPanelId].points), size);
+              if (first) return fitUnderlay(page, size);
+              // 2枚目からは半分の大きさで、画面のまん中に置く（そのまま位置合わせへ）
+              const w = page.width / 2, h = page.height / 2;
+              return fitInBox({ x: c.x - w / 2, y: c.y - h / 2, w, h }, size);
+            });
+            if (!id) return;
+            setUnderlayId(id);
+            if (first) toast('下敷きを入れました。右上の「下敷き」で濃さや位置を変えられます');
+            else {
+              setSelectedId(null);
+              setAlignMode(true);
+              toast('下敷きを足しました。入れたいコマの上へ動かしてください');
+            }
+          } catch (err) {
+            console.error('underlay failed', err);
+            toast('この画像は下敷きにできませんでした。別の画像で試してください');
+          } finally {
+            setUnderlayBusy(false);
+          }
+        }}
+      />
+      {sheet === 'underlay' && underlay && (
+        <UnderlaySheet
+          list={underlays.list}
+          current={underlay}
+          busy={underlayBusy}
+          onSelect={setUnderlayId}
+          onAdd={() => pickUnderlay(null)}
+          onHideAll={(hidden) => underlays.change(null, { hidden })}
+          onChange={changeUnderlay}
+          onAlign={() => {
+            setSheet(null);
+            setSelectedId(null);
+            changeUnderlay({ hidden: false });
+            setAlignMode(true);
+          }}
+          onCrop={() => setSheet('underlay-crop')}
+          onReplace={() => pickUnderlay(underlay.id)}
+          onRemove={() => setSheet('underlay-remove')}
+          onClose={() => setSheet(null)}
+        />
+      )}
+      {sheet === 'underlay-crop' && underlay && (
+        <UnderlayCrop
+          underlay={underlay}
+          onDone={(crop) => {
+            setSheet(null);
+            // 範囲を変えていなければ、合わせた位置をそのまま保つ
+            if (JSON.stringify(crop) === JSON.stringify(underlay.crop ?? FULL_CROP)) return;
+            changeUnderlay({ crop, rect: rectAfterCrop(page, panelBoxes(), underlay, crop), hidden: false });
+            toast('下敷きを切り取りました');
+          }}
+          onClose={() => setSheet(null)}
+        />
+      )}
+      {sheet === 'underlay-remove' && underlay && (
+        <ConfirmSheet
+          title={underlays.list.length > 1 ? `${underlays.list.indexOf(underlay) + 1}枚目の下敷きを消しますか？` : '下敷きを消しますか？'}
+          message="下敷きの画像を消します。コマやパペットマンはそのまま残ります。下敷きは ↶ では戻せません（もう一度入れられます）。"
+          okLabel="消す"
+          danger
+          onOk={() => {
+            underlays.remove(underlay.id).then(() => toast('下敷きを消しました'), () => toast('消せませんでした。もう一度試してください'));
+          }}
+          onClose={() => setSheet(underlays.list.length > 1 ? 'underlay' : null)} // 残りがあれば、続けて選べるように戻る
+        />
+      )}
 
       {/* ---------- ページ ---------- */}
       {sheet === 'page' && (
@@ -505,6 +664,16 @@ export function EditorScreen({
           <div className="menu-list">
             <button className="menu-item" data-tour="page-template" onClick={() => setSheet('template')}><Icon name="layout" /> コマ割りテンプレート</button>
             <button className="menu-item" data-tour="page-aspect" onClick={() => setSheet('aspect')}><Icon name="ratio" /> ページの比率（今：{aspectById(page.aspectId).label}）</button>
+            <button
+              className="menu-item"
+              disabled={underlayBusy}
+              onClick={() => {
+                if (underlay) return setSheet('underlay');
+                pickUnderlay(null);
+              }}
+            >
+              <Icon name="pages" /> {underlay ? '下敷きの設定' : '下敷きを入れる（元の漫画を薄く表示）'}
+            </button>
             <button className="menu-item" onClick={() => openChars('page')}><Icon name="user" /> キャラ登録（この作品）</button>
             <button
               className="menu-item"

@@ -487,6 +487,45 @@ button:disabled { opacity: 0.35; cursor: default; }
   color: var(--accent-dark);
   box-shadow: 0 1px 4px rgba(0,0,0,.12);
 }
+/* 下敷き（元の漫画を薄い青で重ねる） */
+.underlay-btn { top: 58px; }
+.underlay-btn.on { background: var(--accent-soft); border-color: var(--accent); }
+.sheet-backdrop.clear { background: transparent; }
+.sheet-backdrop.clear .sheet { box-shadow: 0 -4px 20px rgba(0,0,0,.18); }
+.underlay-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 10px 0; }
+.underlay-actions .btn { padding-left: 6px; padding-right: 6px; }
+.underlay-remove { color: var(--danger); }
+.underlay-remove.wide { grid-column: 1 / -1; }
+.underlay-strip { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; -webkit-overflow-scrolling: touch; }
+.underlay-thumb { flex: none; width: 64px; padding: 0; border: 0; background: none; font: inherit; color: var(--muted); text-align: center; }
+.underlay-thumb small { font-size: 12px; font-weight: 700; white-space: nowrap; }
+.underlay-pic { display: flex; align-items: center; justify-content: center; width: 64px; height: 52px; border: 2px solid var(--line); border-radius: 10px; background: #fff; overflow: hidden; }
+.underlay-pic svg { width: 100%; height: 100%; }
+.underlay-thumb.on .underlay-pic { border: 3px solid var(--accent); }
+.underlay-thumb.on, .underlay-thumb.add { color: var(--accent-dark); }
+.underlay-thumb.add .underlay-pic { border: 2px dashed var(--accent); }
+.underlay-thumb.add .underlay-pic svg { width: 22px; height: 22px; }
+/* 「足す」は、枚数が増えても右端にいつも見せる */
+.underlay-thumb.add { position: sticky; right: -2px; padding-left: 8px; width: 74px; background: var(--surface); }
+.underlay-thumb:disabled > * { opacity: .4; }
+.crop-screen { position: fixed; top: var(--vv-top, 0px); left: 0; right: 0; height: var(--app-h, 100dvh); z-index: 60; background: #2a3230; display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.crop-screen h2 { flex: none; margin: 0; padding: calc(var(--safe-top) + 14px) 16px 4px; color: #fff; font-size: 16px; text-align: center; }
+.crop-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; touch-action: none; }
+.crop-paper { position: relative; flex: none; background: #fff; touch-action: none; }
+/* 保存しているのは青い線なので、選ぶときだけ黒い線に見せる */
+.crop-paper img { display: block; width: 100%; height: 100%; filter: brightness(0); pointer-events: none; }
+.crop-dim { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.crop-dim div { position: absolute; box-shadow: 0 0 0 4000px rgba(20,28,26,.6); }
+.crop-box { position: absolute; border: 2px solid #14c3a5; cursor: move; }
+.crop-handle { position: absolute; width: 44px; height: 44px; margin: -22px; }
+.crop-handle::after { content: ''; position: absolute; inset: 12px; background: #fff; border: 3px solid var(--accent); border-radius: 5px; }
+.crop-bar { flex: none; background: var(--surface); border-radius: 18px 18px 0 0; padding: 10px 16px calc(14px + var(--safe-bottom)); }
+.crop-bar .hint { margin: 0 0 8px; text-align: center; }
+.crop-actions { display: grid; grid-template-columns: 1fr 1.35fr 1.35fr; gap: 8px; }
+.crop-actions .btn { padding: 0 4px; white-space: nowrap; }
+.underlay-align { position: absolute; inset: 0; z-index: 1; touch-action: none; cursor: move; }
+.align-size { display: flex; align-items: center; gap: 10px; padding: 0 8px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.align-size input { flex: 1; min-width: 0; height: 36px; accent-color: var(--accent); }
 /* 追加ボタン：アイコンの右上に小さな＋ */
 .add-icon { position: relative; display: inline-flex; }
 .add-icon::after {
