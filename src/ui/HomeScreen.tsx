@@ -4,6 +4,7 @@ import { BUILD_ID, checkForUpdate, getPwaState, subscribePwa } from '../pwa';
 import { createProject } from '../core/ops';
 import type { ProjectDoc } from '../core/types';
 import { PageThumb } from '../render/PageArt';
+import { cleanUnderlays } from '../storage/underlayDb';
 import { deleteProject, getAllMeta, loadAllProjects, saveProject, type MetaRecord } from '../storage/db';
 import { exportProject, findSameProject, readProjectFile, saveImported } from './backup';
 import { BackupReminder, remindersFor } from './BackupReminder';
@@ -67,7 +68,11 @@ export function HomeScreen({ toast }: { toast: (t: string) => void }) {
   useEffect(() => subscribePwa(setPwa), []);
 
   const reload = () => {
-    loadAllProjects().then(setProjects).catch(() => setProjects([]));
+    loadAllProjects().then((all) => {
+      setProjects(all);
+      // 消した作品・ページの下敷きを片づける（失敗しても困らない）
+      cleanUnderlays(all).catch((e) => console.error('underlay clean failed', e));
+    }).catch(() => setProjects([]));
     getAllMeta().then(setMeta).catch(() => undefined);
   };
   useEffect(() => {
