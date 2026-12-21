@@ -632,7 +632,7 @@ export const EditorCanvas = forwardRef<EditorCanvasHandle, Props>(function Edito
       <svg className="canvas-svg" width="100%" height="100%">
         <g transform={`translate(${vp.tx} ${vp.ty}) scale(${s})`}>
           <rect x={4 / s} y={6 / s} width={page.width} height={page.height} fill="rgba(0,0,0,0.12)" />
-          <PageArt doc={doc} page={page} />
+          <PageArt doc={doc} page={page} guides />
           {/* 下敷き：人物は白く塗られているので、上から重ねて透かす。触っても反応しない */}
           {underlays.filter((u) => !u.hidden).map((u) => (
             // 外側の svg が切り取りの窓。中の画像は元の画素の大きさで置く。位置合わせ中は、ほかの下敷きを薄くする

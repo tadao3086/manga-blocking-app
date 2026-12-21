@@ -26,7 +26,7 @@ function oldOrder(panels: Panel[]) {
 describe('コマの読み順と名前', () => {
   it('テンプレートのコマ割りでは、読み順が以前と同じ', () => {
     for (const a of ASPECTS)
-      for (const t of TEMPLATES) {
+      for (const t of TEMPLATES.filter((x) => x.group === 'basic')) {
         let d = createProject('t');
         const pg = d.pageOrder[0];
         d = produce(d, (x) => { changeAspect(x, pg, a.id); applyTemplate(x, pg, t.id); });

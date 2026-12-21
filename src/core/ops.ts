@@ -9,7 +9,7 @@ import { layoutTemplate, templateById } from './templates';
 import { cropOf, figureCorners, figureVisibleCenter, localToPage, visibleBounds, type Crop } from './figureModel';
 import { partBounds } from './partModel';
 import { jointsFor, poseById } from './poses';
-import type { Bubble, BubbleShape, Character, Figure, FigureView, Framing, Page, Panel, PartCloseup, PartKind, PoseJoints, ProjectDoc, Rect, TailType, Vec } from './types';
+import type { Bubble, BubbleShape, Character, Figure, FigureView, Framing, Page, Panel, PanelBg, PartCloseup, PartKind, PoseJoints, ProjectDoc, Rect, TailType, Vec } from './types';
 
 /** immer の draft でも使える深いコピー */
 function deepCopy<T>(v: T): T {
@@ -177,16 +177,21 @@ export function applyTemplate(doc: ProjectDoc, pageId: string, templateId: strin
   const page = doc.pages[pageId];
   for (const pid of page.panelIds) delete doc.panels[pid];
   page.panelIds = [];
-  const rects = layoutTemplate(templateById(templateId), page.width, page.height);
-  for (const r of rects) createPanel(doc, pageId, r);
+  for (const t of layoutTemplate(templateById(templateId), page.width, page.height)) {
+    const id = createPanel(doc, pageId, t.points);
+    const p = doc.panels[id];
+    if (t.mod?.frame) p.frame = t.mod.frame;
+    if (t.mod?.bg) p.bg = t.mod.bg;
+    if (t.mod?.overflow) p.allowOverflow = true;
+  }
   reassignMembers(doc, pageId);
 }
 
-function createPanel(doc: ProjectDoc, pageId: string, r: Rect): string {
+function createPanel(doc: ProjectDoc, pageId: string, r: Rect | Vec[]): string {
   const panel: Panel = {
     id: newId('pnl'),
     pageId,
-    points: rectPoints(r),
+    points: Array.isArray(r) ? r.map((v) => ({ x: v.x, y: v.y })) : rectPoints(r),
     memberIds: [],
     allowOverflow: false,
     locked: false,
@@ -712,6 +717,35 @@ export const CAMERAS: { id: string; name: string; note: string }[] = [
 
 export function cameraName(id: string | undefined | null) {
   return CAMERAS.find((c) => c.id === id)?.name ?? null;
+}
+
+// ---------- 1.35.0：コマの背景と枠 ----------
+
+export const PANEL_BGS: { id: PanelBg; name: string; use: string; sheet: string }[] = [
+  { id: 'blank', name: '白場', use: '会話・余韻', sheet: '白場（背景を描かない。人物と吹き出しだけ。会話・余韻）' },
+  { id: 'gradient', name: 'グラデ', use: '夕方・回想', sheet: 'グラデーション（上から暗くなる。夕方・回想の空気）' },
+  { id: 'beta', name: 'ベタ', use: '夜・心象', sheet: 'ベタ（黒く塗りつぶす。夜・心象。人物と吹き出しは白く抜く）' },
+  { id: 'speed', name: '集中線', use: '注目・驚き', sheet: '集中線（人物に向かう放射状の線。注目・驚きの一瞬）' },
+  { id: 'tone', name: '柄トーン', use: '気分・場所', sheet: '柄トーン（点の模様。気分・場所の記号）' },
+  { id: 'silhouette', name: 'シルエット', use: '正体を隠す', sheet: 'シルエット（人物を黒く塗りつぶす。正体を隠す・距離感）' },
+];
+
+export function panelBgName(id: PanelBg | undefined | null) {
+  return PANEL_BGS.find((b) => b.id === id)?.name ?? null;
+}
+
+export function setPanelBg(doc: ProjectDoc, panelId: string, bg: PanelBg | null) {
+  const p = doc.panels[panelId];
+  if (!p) return;
+  if (bg) p.bg = bg;
+  else delete p.bg;
+}
+
+export function setPanelFrame(doc: ProjectDoc, panelId: string, frameless: boolean) {
+  const p = doc.panels[panelId];
+  if (!p) return;
+  if (frameless) p.frame = 'none';
+  else delete p.frame;
 }
 
 export function setCamera(doc: ProjectDoc, panelId: string, camera: string | null) {

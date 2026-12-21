@@ -6,7 +6,7 @@ import { GutterControl } from './GutterControl';
 import {
   addBubble, addFigure, nudgeNewFigure, addPanel, addPart, applyTemplate, changeAspect, deleteElement, deletePanel,
   flipBubble, reorderElement, reorderPanel, setAllowOverflow, setBubbleShape, setFraming, setLocked, setOwnerAuto,
-  CAMERAS, cameraName, composeFigure, COMPOSITIONS, setCamera, setCrop, setOwnerPanel, setPose, setView, updateFigure, updatePart,
+  CAMERAS, cameraName, panelBgName, setPanelBg, setPanelFrame, composeFigure, COMPOSITIONS, setCamera, setCrop, setOwnerPanel, setPose, setView, updateFigure, updatePart,
   setDialogue,
   placeTarget,
   placePoint,
@@ -15,6 +15,7 @@ import {
   autoAssign, moveElement, movePanel,
 } from '../core/ops';
 import { MoreSheet } from './MoreSheet';
+import { PanelBgSheet } from './PanelBgSheet';
 import { TemplateCard } from './GuideScreen';
 import { panelTemplate, textNameTemplate } from '../core/notes';
 import { TextNameSheet } from './TextNameSheet';
@@ -47,7 +48,7 @@ type SheetKind =
   | 'add-figure' | 'pose' | 'view' | 'fig-char' | 'framing'
   | 'add-part' | 'part-kind' | 'part-char'
   | 'shape' | 'speaker' | 'chars'
-  | 'bleed' | 'dup-panel' | 'more' | 'camera' | 'textname' | 'tn-template' | 'split'
+  | 'bleed' | 'dup-panel' | 'more' | 'camera' | 'textname' | 'tn-template' | 'split' | 'panel-bg'
   | 'underlay' | 'underlay-remove' | 'underlay-crop';
 
 const logScale = (v: number) => Math.round(Math.log(v) * 100) / 100;
@@ -336,7 +337,7 @@ export function EditorScreen({
       <div className="context-bar">
         <div className="context-title">
           <span className="context-kind">コマ</span>
-          <span className="context-name">{selPanel.locked ? '【ロック中】' : ''}{labels.get(selPanel.id) ?? 'コマ'}{cameraName(selPanel.camera) ? ` ・ ${cameraName(selPanel.camera)}` : ''}{selPanel.textName.trim() ? ' ・ メモあり' : ''}{selPanel.allowOverflow ? ' ・ はみ出し許可' : ''}</span>
+          <span className="context-name">{selPanel.locked ? '【ロック中】' : ''}{labels.get(selPanel.id) ?? 'コマ'}{cameraName(selPanel.camera) ? ` ・ ${cameraName(selPanel.camera)}` : ''}{selPanel.textName.trim() ? ' ・ メモあり' : ''}{selPanel.allowOverflow ? ' ・ はみ出し許可' : ''}{panelBgName(selPanel.bg) ? ` ・ 背景：${panelBgName(selPanel.bg)}` : ''}{selPanel.frame === 'none' ? ' ・ 枠なし' : ''}</span>
           <button className="icon-btn small trash-btn" data-tour="trash-panel" aria-label="削除" onClick={removeSelected}>
             <Icon name="trash" size={20} />
           </button>
@@ -347,6 +348,7 @@ export function EditorScreen({
           )}
           <button className="tool-btn" data-tour="panel-shape" onClick={() => setShapeMode({ link: true })}><Icon name="shape" /><span>形</span></button>
           <button className="tool-btn" data-tour="panel-split" onClick={() => setSheet('split')}><Icon name="split" /><span>分割</span></button>
+          <button className={`tool-btn ${selPanel.bg || selPanel.frame === 'none' ? 'on' : ''}`} data-tour="panel-bg" onClick={() => setSheet('panel-bg')}><Icon name="bg" /><span>背景</span></button>
           <button className="tool-btn" onClick={() => setSheet('dup-panel')}><Icon name="copy" /><span>複製</span></button>
           <button className="tool-btn" data-tour="tool-more" onClick={() => setSheet('more')}><Icon name="more" /><span>その他</span></button>
           <button className="tool-btn primary" data-tour="tool-done" onClick={() => setSelectedId(null)}><Icon name="check" /><span>完了</span></button>
@@ -779,6 +781,17 @@ export function EditorScreen({
           onSave={(v) => {
             if (v !== selPanel.textName) store.update((d) => void (d.panels[selPanel.id].textName = v));
           }}
+        />
+      )}
+      {sheet === 'panel-bg' && selPanel && (
+        <PanelBgSheet
+          panel={selPanel}
+          onBg={(bg) => {
+            store.update((d) => setPanelBg(d, selPanel.id, bg));
+            toast(bg ? `背景を「${panelBgName(bg)}」にしました` : '背景をふつうに戻しました');
+          }}
+          onFrame={(none) => store.update((d) => setPanelFrame(d, selPanel.id, none))}
+          onClose={() => setSheet(null)}
         />
       )}
       {sheet === 'camera' && selPanel && (
