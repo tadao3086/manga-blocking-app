@@ -2,7 +2,7 @@
 import { useId } from 'react';
 import { usePaper } from './paper';
 import type { Figure, Vec } from '../core/types';
-import { BODY, FIGURE_OUTLINE, figureGeometry, figureTransform, cropClip, cropOf, type Limb } from '../core/figureModel';
+import { BODY, FIGURE_OUTLINE, figureGeometry, figureTransform, cropClip, cropOf, type Limb, figJoints } from '../core/figureModel';
 
 const pts = (ps: Vec[]) => ps.map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' ');
 
@@ -59,7 +59,7 @@ export function FaceMarks({ view, r, ow }: { view: string; r: number; ow: number
 export function FigureShape({ fig }: { fig: Figure }) {
   const paper = usePaper();
   const clipId = useId().replace(/:/g, '_');
-  const g = figureGeometry(fig.view, fig.pose.joints);
+  const g = figureGeometry(fig.view, figJoints(fig));
   const clip = cropClip(g, cropOf(fig));
   const ow = FIGURE_OUTLINE / Math.max(0.05, fig.scale);
   const v = fig.view;
@@ -77,8 +77,8 @@ export function FigureShape({ fig }: { fig: Figure }) {
   );
   const head = (
     <g key="head" transform={`translate(${g.head.x} ${g.head.y}) rotate(${g.headAngle})`}>
-      <circle r={BODY.headR} fill={paper} stroke="#000" strokeWidth={ow} />
-      <FaceMarks view={g.headView} r={BODY.headR} ow={ow} />
+      <circle r={g.headR} fill={paper} stroke="#000" strokeWidth={ow} />
+      <FaceMarks view={g.headView} r={g.headR} ow={ow} />
     </g>
   );
   const L = (l: Limb, k: string) => <LimbShape key={k} limb={l} ow={ow} />;

@@ -5,7 +5,7 @@
 // 吹き出しに入れたセリフは最後の【セリフ一覧】にまとめる（1.18.0〜。ChatGPT が完成原稿に書き込む）。
 // ============================================================
 import { cameraName, isSfx, PANEL_BGS, SFX_STYLES, speakerLabel, VOICES } from './ops';
-import { figureCorners, figureGeometry } from './figureModel';
+import { BODY_TYPES, figureCorners, figureGeometry, figJoints } from './figureModel';
 import { bbox } from './geometry';
 import { panelLabels, readingOrder } from './labels';
 import { partCorners, partName } from './partModel';
@@ -87,7 +87,7 @@ function speakerPart(doc: ProjectDoc, b: Bubble): string {
 /** 顔の向き（画像ネームの十字線と同じ意味）。左右は画面から見た向き。体と顔の向きが違えば両方書く */
 const VIEW_WORDS: Record<FigureView, string> = { front: '正面', front3q: '斜め前', side: '横向き', back3q: '斜め後ろ', back: '後ろ向き' };
 export function facingText(f: Figure): string {
-  const head = figureGeometry(f.view, f.pose.joints).headView;
+  const head = figureGeometry(f.view, figJoints(f)).headView;
   const lr = (v: FigureView) => (v === 'front' || v === 'back' ? '' : f.flipX ? '（画面の左を向く）' : '（画面の右を向く）');
   if (head === f.view) return `顔の向き：${VIEW_WORDS[head]}${lr(head)}`;
   return `体：${VIEW_WORDS[f.view]}${lr(f.view)}・顔の向き：${VIEW_WORDS[head]}${lr(head)}`;
@@ -265,7 +265,8 @@ export function pageNotes(doc: ProjectDoc, pageId: string, files?: NotesFileName
         .map((f) => {
           const others = figs.filter((o) => o !== f && overlapRatio(f.box, o.box) > 0.15);
           const depth = others.length ? (others.every((o) => o.layer < f.layer) ? '・手前' : others.every((o) => o.layer > f.layer) ? '・奥' : '') : '';
-          return `${f.label}${depth}の人物＝${charName(doc.figures[f.id].characterId)}、${facingText(doc.figures[f.id])}`;
+          const bt = BODY_TYPES.find((x) => x.id === doc.figures[f.id].body)?.sheet;
+          return `${f.label}${depth}の人物＝${charName(doc.figures[f.id].characterId)}${bt ? `の${bt}` : ''}、${facingText(doc.figures[f.id])}`;
         });
       L.push(`・人物：${parts.join('／')}`);
     }
@@ -294,7 +295,11 @@ export function pageNotes(doc: ProjectDoc, pageId: string, files?: NotesFileName
     for (const pt of parts) {
       const part = doc.parts[pt.id];
       const c = part.characterId ? chars.get(part.characterId) : null;
-      L.push(`・アップ：${pt.label}の${partName(part.kind)}${c ? `＝${c.label}（${c.name}）のもの` : ''}`);
+      L.push(
+        part.kind === 'icon-face'
+          ? `・顔アイコン：${pt.label}に、丸い枠の中の${c ? `${c.label}（${c.name}）` : 'キャラ'}の顔（ミニキャラの顔。画面外の話し手・リアクション）`
+          : `・アップ：${pt.label}の${partName(part.kind)}${c ? `＝${c.label}（${c.name}）のもの` : ''}`,
+      );
     }
 
     // 吹き出し：位置／形／話者ID（右から左の順）

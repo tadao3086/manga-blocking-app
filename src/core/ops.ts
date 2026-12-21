@@ -6,10 +6,10 @@ import { aspectById, PAGE_WIDTH, SCHEMA_VERSION } from './constants';
 import { bbox, centroid, pointInPolygon, rectPoints } from './geometry';
 import { newId } from './ids';
 import { layoutTemplate, templateById } from './templates';
-import { cropOf, figureCorners, figureVisibleCenter, localToPage, visibleBounds, type Crop } from './figureModel';
+import { cropOf, figureCorners, figureVisibleCenter, localToPage, visibleBounds, type Crop, figJoints } from './figureModel';
 import { partBounds } from './partModel';
 import { jointsFor, poseById } from './poses';
-import type { Bubble, BubbleShape, Character, SfxStyle, Voice, Figure, FigureView, Framing, Page, Panel, PanelBg, PartCloseup, PartKind, PoseJoints, ProjectDoc, Rect, TailType, Vec } from './types';
+import type { BodyType, Bubble, BubbleShape, Character, SfxStyle, Voice, Figure, FigureView, Framing, Page, Panel, PanelBg, PartCloseup, PartKind, PoseJoints, ProjectDoc, Rect, TailType, Vec } from './types';
 
 /** immer の draft でも使える深いコピー */
 function deepCopy<T>(v: T): T {
@@ -367,9 +367,9 @@ function insertBelowBubbles(doc: ProjectDoc, pageId: string, id: string) {
 export function setFraming(doc: ProjectDoc, id: string, framing: Framing) {
   const f = doc.figures[id];
   if (!f || (f.framing ?? 'full') === framing) return;
-  const before = visibleBounds(f.view, f.pose.joints, cropOf(f));
+  const before = visibleBounds(f.view, figJoints(f), cropOf(f));
   const center = figureVisibleCenter(f);
-  const after = visibleBounds(f.view, f.pose.joints, framing);
+  const after = visibleBounds(f.view, figJoints(f), framing);
   const ratio = Math.max(before.w, before.h) / Math.max(1, Math.max(after.w, after.h));
   f.framing = framing;
   delete f.crop;
@@ -793,7 +793,7 @@ export function setCrop(doc: ProjectDoc, id: string, crop: Crop) {
 
 // ---------- 第2段階 2-C：構図プリセット ----------
 
-export type Composition = 'full' | 'upper' | 'face' | 'extreme';
+export type Composition = 'long' | 'full' | 'knee' | 'bust' | 'upper' | 'face' | 'closeup' | 'extreme';
 
 export const COMPOSITIONS: { id: Composition; name: string; note: string }[] = [
   { id: 'full', name: '全身', note: 'コマの中に全身が入る大きさ' },
@@ -801,6 +801,59 @@ export const COMPOSITIONS: { id: Composition; name: string; note: string }[] = [
   { id: 'face', name: '顔のアップ', note: '頭と肩。切れ目はコマの下の枠に隠す' },
   { id: 'extreme', name: '超アップ', note: '顔がコマからはみ出すくらいの大きさ' },
 ];
+
+/**
+ * ショット7段階（1.37.0）：引き（ロング）→ 寄り（目だけ・部分）。人物を選んだときの帯で1回押すと切り替わる。
+ * 目だけ・部分は、その人のパーツ（目元・手）に置き換える。
+ */
+export type Shot = 'long' | 'full' | 'knee' | 'bust' | 'face' | 'eyes' | 'part';
+export const SHOTS: { id: Shot; name: string; short: string; note: string }[] = [
+  { id: 'long', name: 'ロング', short: 'ロング', note: '場所と人物。人物は小さく' },
+  { id: 'full', name: '全身', short: '全身', note: '頭から足まで' },
+  { id: 'knee', name: '膝上', short: '膝上', note: '膝から上' },
+  { id: 'bust', name: 'バストアップ', short: 'バスト', note: '胸から上。会話の基本' },
+  { id: 'face', name: '顔アップ', short: '顔', note: '頭と肩。感情' },
+  { id: 'eyes', name: '目だけ', short: '目だけ', note: '目元のパーツに置き換え。決意・緊張' },
+  { id: 'part', name: '部分', short: '部分', note: '手のパーツに置き換え。小物・伏線' },
+];
+
+/** 人物の今のショット（帯でどれを光らせるか）。手で変えたときは近いものか null */
+export function shotOf(f: Figure): Shot | null {
+  const c = f.crop ?? (f.framing === 'bust' ? { top: null, bottom: 0.52 } : f.framing === 'upper' ? { top: null, bottom: 0.02 } : null);
+  if (!c || (c.top === null && c.bottom === null)) return f.shot === 'long' ? 'long' : 'full';
+  if (c.top !== null) return null;
+  const b = c.bottom ?? 0;
+  if (b < -0.3) return 'knee';
+  if (b < 0.3) return null;
+  if (b < 0.65) return 'bust';
+  return 'face';
+}
+
+/** ショットを当てる。目だけ・部分は、人物を消してパーツを置き、そのIDを返す */
+export function applyShot(doc: ProjectDoc, id: string, shot: Shot): string {
+  const f = doc.figures[id];
+  if (!f || f.locked) return id;
+  if (shot === 'eyes' || shot === 'part') {
+    const page = doc.pages[f.pageId];
+    const owner = f.panelId && doc.panels[f.panelId] ? doc.panels[f.panelId] : null;
+    const P: Rect = owner ? bbox(owner.points) : { x: 0, y: 0, w: page.width, h: page.height };
+    const kind: PartKind = shot === 'eyes' ? 'eyes' : 'hand-open';
+    const b = partBounds(kind);
+    const scale = shot === 'eyes' ? Math.min((P.w * 0.86) / b.w, (P.h * 0.8) / b.h) : Math.min((P.h * 0.75) / b.h, (P.w * 0.75) / b.w);
+    const center = { x: P.x + P.w / 2, y: P.y + P.h / 2 };
+    const pid = addPart(doc, f.pageId, center, kind, f.characterId);
+    const pt = doc.parts[pid];
+    pt.scale = Math.max(0.2, Math.min(8, scale));
+    pt.x = center.x - (b.x + b.w / 2) * pt.scale;
+    pt.y = center.y - (b.y + b.h / 2) * pt.scale;
+    pt.flipX = shot === 'part' ? f.flipX : false;
+    if (owner && pt.panelId !== owner.id) setOwnerPanel(doc, pid, owner.id);
+    deleteElement(doc, id);
+    return pid;
+  }
+  composeFigure(doc, id, shot === 'face' ? 'closeup' : shot);
+  return id;
+}
 
 /**
  * 人物をコマに合わせて配置する（切れ目・大きさ・位置をまとめて決める）。
@@ -814,9 +867,11 @@ export function composeFigure(doc: ProjectDoc, id: string, comp: Composition) {
   const P: Rect = owner ? bbox(owner.points) : { x: 0, y: 0, w: page.width, h: page.height };
 
   const crop: Crop =
-    comp === 'full' ? { top: null, bottom: null }
+    comp === 'full' || comp === 'long' ? { top: null, bottom: null }
+    : comp === 'knee' ? { top: null, bottom: -0.62 }
     : comp === 'upper' ? { top: null, bottom: 0.02 }
-    : comp === 'face' ? { top: null, bottom: 0.78 }
+    : comp === 'bust' ? { top: null, bottom: 0.52 }
+    : comp === 'face' || comp === 'closeup' ? { top: null, bottom: 0.78 }
     : { top: null, bottom: 0.94 };
   if (crop.bottom === null) {
     f.framing = 'full';
@@ -825,11 +880,17 @@ export function composeFigure(doc: ProjectDoc, id: string, comp: Composition) {
     f.framing = 'custom';
     f.crop = crop;
   }
+  if (comp === 'long') f.shot = 'long';
+  else delete f.shot;
   f.rotation = 0;
 
-  const vb = visibleBounds(f.view, f.pose.joints, crop);
+  const vb = visibleBounds(f.view, figJoints(f), crop);
   let scale: number;
   if (comp === 'extreme') scale = (P.h * 1.35) / vb.h;
+  else if (comp === 'long') scale = Math.min((P.h * 0.36) / vb.h, (P.w * 0.3) / vb.w);
+  // 顔アップ（ショットの帯）：顔の大きさを優先し、肩はコマの左右で切れてよい
+  else if (comp === 'closeup') scale = Math.min((P.h * 0.95) / vb.h, (P.w * 1.5) / vb.w);
+  else if (comp === 'bust') scale = Math.min((P.h * 0.92) / vb.h, (P.w * 1.15) / vb.w);
   else {
     const k = comp === 'full' ? 0.85 : 0.95;
     scale = Math.min((P.h * k) / vb.h, (P.w * 0.9) / vb.w);
@@ -839,7 +900,12 @@ export function composeFigure(doc: ProjectDoc, id: string, comp: Composition) {
   // 見えている部分の中心・下端をコマに合わせる
   const center = localToPage(f, { x: vb.x + vb.w / 2, y: vb.y + vb.h / 2 });
   const target = { x: P.x + P.w / 2, y: P.y + P.h / 2 };
-  if (comp === 'upper' || comp === 'face') {
+  if (comp === 'long') {
+    // 足元をコマの下の方に（上に空間＝場所を見せる）
+    const bottom = localToPage(f, { x: vb.x + vb.w / 2, y: vb.y + vb.h });
+    target.y = P.y + P.h * 0.88 - (bottom.y - center.y);
+  }
+  if (comp === 'upper' || comp === 'face' || comp === 'closeup' || comp === 'knee' || comp === 'bust') {
     // 切れ目（見えている部分の下端）がコマの下の枠より少し下に来るように
     const bottom = localToPage(f, { x: vb.x + vb.w / 2, y: vb.y + vb.h });
     target.y = P.y + P.h + P.h * 0.02 - (bottom.y - center.y);
@@ -847,6 +913,20 @@ export function composeFigure(doc: ProjectDoc, id: string, comp: Composition) {
   f.x += target.x - center.x;
   f.y += target.y - center.y;
   // 所属コマはそのまま（中心がコマの外に出ても変えない）
+}
+
+/** 体型（ふつう・3頭身・2頭身）を変える。足元（見えている部分の下端）の位置はそのまま */
+export function setBodyType(doc: ProjectDoc, id: string, body: BodyType | null) {
+  const f = doc.figures[id];
+  if (!f || f.locked) return;
+  const before = visibleBounds(f.view, figJoints(f), cropOf(f));
+  const b0 = localToPage(f, { x: before.x + before.w / 2, y: before.y + before.h });
+  if (body) f.body = body;
+  else delete f.body;
+  const after = visibleBounds(f.view, figJoints(f), cropOf(f));
+  const b1 = localToPage(f, { x: after.x + after.w / 2, y: after.y + after.h });
+  f.x += b0.x - b1.x;
+  f.y += b0.y - b1.y;
 }
 
 // ---------- 第2段階 2-C：コマのカメラ指定（絵は変えず、補助情報シートに書く） ----------
