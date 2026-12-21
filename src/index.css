@@ -340,6 +340,9 @@ button:disabled { opacity: 0.35; cursor: default; }
 }
 .template-item:active { background: var(--accent-soft); border-color: var(--accent); }
 .template-svg { width: 100%; max-height: 110px; background: #fff; }
+.template-tabs { margin-bottom: 6px; }
+.template-tabs .seg-item { font-size: 13px; padding: 4px 8px; min-height: 36px; }
+.template-note { margin: 0 0 10px; }
 
 .aspect-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .aspect-item {
@@ -916,3 +919,8 @@ button:disabled { opacity: 0.35; cursor: default; }
 .puppet-actions a.btn, .puppet-export a.btn { text-decoration: none; color: inherit; }
 /* ページ一覧の下の書き出しボタン（1.30.3〜） */
 .btn.export-main { margin-bottom: 16px; justify-content: center; gap: 6px; }
+
+/* 1.35.0 コマの背景 */
+.bg-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.bg-grid .pick-item small { font-size: 10px; color: var(--muted); line-height: 1.2; }
+.bg-preview { border-radius: 6px; }

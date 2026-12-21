@@ -1,17 +1,19 @@
 // 簡易人型（白塗り＋黒線）。手前の人物が奥の人物の線を隠す（白で塗りつぶすため）。
 import { useId } from 'react';
+import { usePaper } from './paper';
 import type { Figure, Vec } from '../core/types';
 import { BODY, FIGURE_OUTLINE, figureGeometry, figureTransform, cropClip, cropOf, type Limb } from '../core/figureModel';
 
 const pts = (ps: Vec[]) => ps.map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' ');
 
 function LimbShape({ limb, ow }: { limb: Limb; ow: number }) {
+  const paper = usePaper();
   const p = pts([...limb.points, ...(limb.isLeg ? [limb.end] : [])]);
   return (
     <g>
       <polyline points={p} fill="none" stroke="#000" strokeWidth={BODY.limbW + ow * 2} strokeLinecap="round" strokeLinejoin="round" />
-      <polyline points={p} fill="none" stroke="#fff" strokeWidth={BODY.limbW} strokeLinecap="round" strokeLinejoin="round" />
-      {!limb.isLeg && <circle cx={limb.end.x} cy={limb.end.y} r={BODY.handR} fill="#fff" stroke="#000" strokeWidth={ow} />}
+      <polyline points={p} fill="none" stroke={paper} strokeWidth={BODY.limbW} strokeLinecap="round" strokeLinejoin="round" />
+      {!limb.isLeg && <circle cx={limb.end.x} cy={limb.end.y} r={BODY.handR} fill={paper} stroke="#000" strokeWidth={ow} />}
     </g>
   );
 }
@@ -55,6 +57,7 @@ export function FaceMarks({ view, r, ow }: { view: string; r: number; ow: number
 }
 
 export function FigureShape({ fig }: { fig: Figure }) {
+  const paper = usePaper();
   const clipId = useId().replace(/:/g, '_');
   const g = figureGeometry(fig.view, fig.pose.joints);
   const clip = cropClip(g, cropOf(fig));
@@ -63,18 +66,18 @@ export function FigureShape({ fig }: { fig: Figure }) {
 
   const torso = (
     <g key="torso">
-      <polygon points={pts(g.torsoPoly)} fill="#fff" stroke="#000" strokeWidth={ow} strokeLinejoin="round" />
+      <polygon points={pts(g.torsoPoly)} fill={paper} stroke="#000" strokeWidth={ow} strokeLinejoin="round" />
     </g>
   );
   const neck = (
     <g key="neck">
       <line x1={g.chest.x} y1={g.chest.y} x2={g.head.x} y2={g.head.y} stroke="#000" strokeWidth={BODY.limbW * 0.75 + ow * 2} strokeLinecap="round" />
-      <line x1={g.chest.x} y1={g.chest.y} x2={g.head.x} y2={g.head.y} stroke="#fff" strokeWidth={BODY.limbW * 0.75} strokeLinecap="round" />
+      <line x1={g.chest.x} y1={g.chest.y} x2={g.head.x} y2={g.head.y} stroke={paper} strokeWidth={BODY.limbW * 0.75} strokeLinecap="round" />
     </g>
   );
   const head = (
     <g key="head" transform={`translate(${g.head.x} ${g.head.y}) rotate(${g.headAngle})`}>
-      <circle r={BODY.headR} fill="#fff" stroke="#000" strokeWidth={ow} />
+      <circle r={BODY.headR} fill={paper} stroke="#000" strokeWidth={ow} />
       <FaceMarks view={g.headView} r={BODY.headR} ow={ow} />
     </g>
   );

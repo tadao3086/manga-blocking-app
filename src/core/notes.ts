@@ -4,7 +4,7 @@
 // 言葉で補う。座標・百分率・大きさの数値は書かない（仕様8-2・37）。
 // 吹き出しに入れたセリフは最後の【セリフ一覧】にまとめる（1.18.0〜。ChatGPT が完成原稿に書き込む）。
 // ============================================================
-import { cameraName, speakerLabel } from './ops';
+import { cameraName, PANEL_BGS, speakerLabel } from './ops';
 import { figureCorners, figureGeometry } from './figureModel';
 import { bbox } from './geometry';
 import { panelLabels, readingOrder } from './labels';
@@ -33,6 +33,7 @@ export const COMMON_INSTRUCTIONS = [
   '対象コマは「右上コマ」「中段左コマ」「最下段の横長大ゴマ」などの位置で特定してください。',
   '補助情報シートの「顔の向き」は、画像ネームの十字線と同じ意味です（左右は画面から見た向き）。表情はテキストネームに従ってください。',
   '【視線】補助情報シートのコマに「視線」の行があれば、その人物の顔と目を、見る相手の方へ向けてください（「→読者」は読者の方を見る）。行がなければテキストネームに従ってください。会話のコマで、話している相手から目をそらして正面を向かせないでください。',
+  '【背景の演出】画像ネームのコマの中のベタ・グラデーション・集中線・点の模様・黒く塗った人物は、演出の指定です。補助情報シートのコマに「背景」の行があれば、そのとおりに仕上げてください（「白場」は背景を描かず、人物と吹き出しだけにする）。「枠：なし」のコマは枠線を描かないでください。',
   '画像ネームの人物の頭にある十字線は顔の向きを示す目印です。画像ネームに記載のない編集ガイド、人物ID、補助記号とあわせて、漫画に描き込まないでください。',
 ].join('\n');
 
@@ -210,6 +211,9 @@ export function pageNotes(doc: ProjectDoc, pageId: string, files?: NotesFileName
     L.push(`■${name}${files?.panels.get(pid) ? `（${files.panels.get(pid)}）` : ''}`);
     const cam = cameraName(p.camera);
     if (cam) L.push(`・カメラ：${cam}`);
+    const bg = PANEL_BGS.find((b) => b.id === p.bg);
+    if (bg) L.push(`・背景：${bg.sheet}`);
+    if (p.frame === 'none') L.push('・枠：なし（このコマは枠線を描かない）');
 
     const items: Item[] = p.memberIds
       .map((id) => {

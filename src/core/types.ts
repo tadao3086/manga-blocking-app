@@ -47,7 +47,14 @@ export interface Panel {
   textName: string;
   /** カメラ指定（俯瞰・あおりなど）。絵は変えず、補助情報シートに書き出す */
   camera?: string;
+  /** コマの背景の演出（1.35.0〜）。無ければふつう（背景は作画AIに任せる）。画像ネームにも描き、補助情報シートにも書く */
+  bg?: PanelBg;
+  /** 'none'＝枠なし（1.35.0〜）。画像ネームでは枠線を描かない（編集画面では点線で見せる） */
+  frame?: 'none';
 }
+
+/** コマの背景の演出：白場・グラデーション・ベタ・集中線・柄トーン・シルエット */
+export type PanelBg = 'blank' | 'gradient' | 'beta' | 'speed' | 'tone' | 'silhouette';
 
 /**
  * 簡易ポーズの関節角度（度）。必要最小限のみ。

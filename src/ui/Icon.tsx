@@ -39,6 +39,7 @@ const paths: Record<string, string> = {
   lock: 'M6 11h12v10H6zM8 11V7a4 4 0 018 0v4',
   cut: 'M6 6m-3 0a3 3 0 106 0 3 3 0 10-6 0M6 18m-3 0a3 3 0 106 0 3 3 0 10-6 0M8.6 7.5L20 18M8.6 16.5L20 6',
   camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.5 3.5 0 110 7 3.5 3.5 0 010-7z',
+  bg: 'M4 4h16v16H4zM9 9L4 4M15 9l5-5M9 15l-5 5M15 15l5 5M10 12H6M18 12h-4M12 10V6M12 18v-4',
   info: 'M12 8h.01M11 12h1v5h1M12 3a9 9 0 110 18 9 9 0 010-18z',
 };
 

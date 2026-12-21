@@ -1,5 +1,6 @@
 // パーツ（顔・目元・口元・手・足）の描画。白塗り＋黒線。
 import { faceView } from '../core/partModel';
+import { usePaper } from './paper';
 import { placedTransform } from '../core/figureModel';
 import type { PartCloseup } from '../core/types';
 import { FIGURE_OUTLINE } from '../core/figureModel';
@@ -9,16 +10,17 @@ type Tube = { d: string; w: number };
 
 /** 太い線（指など）と面（手のひらなど）を、輪郭が一体になるように描く */
 function Solid({ shapes, tubes, ow }: { shapes: string[]; tubes: Tube[]; ow: number }) {
+  const paper = usePaper();
   return (
     <g strokeLinecap="round" strokeLinejoin="round">
       <g fill="#000" stroke="#000" strokeWidth={ow * 2}>
         {shapes.map((d, i) => <path key={i} d={d} />)}
       </g>
       {tubes.map((t, i) => <path key={`b${i}`} d={t.d} fill="none" stroke="#000" strokeWidth={t.w + ow * 2} />)}
-      <g fill="#fff" stroke="none">
+      <g fill={paper} stroke="none">
         {shapes.map((d, i) => <path key={i} d={d} />)}
       </g>
-      {tubes.map((t, i) => <path key={`w${i}`} d={t.d} fill="none" stroke="#fff" strokeWidth={t.w} />)}
+      {tubes.map((t, i) => <path key={`w${i}`} d={t.d} fill="none" stroke={paper} strokeWidth={t.w} />)}
     </g>
   );
 }
@@ -27,11 +29,12 @@ const rr = (x: number, y: number, w: number, h: number, r: number) =>
   `M ${x + r} ${y} H ${x + w - r} Q ${x + w} ${y} ${x + w} ${y + r} V ${y + h - r} Q ${x + w} ${y + h} ${x + w - r} ${y + h} H ${x + r} Q ${x} ${y + h} ${x} ${y + h - r} V ${y + r} Q ${x} ${y} ${x + r} ${y} Z`;
 
 function PartBody({ p, ow }: { p: PartCloseup; ow: number }) {
+  const paper = usePaper();
   const view = faceView(p.kind);
   if (view) {
     return (
       <g>
-        <circle r={50} fill="#fff" stroke="#000" strokeWidth={ow} />
+        <circle r={50} fill={paper} stroke="#000" strokeWidth={ow} />
         <FaceMarks view={view} r={50} ow={ow} />
       </g>
     );
@@ -44,8 +47,8 @@ function PartBody({ p, ow }: { p: PartCloseup; ow: number }) {
         <g>
           {[-46, 46].map((cx) => (
             <g key={cx} transform={`translate(${cx} 0)`}>
-              <path d="M -38 2 Q 0 -30 38 2 Q 0 26 -38 2 Z" {...line} fill="#fff" />
-              <circle r={13} {...line} fill="#fff" />
+              <path d="M -38 2 Q 0 -30 38 2 Q 0 26 -38 2 Z" {...line} fill={paper} />
+              <circle r={13} {...line} fill={paper} />
               <circle r={5} fill="#000" />
             </g>
           ))}
@@ -54,7 +57,7 @@ function PartBody({ p, ow }: { p: PartCloseup; ow: number }) {
     case 'mouth':
       return (
         <g>
-          <path d="M -48 4 Q -22 -22 0 -12 Q 22 -22 48 4 Q 0 34 -48 4 Z" {...line} fill="#fff" />
+          <path d="M -48 4 Q -22 -22 0 -12 Q 22 -22 48 4 Q 0 34 -48 4 Z" {...line} fill={paper} />
           <path d="M -48 4 Q 0 12 48 4" {...line} />
         </g>
       );
