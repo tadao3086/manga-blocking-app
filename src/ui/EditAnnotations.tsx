@@ -5,7 +5,7 @@
 //  ・人物のキャラIDバッジ
 // ============================================================
 import type { Character, Page, ProjectDoc } from '../core/types';
-import { BODY, cropOf, figureCorners, figureGeometry, figureToPage } from '../core/figureModel';
+import { cropOf, figureCorners, figureGeometry, figureToPage, figJoints } from '../core/figureModel';
 import { partTop } from '../core/partModel';
 import { cameraName } from '../core/ops';
 import type { Bubble } from '../core/types';
@@ -141,8 +141,8 @@ export function EditAnnotations({ doc, page, scale }: { doc: ProjectDoc; page: P
             const top = cs.reduce((a, p) => (p.y < a.y ? p : a), cs[0]);
             return <Badge key={id} x={(cs[0].x + cs[1].x) / 2} y={top.y - size * 0.9} label={c ? c.label : '?'} size={size} muted={!c} />;
           }
-          const head = figureToPage(f, figureGeometry(f.view, f.pose.joints).head);
-          return <Badge key={id} x={head.x} y={head.y - BODY.headR * f.scale - size * 1.1} label={c ? c.label : '?'} size={size} muted={!c} />;
+          const head = figureToPage(f, figureGeometry(f.view, figJoints(f)).head);
+          return <Badge key={id} x={head.x} y={head.y - figureGeometry(f.view, figJoints(f)).headR * f.scale - size * 1.1} label={c ? c.label : '?'} size={size} muted={!c} />;
         }
         const pt = doc.parts[id];
         if (pt) {

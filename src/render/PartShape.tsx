@@ -41,6 +41,18 @@ function PartBody({ p, ow }: { p: PartCloseup; ow: number }) {
   }
   const line = { fill: 'none', stroke: '#000', strokeWidth: ow, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   switch (p.kind) {
+    case 'icon-face':
+      // 顔アイコン（1.37.0）：丸い枠の中に顔、しっぽ付き。画面外の話し手・コマ隅のリアクション用
+      return (
+        <g>
+          <path d="M 30 50 L 58 86 L 50 40 Z" fill={paper} stroke="#000" strokeWidth={ow * 1.2} strokeLinejoin="round" />
+          <circle r={64} fill={paper} stroke="#000" strokeWidth={ow * 1.2} />
+          <circle cy={4} r={34} fill={paper} stroke="#000" strokeWidth={ow} />
+          <g transform="translate(0 4)">
+            <FaceMarks view="front" r={34} ow={ow} />
+          </g>
+        </g>
+      );
     case 'eyes':
       // 標準の開いた目（表情は付けない）
       return (

@@ -78,7 +78,14 @@ export interface PoseJoints {
   torsoLen: number;
   /** 太ももの長さの倍率（正面向きで座るなど、手前に向いた脚の表現用） */
   thighLen: number;
+  /** 頭の大きさの倍率（1.37.0〜。体型から計算するだけで、保存しない） */
+  headK?: number;
+  /** 首から下の長さの倍率（1.37.0〜。体型から計算するだけで、保存しない） */
+  bodyK?: number;
 }
+
+/** 体型（1.37.0〜）。無ければふつう。sd3＝3頭身、sd2＝2頭身のミニキャラ */
+export type BodyType = 'sd3' | 'sd2';
 
 /** 体の向き（斜め・横・斜め後ろは右向きが基準。左向きは flipX） */
 export type FigureView = 'front' | 'front3q' | 'side' | 'back3q' | 'back';
@@ -91,7 +98,8 @@ export type PartKind =
   | 'face-front' | 'face-front3q' | 'face-side' | 'face-back3q' | 'face-back'
   | 'eyes' | 'mouth'
   | 'hand-open' | 'hand-fist' | 'hand-point' | 'hand-grab'
-  | 'foot-side' | 'foot-front';
+  | 'foot-side' | 'foot-front'
+  | 'icon-face';
 
 /** 吹き出しの形 */
 export type BubbleShape = 'ellipse' | 'round' | 'jagged' | 'rect' | 'cloud' | 'dotted' | 'wavy' | 'flash' | 'uni' | 'double' | 'electric' | 'sfx';
@@ -128,6 +136,10 @@ export interface Figure {
   outfit?: string;
   /** このコマでだれを見ているか（1.32.0〜）。見る相手のキャラID、または 'reader'（読者を見る）。MANGA MASTER BASE の下書きから入る */
   lookAt?: string;
+  /** ロング（引き）で置いた印（1.37.0〜）。ショットの帯の表示と補助情報シート用 */
+  shot?: 'long';
+  /** 体型（1.37.0〜）。ミニキャラ（SD）のときだけ */
+  body?: BodyType;
 }
 
 export interface Bubble {

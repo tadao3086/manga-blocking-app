@@ -6,7 +6,7 @@ import { GutterControl } from './GutterControl';
 import {
   addBubble, addFigure, nudgeNewFigure, addPanel, addPart, applyTemplate, changeAspect, deleteElement, deletePanel,
   flipBubble, reorderElement, reorderPanel, setAllowOverflow, setBubbleShape, setFraming, setLocked, setOwnerAuto,
-  addSfx, bridgeBubble, linkBubble, makeTallBubble, setBubbleOverflow, setOffscreen, setVoice, SFX_STYLES, updateBubble,
+  applyShot, shotOf, setBodyType, addSfx, bridgeBubble, linkBubble, makeTallBubble, setBubbleOverflow, setOffscreen, setVoice, SFX_STYLES, updateBubble,
   CAMERAS, cameraName, panelBgName, setPanelBg, setPanelFrame, composeFigure, COMPOSITIONS, setCamera, setCrop, setOwnerPanel, setPose, setView, updateFigure, updatePart,
   setDialogue,
   placeTarget,
@@ -18,6 +18,8 @@ import {
 import { MoreSheet } from './MoreSheet';
 import { PanelBgSheet } from './PanelBgSheet';
 import { BubblePlace } from './BubblePlace';
+import { ShotStrip } from './ShotStrip';
+import { BodyTypePick } from './BodyTypePick';
 import { TemplateCard } from './GuideScreen';
 import { panelTemplate, textNameTemplate } from '../core/notes';
 import { TextNameSheet } from './TextNameSheet';
@@ -414,6 +416,17 @@ export function EditorScreen({
             <Icon name="trash" size={20} />
           </button>
         </div>
+        <ShotStrip
+          current={shotOf(selFig)}
+          onPick={(shot) => {
+            let nid = selFig.id;
+            store.update((d) => { nid = applyShot(d, selFig.id, shot); });
+            if (nid !== selFig.id) {
+              setSelectedId(nid);
+              toast(shot === 'eyes' ? '目元のパーツに置き換えました（↶で戻せます）' : '手のパーツに置き換えました（↶で戻せます）');
+            }
+          }}
+        />
         <div className="tool-row">
           <button className="tool-btn" data-tour="tool-pose" onClick={() => setSheet('pose')}><Icon name="pose" /><span>ポーズ</span></button>
           <button className="tool-btn" data-tour="tool-view" onClick={() => setSheet('view')}><Icon name="turn" /><span>向き</span></button>
@@ -805,7 +818,9 @@ export function EditorScreen({
             removeSelected();
           }}
           extra={
-            selBub && selBub.shape !== 'sfx' ? (
+            selFig ? (
+              <BodyTypePick value={selFig.body ?? null} onPick={(b) => store.update((d) => setBodyType(d, selFig.id, b))} />
+            ) : selBub && selBub.shape !== 'sfx' ? (
               <BubblePlace
                 doc={doc}
                 b={selBub}

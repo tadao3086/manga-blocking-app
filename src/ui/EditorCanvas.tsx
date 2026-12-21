@@ -11,7 +11,7 @@ import { bbox, clamp, mapPoints, pointsToSvg } from '../core/geometry';
 import { autoAssign, moveElement, movePanel, setCrop, setJoint, setPanelPoints, updateBubble, updateFigure, updatePart } from '../core/ops';
 import type { Page, ProjectDoc, Rect, Vec } from '../core/types';
 import { currentGutter, dragTargets, setVertices, type DragTarget } from '../core/panelOps';
-import { axisExtent, axisPos, cropLine, cropOf, figureCorners, figureGeometry, JOINT_NAMES, jointDrag, jointPoints, localToPage, pageToLocal, visibleBounds, type JointName, type Placed } from '../core/figureModel';
+import { axisExtent, axisPos, cropLine, cropOf, figureCorners, figureGeometry, JOINT_NAMES, jointDrag, jointPoints, localToPage, pageToLocal, visibleBounds, type JointName, type Placed, figJoints } from '../core/figureModel';
 import { partBounds, partCorners } from '../core/partModel';
 import { PageArt } from '../render/PageArt';
 import { cropViewBox } from '../core/underlay';
@@ -85,7 +85,7 @@ const ACCENT = '#14907f';
 /** 拡大縮小・回転の中心にする点（人物は見えている部分の中心、パーツは部品の中心） */
 function pivotLocalOf(doc: ProjectDoc, id: string): Vec {
   const f = doc.figures[id];
-  const b = f ? visibleBounds(f.view, f.pose.joints, cropOf(f)) : partBounds(doc.parts[id].kind);
+  const b = f ? visibleBounds(f.view, figJoints(f), cropOf(f)) : partBounds(doc.parts[id].kind);
   return { x: b.x + b.w / 2, y: b.y + b.h / 2 };
 }
 
@@ -506,8 +506,8 @@ export const EditorCanvas = forwardRef<EditorCanvasHandle, Props>(function Edito
         store.live((d) => {
           const f = d.figures[id];
           if (!f) return;
-          const g = figureGeometry(f.view, f.pose.joints);
-          const ext = axisExtent(f.view, f.pose.joints);
+          const g = figureGeometry(f.view, figJoints(f));
+          const ext = axisExtent(f.view, figJoints(f));
           const at = axisPos(g, pageToLocal(f, pt));
           const c = { ...cropOf(f) };
           const MIN = 0.15; // 残す部分の最小（胴の長さに対して）
@@ -526,7 +526,7 @@ export const EditorCanvas = forwardRef<EditorCanvasHandle, Props>(function Edito
           const f = d.figures[id];
           if (!f) return;
           const local = pageToLocal(f, pt);
-          setJoint(d, id, jointDrag(f.view, f.pose.joints, joint, local));
+          setJoint(d, id, jointDrag(f.view, figJoints(f), joint, local));
         });
         break;
       }
@@ -723,7 +723,7 @@ export const EditorCanvas = forwardRef<EditorCanvasHandle, Props>(function Edito
                 <polygon points={pointsToSvg(cs)} fill="none" stroke={ACCENT} strokeWidth={2} strokeDasharray="6 4" vectorEffect="non-scaling-stroke" pointerEvents="none" />
                 {!selFig.locked && jointMode && doc.figures[selFig.id] && (() => {
                   const fg = doc.figures[selFig.id];
-                  const jp = jointPoints(fg.view, fg.pose.joints);
+                  const jp = jointPoints(fg.view, figJoints(fg));
                   return JOINT_NAMES.map((n) => {
                     const p = localToPage(fg, jp[n].p);
                     return (
@@ -736,8 +736,8 @@ export const EditorCanvas = forwardRef<EditorCanvasHandle, Props>(function Edito
                 })()}
                 {!selFig.locked && cropMode && doc.figures[selFig.id] && (() => {
                   const fg = doc.figures[selFig.id];
-                  const g = figureGeometry(fg.view, fg.pose.joints);
-                  const ext = axisExtent(fg.view, fg.pose.joints);
+                  const g = figureGeometry(fg.view, figJoints(fg));
+                  const ext = axisExtent(fg.view, figJoints(fg));
                   const c = cropOf(fg);
                   return (['top', 'bottom'] as const).map((which) => {
                     const at = c[which];
