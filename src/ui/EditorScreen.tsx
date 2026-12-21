@@ -6,6 +6,7 @@ import { GutterControl } from './GutterControl';
 import {
   addBubble, addFigure, nudgeNewFigure, addPanel, addPart, applyTemplate, changeAspect, deleteElement, deletePanel,
   flipBubble, reorderElement, reorderPanel, setAllowOverflow, setBubbleShape, setFraming, setLocked, setOwnerAuto,
+  addSfx, bridgeBubble, linkBubble, makeTallBubble, setBubbleOverflow, setOffscreen, setVoice, SFX_STYLES, updateBubble,
   CAMERAS, cameraName, panelBgName, setPanelBg, setPanelFrame, composeFigure, COMPOSITIONS, setCamera, setCrop, setOwnerPanel, setPose, setView, updateFigure, updatePart,
   setDialogue,
   placeTarget,
@@ -16,6 +17,7 @@ import {
 } from '../core/ops';
 import { MoreSheet } from './MoreSheet';
 import { PanelBgSheet } from './PanelBgSheet';
+import { BubblePlace } from './BubblePlace';
 import { TemplateCard } from './GuideScreen';
 import { panelTemplate, textNameTemplate } from '../core/notes';
 import { TextNameSheet } from './TextNameSheet';
@@ -29,7 +31,7 @@ import { NavBand } from './NavBand';
 import { signal } from './lessonSignals';
 import { consumeIntent, onIntent } from './navIntent';
 import {
-  BubbleShapeSheet, CharacterManageSheet, CharacterPickSheet, DialogueSheet, FramingSheet, PartAddSheet, PartKindGrid,
+  BubbleShapeSheet, SfxSheet, CharacterManageSheet, CharacterPickSheet, DialogueSheet, FramingSheet, PartAddSheet, PartKindGrid,
   PoseSheet, ViewSheet,
 } from './ElementSheets';
 import { Icon } from './Icon';
@@ -48,7 +50,7 @@ type SheetKind =
   | 'add-figure' | 'pose' | 'view' | 'fig-char' | 'framing'
   | 'add-part' | 'part-kind' | 'part-char'
   | 'shape' | 'speaker' | 'chars'
-  | 'bleed' | 'dup-panel' | 'more' | 'camera' | 'textname' | 'tn-template' | 'split' | 'panel-bg'
+  | 'bleed' | 'dup-panel' | 'more' | 'camera' | 'textname' | 'tn-template' | 'split' | 'panel-bg' | 'sfx'
   | 'underlay' | 'underlay-remove' | 'underlay-crop';
 
 const logScale = (v: number) => Math.round(Math.log(v) * 100) / 100;
@@ -422,6 +424,25 @@ export function EditorScreen({
         </div>
       </div>
     );
+  } else if (selBub && selBub.shape === 'sfx') {
+    bottom = (
+      <div className="context-bar">
+        <div className="context-title">
+          <span className="context-kind">擬音</span>
+          <span className="context-name">
+            {selBub.locked ? '【ロック中】' : ''}「{selBub.dialogue?.trim() || '言葉なし'}」 ・ {SFX_STYLES.find((x) => x.id === (selBub.sfxStyle ?? 'bold'))?.name} ・ {where(selBub.panelId)}
+          </span>
+          <button className="icon-btn small trash-btn" data-tour="trash-sfx" aria-label="削除" onClick={removeSelected}>
+            <Icon name="trash" size={20} />
+          </button>
+        </div>
+        <div className="tool-row">
+          <button className="tool-btn" data-tour="tool-sfx" onClick={() => setSheet('sfx')}><Icon name="sfx" /><span>言葉</span></button>
+          <button className="tool-btn" data-tour="tool-more" onClick={() => setSheet('more')}><Icon name="more" /><span>その他</span></button>
+          <button className="tool-btn primary" data-tour="tool-done" onClick={() => setSelectedId(null)}><Icon name="check" /><span>完了</span></button>
+        </div>
+      </div>
+    );
   } else if (selBub) {
     const spl = speakerLabel(doc, selBub);
     const sp = charOf(selBub.speakerId);
@@ -485,6 +506,20 @@ export function EditorScreen({
           }}
         >
           <span className="add-icon"><Icon name="bubble" /></span><span>吹き出し</span>
+        </button>
+        <button aria-label="擬音を追加" data-tour="add-sfx"
+          className="tool-btn"
+          onClick={() => {
+            const c = placeAt();
+            let id = '';
+            store.update((d) => {
+              id = addSfx(d, pageId, c);
+            });
+            setSelectedId(id);
+            setSheet('sfx');
+          }}
+        >
+          <span className="add-icon"><Icon name="sfx" /></span><span>擬音</span>
         </button>
         <button aria-label="コマを追加" data-tour="add-panel"
           className="tool-btn"
@@ -741,7 +776,7 @@ export function EditorScreen({
         <MoreSheet
           doc={doc}
           id={selectedId}
-          kindName={selPanel ? 'コマ' : selFig ? '人物' : selPart ? 'パーツ' : '吹き出し'}
+          kindName={selPanel ? 'コマ' : selFig ? '人物' : selPart ? 'パーツ' : selBub?.shape === 'sfx' ? '擬音' : '吹き出し'}
           labels={labels}
           onClose={() => setSheet(null)}
           onLayer={(m) => {
@@ -769,6 +804,31 @@ export function EditorScreen({
             setSheet(null);
             removeSelected();
           }}
+          extra={
+            selBub && selBub.shape !== 'sfx' ? (
+              <BubblePlace
+                doc={doc}
+                b={selBub}
+                labels={labels}
+                onBridge={() => {
+                  store.update((d) => bridgeBubble(d, selBub.id));
+                  toast('どのコマにも属さない吹き出しにしました。2つのコマの間へ動かしてください');
+                }}
+                onOverflow={(v) => store.update((d) => setBubbleOverflow(d, selBub.id, v))}
+                onOffscreen={(v) => store.update((d) => setOffscreen(d, selBub.id, v))}
+                onLink={(to) => {
+                  store.update((d) => {
+                    if (to) linkBubble(d, selBub.id, to);
+                    else {
+                      linkBubble(d, selBub.id, null);
+                      for (const o of Object.values(d.bubbles)) if (o.linkTo === selBub.id) delete o.linkTo;
+                    }
+                  });
+                  toast(to ? '吹き出しをつなげました' : 'つなぎを外しました');
+                }}
+              />
+            ) : undefined
+          }
         />
       )}
       {sheet === 'textname' && selPanel && (
@@ -1049,6 +1109,17 @@ export function EditorScreen({
           onClose={() => setSheet(null)}
           onPick={(s) => store.update((d) => setBubbleShape(d, selBub.id, s))}
           onTail={(t) => store.update((d) => setBubbleShape(d, selBub.id, selBub.shape, t))}
+          onTall={() => store.update((d) => makeTallBubble(d, selBub.id))}
+          onVoice={(v) => store.update((d) => setVoice(d, selBub.id, v))}
+        />
+      )}
+      {sheet === 'sfx' && selBub && (
+        <SfxSheet
+          key={selBub.id}
+          b={selBub}
+          onSave={(w) => store.update((d) => setDialogue(d, selBub.id, w))}
+          onStyle={(st) => store.update((d) => updateBubble(d, selBub.id, { sfxStyle: st }))}
+          onClose={() => setSheet(null)}
         />
       )}
       {sheet === 'speaker' && selBub && (

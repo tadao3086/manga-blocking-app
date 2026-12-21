@@ -924,3 +924,4 @@ button:disabled { opacity: 0.35; cursor: default; }
 .bg-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .bg-grid .pick-item small { font-size: 10px; color: var(--muted); line-height: 1.2; }
 .bg-preview { border-radius: 6px; }
+.chip-sub { font-size: 10px; color: var(--muted); margin-left: 4px; font-weight: 500; }

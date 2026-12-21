@@ -52,8 +52,11 @@ function union(a: Rect, b: Rect): Rect {
 export function panelCropRect(doc: ProjectDoc, panelId: string): Rect {
   const p = doc.panels[panelId];
   let r = bbox(p.points);
-  if (p.allowOverflow) {
-    for (const id of p.memberIds) {
+  for (const id of p.memberIds) {
+    const b0 = doc.bubbles[id];
+    // 枠からはみ出す・画面外の声の吹き出し（1.36.0）は、コマのはみ出し許可がなくても入れる
+    if (!p.allowOverflow && !(b0 && (b0.overflow || b0.offscreen))) continue;
+    {
       const f = doc.figures[id], b = doc.bubbles[id], pt = doc.parts[id];
       let pts: Vec[] = [];
       if (f) pts = figureCorners(f);

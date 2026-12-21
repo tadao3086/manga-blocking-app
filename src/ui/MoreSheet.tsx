@@ -1,4 +1,5 @@
 // 選択中のものの「その他」メニュー：（コマなら）カメラ・重なり順・ロック・所属コマ・（コマなら）はみ出し許可・断ち切り・削除
+import type { ReactNode } from 'react';
 import type { LayerMove } from '../core/ops';
 import type { ProjectDoc } from '../core/types';
 import { Icon } from './Icon';
@@ -27,6 +28,7 @@ export function MoreSheet({
   cameraLabel,
   onDelete,
   onClose,
+  extra,
 }: {
   doc: ProjectDoc;
   id: string;
@@ -44,6 +46,8 @@ export function MoreSheet({
   cameraLabel?: string | null;
   onDelete: () => void;
   onClose: () => void;
+  /** 種類ごとの追加の項目（吹き出しの置き方など） */
+  extra?: ReactNode;
 }) {
   const panel = doc.panels[id];
   const el = doc.figures[id] ?? doc.bubbles[id] ?? doc.parts[id];
@@ -87,6 +91,8 @@ export function MoreSheet({
           </button>
         )}
       </div>
+
+      {extra}
 
       {el && onOwner && (
         <>

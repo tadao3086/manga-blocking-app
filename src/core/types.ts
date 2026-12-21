@@ -94,7 +94,13 @@ export type PartKind =
   | 'foot-side' | 'foot-front';
 
 /** 吹き出しの形 */
-export type BubbleShape = 'ellipse' | 'round' | 'jagged' | 'rect' | 'cloud' | 'dotted' | 'wavy' | 'flash' | 'uni';
+export type BubbleShape = 'ellipse' | 'round' | 'jagged' | 'rect' | 'cloud' | 'dotted' | 'wavy' | 'flash' | 'uni' | 'double' | 'electric' | 'sfx';
+
+/** 擬音（描き文字）の書き方（1.36.0〜） */
+export type SfxStyle = 'bold' | 'thin' | 'slant' | 'faded' | 'outline';
+
+/** 声の大きさ（1.36.0〜）。無ければふつう */
+export type Voice = 'small' | 'loud';
 
 /** しっぽの種類 */
 export type TailType = 'normal' | 'bubbles' | 'none';
@@ -145,6 +151,16 @@ export interface Bubble {
   text: string;
   /** この吹き出しのセリフ（1.17.0〜）。無い・空なら「セリフ未入力」。画像ネームのPNGには描かない（吹き出しは常に空） */
   dialogue?: string;
+  /** 声の大きさ（1.36.0〜）。補助情報シートに書く。無ければふつう */
+  voice?: Voice;
+  /** この吹き出しだけ、コマの枠からはみ出してよい（1.36.0〜） */
+  overflow?: boolean;
+  /** 画面外の声（1.36.0〜）。しっぽをコマの外へ向け、枠で切らない */
+  offscreen?: boolean;
+  /** つなげる相手の吹き出し（連結、1.36.0〜）。同じページの吹き出しのID */
+  linkTo?: string;
+  /** shape='sfx'（擬音の置き場所）のときの書き方。言葉は dialogue に入れる（画像ネームには描かない） */
+  sfxStyle?: SfxStyle;
   locked: boolean;
   /** 所属コマを手動で決めた（動かしても自動で変えない） */
   panelFixed?: boolean;

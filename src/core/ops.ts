@@ -9,7 +9,7 @@ import { layoutTemplate, templateById } from './templates';
 import { cropOf, figureCorners, figureVisibleCenter, localToPage, visibleBounds, type Crop } from './figureModel';
 import { partBounds } from './partModel';
 import { jointsFor, poseById } from './poses';
-import type { Bubble, BubbleShape, Character, Figure, FigureView, Framing, Page, Panel, PanelBg, PartCloseup, PartKind, PoseJoints, ProjectDoc, Rect, TailType, Vec } from './types';
+import type { Bubble, BubbleShape, Character, SfxStyle, Voice, Figure, FigureView, Framing, Page, Panel, PanelBg, PartCloseup, PartKind, PoseJoints, ProjectDoc, Rect, TailType, Vec } from './types';
 
 /** immer の draft でも使える深いコピー */
 function deepCopy<T>(v: T): T {
@@ -94,6 +94,11 @@ export function duplicatePage(doc: ProjectDoc, pageId: string): string | null {
       memberIds: p.memberIds.map((m) => idMap.get(m) ?? m),
     };
     page.panelIds.push(nid);
+  }
+  // つなげた吹き出しの相手を付け替え（1.36.0）
+  for (const nid of idMap.values()) {
+    const b = doc.bubbles[nid];
+    if (b?.linkTo) b.linkTo = idMap.get(b.linkTo) ?? b.linkTo;
   }
   // 所属コマIDの付け替え
   for (const coll of [doc.figures, doc.bubbles, doc.parts] as Record<string, { pageId: string; panelId: string | null }>[]) {
@@ -437,6 +442,144 @@ export function addBubble(doc: ProjectDoc, pageId: string, at: Vec): string {
   return b.id;
 }
 
+// ---------- 1.36.0：擬音の置き場所・声の大きさ・吹き出しの置き方 ----------
+
+/** 擬音の置き場所かどうか（吹き出しの仕組みを使うが、話者・セリフ一覧には入れない） */
+export const isSfx = (b: Bubble | undefined | null) => !!b && b.shape === 'sfx';
+
+export const SFX_STYLES: { id: SfxStyle; name: string; sheet: string }[] = [
+  { id: 'bold', name: '太く角ばる', sheet: '太く角ばった描き文字（衝撃・迫力）' },
+  { id: 'thin', name: '細く丸い', sheet: '細く丸い描き文字（静か・かわいい）' },
+  { id: 'slant', name: '傾ける', sheet: '傾けた描き文字（勢い・スピード）' },
+  { id: 'faded', name: 'かすれ', sheet: 'かすれた描き文字（消えていく音・遠さ）' },
+  { id: 'outline', name: '白抜き', sheet: '白抜きの描き文字（ベタの上でも読める）' },
+];
+
+export const SFX_WORDS: { word: string; use: string }[] = [
+  { word: 'ドン！', use: '衝撃・登場' },
+  { word: 'ゴゴゴ', use: '圧・迫る気配' },
+  { word: 'ザワザワ', use: '人の多さ・ざわめき' },
+  { word: 'バタン', use: '扉・倒れる' },
+  { word: 'キラキラ', use: '光・ときめき' },
+  { word: 'シーン', use: '静けさ' },
+  { word: 'ドクン', use: '心臓・緊張' },
+  { word: 'ガーン', use: 'ショック' },
+];
+
+export function addSfx(doc: ProjectDoc, pageId: string, at: Vec, word = ''): string {
+  const placed = placeIn(doc, pageId, at);
+  const box = placed.box;
+  const w = box ? Math.max(90, Math.min(320, box.w * 0.36)) : 180;
+  const h = w * 0.55;
+  const pos = box ? { x: box.x + box.w * 0.7, y: box.y + Math.max(h / 2 + box.h * 0.06, box.h * 0.2) } : placed.pos;
+  const b: Bubble = {
+    id: newId('sfx'),
+    pageId,
+    panelId: null,
+    shape: 'sfx',
+    x: pos.x - w / 2,
+    y: pos.y - h / 2,
+    w,
+    h,
+    tail: { x: pos.x, y: pos.y },
+    tailType: 'none',
+    flipX: false,
+    speakerId: null,
+    text: '',
+    dialogue: word,
+    sfxStyle: 'bold',
+    locked: false,
+  };
+  doc.bubbles[b.id] = b;
+  doc.pages[pageId].layerOrder.push(b.id);
+  autoAssign(doc, b.id);
+  return b.id;
+}
+
+export const VOICES: { id: Voice | 'normal'; name: string; scale: number; sheet: string }[] = [
+  { id: 'small', name: '小声', scale: 0.75, sheet: '小声（小さく細い文字）' },
+  { id: 'normal', name: 'ふつう', scale: 1, sheet: '' },
+  { id: 'loud', name: '大声', scale: 1.35, sheet: '大声（太く大きな文字）' },
+];
+
+/** 声の大きさ：吹き出しの大きさを3段で切り替える（中心はそのまま）。あとで手でも変えられる */
+export function setVoice(doc: ProjectDoc, id: string, voice: Voice | null) {
+  const b = doc.bubbles[id];
+  if (!b || b.locked || isSfx(b)) return;
+  const sc = (v: Voice | undefined | null) => VOICES.find((x) => x.id === (v ?? 'normal'))!.scale;
+  const k = sc(voice) / sc(b.voice);
+  const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+  b.w *= k;
+  b.h *= k;
+  b.x = cx - b.w / 2;
+  b.y = cy - b.h / 2;
+  if (voice) b.voice = voice;
+  else delete b.voice;
+}
+
+/** 縦長の楕円にする（縦書きの長いセリフ向け） */
+export function makeTallBubble(doc: ProjectDoc, id: string) {
+  const b = doc.bubbles[id];
+  if (!b || b.locked) return;
+  const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+  const area = b.w * b.h;
+  b.shape = 'ellipse';
+  b.h = Math.sqrt(area * 1.9);
+  b.w = area / b.h;
+  b.x = cx - b.w / 2;
+  b.y = cy - b.h / 2;
+}
+
+export function setBubbleOverflow(doc: ProjectDoc, id: string, on: boolean) {
+  const b = doc.bubbles[id];
+  if (!b) return;
+  if (on) b.overflow = true;
+  else delete b.overflow;
+}
+
+/** コマをまたぐ：どのコマにも属さない吹き出しにする（どのコマの枠でも切られない） */
+export function bridgeBubble(doc: ProjectDoc, id: string) {
+  setOwnerPanel(doc, id, null);
+}
+
+/** 画面外の声：しっぽを、いちばん近いコマの辺の外へ向ける */
+export function setOffscreen(doc: ProjectDoc, id: string, on: boolean) {
+  const b = doc.bubbles[id];
+  if (!b) return;
+  if (!on) {
+    delete b.offscreen;
+    return;
+  }
+  b.offscreen = true;
+  if (b.tailType === 'none') b.tailType = 'normal';
+  const p = b.panelId ? doc.panels[b.panelId] : null;
+  if (!p) return;
+  const r = bbox(p.points);
+  const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+  const out = Math.max(30, Math.min(b.w, b.h) * 0.45);
+  const d = [
+    { k: 'left', v: cx - r.x }, { k: 'right', v: r.x + r.w - cx }, { k: 'top', v: cy - r.y }, { k: 'bottom', v: r.y + r.h - cy },
+  ].sort((a, c) => a.v - c.v)[0].k;
+  b.tail =
+    d === 'left' ? { x: r.x - out, y: cy }
+    : d === 'right' ? { x: r.x + r.w + out, y: cy }
+    : d === 'top' ? { x: cx, y: r.y - out }
+    : { x: cx, y: r.y + r.h + out };
+}
+
+/** 2つの吹き出しをつなげる（連結）。null で外す */
+export function linkBubble(doc: ProjectDoc, id: string, to: string | null) {
+  const b = doc.bubbles[id];
+  if (!b) return;
+  if (!to || to === id || !doc.bubbles[to] || doc.bubbles[to].pageId !== b.pageId) {
+    delete b.linkTo;
+    return;
+  }
+  // 相手から自分へのつなぎがあれば外す（向きは1つだけ）
+  if (doc.bubbles[to].linkTo === id) delete doc.bubbles[to].linkTo;
+  b.linkTo = to;
+}
+
 export function moveElement(doc: ProjectDoc, id: string, dx: number, dy: number) {
   const f = doc.figures[id];
   if (f) {
@@ -536,6 +679,8 @@ export function deleteElement(doc: ProjectDoc, id: string) {
   delete doc.figures[id];
   delete doc.bubbles[id];
   delete doc.parts[id];
+  // つなげていた相手から、つなぎを外す
+  for (const b of Object.values(doc.bubbles)) if (b.linkTo === id) delete b.linkTo;
 }
 
 // ---------- キャラクター（作品ごと） ----------

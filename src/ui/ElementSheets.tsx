@@ -1,8 +1,8 @@
 // 人物・吹き出し・キャラ用のシート（選択対象に応じて開く）
-import { useState } from 'react';
-import { addCharacter, COMPOSITIONS, deleteCharacter, updateCharacter, type Composition } from '../core/ops';
+import { Fragment, useState } from 'react';
+import { addCharacter, COMPOSITIONS, deleteCharacter, SFX_STYLES, SFX_WORDS, updateCharacter, VOICES, type Composition } from '../core/ops';
 import { jointsFor, POSE_CATEGORIES, POSES, VIEWS, type PoseCategory } from '../core/poses';
-import type { Bubble, BubbleShape as Shape, Figure, FigureView, Framing, PartCloseup, PartKind, ProjectDoc, TailType } from '../core/types';
+import type { Bubble, BubbleShape as Shape, Figure, FigureView, Framing, PartCloseup, PartKind, ProjectDoc, SfxStyle, TailType, Voice } from '../core/types';
 import { BUBBLE_SHAPES, BubbleShape, TAIL_TYPES } from '../render/BubbleShape';
 import { FRAMINGS, visibleBounds } from '../core/figureModel';
 import { PART_GROUPS, PART_KINDS, partBounds } from '../core/partModel';
@@ -362,8 +362,10 @@ export function CharacterManageSheet({ store, onClose, toast }: { store: Project
 }
 
 // ---------------- 吹き出しの形 ----------------
-function BubblePreview({ shape, tailType }: { shape: Shape; tailType: TailType }) {
-  const b: Bubble = { id: `pv-${shape}`, pageId: '', panelId: null, shape, x: 30, y: 14, w: 90, h: 110, tail: { x: 28, y: 150 }, tailType, flipX: false, speakerId: null, text: '', locked: false };
+function BubblePreview({ shape, tailType, tall }: { shape: Shape; tailType: TailType; tall?: boolean }) {
+  const b: Bubble = tall
+    ? { id: `pv-tall`, pageId: '', panelId: null, shape, x: 46, y: 6, w: 58, h: 128, tail: { x: 36, y: 154 }, tailType, flipX: false, speakerId: null, text: '', locked: false }
+    : { id: `pv-${shape}`, pageId: '', panelId: null, shape, x: 30, y: 14, w: 90, h: 110, tail: { x: 28, y: 150 }, tailType, flipX: false, speakerId: null, text: '', locked: false };
   return (
     <svg viewBox="0 0 150 160" className="preview-svg">
       <BubbleShape b={b} />
@@ -371,16 +373,42 @@ function BubblePreview({ shape, tailType }: { shape: Shape; tailType: TailType }
   );
 }
 
-export function BubbleShapeSheet({ b, onPick, onTail, onClose }: { b: Bubble; onPick: (s: Shape) => void; onTail: (t: TailType) => void; onClose: () => void }) {
+export function BubbleShapeSheet({
+  b,
+  onPick,
+  onTail,
+  onTall,
+  onVoice,
+  onClose,
+}: {
+  b: Bubble;
+  onPick: (s: Shape) => void;
+  onTail: (t: TailType) => void;
+  /** 縦長の楕円にする（1.36.0） */
+  onTall: () => void;
+  /** 声の大きさ（1.36.0） */
+  onVoice: (v: Voice | null) => void;
+  onClose: () => void;
+}) {
+  const tallNow = b.shape === 'ellipse' && b.h > b.w * 1.7;
   return (
     <Sheet title="吹き出しの形" onClose={onClose}>
       <div className="pick-grid">
         {BUBBLE_SHAPES.map((s) => (
-          <button key={s.id} data-tour={`shape-${s.id}`} className={`pick-item ${b.shape === s.id ? 'active' : ''}`} onClick={() => onPick(s.id)}>
-            <BubblePreview shape={s.id} tailType={b.tailType} />
-            <span>{s.name}</span>
-            <small>{s.use}</small>
-          </button>
+          <Fragment key={s.id}>
+            <button data-tour={`shape-${s.id}`} className={`pick-item ${b.shape === s.id && !(s.id === 'ellipse' && tallNow) ? 'active' : ''}`} onClick={() => onPick(s.id)}>
+              <BubblePreview shape={s.id} tailType={b.tailType} />
+              <span>{s.name}</span>
+              <small>{s.use}</small>
+            </button>
+            {s.id === 'ellipse' && (
+              <button data-tour="shape-tall" className={`pick-item ${tallNow ? 'active' : ''}`} onClick={onTall}>
+                <BubblePreview shape="ellipse" tailType={b.tailType} tall />
+                <span>縦長</span>
+                <small>長めのセリフ</small>
+              </button>
+            )}
+          </Fragment>
         ))}
       </div>
       <h3 className="sheet-sub">しっぽ</h3>
@@ -392,6 +420,58 @@ export function BubbleShapeSheet({ b, onPick, onTail, onClose }: { b: Bubble; on
           </button>
         ))}
       </div>
+      <h3 className="sheet-sub">声の大きさ（吹き出しの大きさが変わります）</h3>
+      <div className="seg">
+        {VOICES.map((v) => (
+          <button key={v.id} data-tour={`voice-${v.id}`} className={`seg-item ${(b.voice ?? 'normal') === v.id ? 'active' : ''}`} onClick={() => onVoice(v.id === 'normal' ? null : v.id)}>
+            {v.name}
+          </button>
+        ))}
+      </div>
+      <p className="hint">声の大きさは補助情報シートにも「大声（太く大きな文字）」のように書かれます。大きさは、あとから手で変えても大丈夫です。</p>
+    </Sheet>
+  );
+}
+
+// ---------------- 擬音（1.36.0） ----------------
+export function SfxSheet({
+  b,
+  onSave,
+  onStyle,
+  onClose,
+}: {
+  b: Bubble;
+  onSave: (word: string) => void;
+  onStyle: (s: SfxStyle) => void;
+  onClose: () => void;
+}) {
+  const [word, setWord] = useState(b.dialogue ?? '');
+  const saveAndClose = () => {
+    if (word !== (b.dialogue ?? '')) onSave(word);
+    onClose();
+  };
+  return (
+    <Sheet title="擬音（描き文字）" onClose={saveAndClose}>
+      <p className="hint">画像ネームには、薄い点線の四角（場所と大きさ）だけが描かれます。言葉と書き方は補助情報シートに書かれ、作画AIが描き文字にします。</p>
+      <label className="dialogue-label" htmlFor="sfx-input">書く言葉</label>
+      <input id="sfx-input" className="text-input" value={word} placeholder="例：ドン！" onChange={(e) => setWord(e.target.value)} />
+      <div className="dialogue-label">候補</div>
+      <div className="chip-list">
+        {SFX_WORDS.map((w) => (
+          <button key={w.word} className={`chip ${word === w.word ? 'active' : ''}`} onClick={() => { setWord(w.word); onSave(w.word); }}>
+            {w.word}<small className="chip-sub">{w.use}</small>
+          </button>
+        ))}
+      </div>
+      <div className="dialogue-label">書き方</div>
+      <div className="chip-list">
+        {SFX_STYLES.map((st) => (
+          <button key={st.id} data-tour={`sfx-${st.id}`} className={`chip ${(b.sfxStyle ?? 'bold') === st.id ? 'active' : ''}`} onClick={() => onStyle(st.id)}>
+            {st.name}
+          </button>
+        ))}
+      </div>
+      <button className="btn btn-primary wide" onClick={saveAndClose}>決定</button>
     </Sheet>
   );
 }

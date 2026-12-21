@@ -16,6 +16,8 @@ export const BUBBLE_SHAPES: { id: Shape; name: string; use: string }[] = [
   { id: 'wavy', name: '波線', use: '動揺・震え・弱い声' },
   { id: 'flash', name: 'フラッシュ', use: '緊張・葛藤・内面' },
   { id: 'uni', name: 'ウニフラッシュ', use: '激しい感情・強い葛藤' },
+  { id: 'double', name: '二重線', use: '回想・特別な声・強調' },
+  { id: 'electric', name: '稲妻', use: '電話・機械・テレビの声' },
 ];
 
 export const TAIL_TYPES: { id: TailType; name: string; use: string }[] = [
@@ -66,6 +68,20 @@ function bodyPath(b: Bubble): string {
       }
       return `M ${ps.join(' L ')} Z`;
     }
+    case 'electric': {
+      // 稲妻：小さなトゲがびっしり並ぶ（ギザギザより浅く細かい）
+      const n = Math.round(Math.max(22, Math.min(70, perimeter(rx, ry) / 14)));
+      const ps: string[] = [];
+      for (let i = 0; i < n * 2; i++) {
+        const a = (i / (n * 2)) * Math.PI * 2;
+        const k = i % 2 === 0 ? 1 : 0.9;
+        const p = ellipsePoint(cx, cy, rx * k, ry * k, a);
+        ps.push(`${f(p.x)},${f(p.y)}`);
+      }
+      return `M ${ps.join(' L ')} Z`;
+    }
+    case 'sfx':
+      return `M ${f(b.x)} ${f(b.y)} H ${f(b.x + b.w)} V ${f(b.y + b.h)} H ${f(b.x)} Z`;
     case 'wavy': {
       const n = Math.round(Math.max(12, perimeter(rx, ry) / 34));
       const ps: string[] = [];
@@ -106,19 +122,19 @@ function cloudCircles(b: Bubble): { x: number; y: number; r: number }[] {
 
 /** しっぽの三角形（根元は本体の内側に少し入れる） */
 function tailPolygon(b: Bubble): Vec[] | null {
-  if (b.tailType !== 'normal') return null;
+  if (b.tailType !== 'normal' || b.shape === 'sfx') return null;
   const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
   const rx = b.w / 2, ry = b.h / 2;
   const a = Math.atan2((b.tail.y - cy) / ry, (b.tail.x - cx) / rx);
   const half = (Math.min(b.w, b.h) * 0.11) / Math.max(rx, ry) + 0.06;
-  const k = b.shape === 'dotted' ? 1 : b.shape === 'jagged' ? 0.7 : b.shape === 'cloud' ? 0.78 : b.shape === 'flash' || b.shape === 'uni' ? 0.8 : 0.9;
+  const k = b.shape === 'dotted' ? 1 : b.shape === 'jagged' ? 0.7 : b.shape === 'electric' ? 0.85 : b.shape === 'cloud' ? 0.78 : b.shape === 'flash' || b.shape === 'uni' ? 0.8 : 0.9;
   const p1 = ellipsePoint(cx, cy, rx * k, ry * k, a - half);
   const p2 = ellipsePoint(cx, cy, rx * k, ry * k, a + half);
   return [p1, b.tail, p2];
 }
 
 function tailBubbles(b: Bubble): { x: number; y: number; r: number }[] {
-  if (b.tailType !== 'bubbles') return [];
+  if (b.tailType !== 'bubbles' || b.shape === 'sfx') return [];
   const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
   const rx = b.w / 2, ry = b.h / 2;
   const a = Math.atan2((b.tail.y - cy) / ry, (b.tail.x - cx) / rx);
@@ -187,6 +203,11 @@ function BubbleBody({ b }: { b: Bubble }) {
 
   const bubbleDots = bubbles.map((c, i) => <circle key={i} cx={c.x} cy={c.y} r={c.r} fill="#fff" stroke="#000" strokeWidth={sw} />);
 
+  // 擬音の置き場所：薄い点線の四角だけ（中の言葉は画像に描かない。補助情報シートに書く）
+  if (b.shape === 'sfx') {
+    return <path d={body} fill="none" stroke="#8a8a8a" strokeWidth={1.6} strokeDasharray="9 7" />;
+  }
+
   if (b.shape === 'dotted') {
     const dash = `${sw * 2.2} ${sw * 2.2}`;
     return (
@@ -228,7 +249,41 @@ function BubbleBody({ b }: { b: Bubble }) {
         {circles.map((c, i) => <circle key={i} cx={c.x} cy={c.y} r={c.r} />)}
         {tail && <path d={tailD} />}
       </g>
+      {b.shape === 'double' && (
+        <path d={ellipsePath(b.x + b.w / 2, b.y + b.h / 2, b.w / 2 - sw * 2.6, b.h / 2 - sw * 2.6)} fill="none" stroke="#000" strokeWidth={sw * 0.8} />
+      )}
       {bubbleDots}
     </g>
   );
+}
+
+/** つなげた2つの吹き出しの「首」（中心どうしを結ぶ帯）。幅は小さい方の吹き出しに合わせる */
+function neckPolygon(a: Bubble, b: Bubble): string {
+  const ac = { x: a.x + a.w / 2, y: a.y + a.h / 2 }, bc = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
+  const len = Math.hypot(bc.x - ac.x, bc.y - ac.y) || 1;
+  const hw = Math.min(a.w, a.h, b.w, b.h) * 0.2;
+  const nx = (-(bc.y - ac.y) / len) * hw, ny = ((bc.x - ac.x) / len) * hw;
+  return [
+    { x: ac.x + nx, y: ac.y + ny }, { x: bc.x + nx, y: bc.y + ny }, { x: bc.x - nx, y: bc.y - ny }, { x: ac.x - nx, y: ac.y - ny },
+  ].map((p) => `${f(p.x)},${f(p.y)}`).join(' ');
+}
+
+/**
+ * つなげた吹き出し（連結）。首の黒い縁 → 2つの吹き出し → 首の白で、つなぎ目の線を消す。
+ */
+export function LinkedBubbles({ a, b }: { a: Bubble; b: Bubble }) {
+  const neck = neckPolygon(a, b);
+  return (
+    <g>
+      <polygon points={neck} fill="#000" stroke="#000" strokeWidth={BUBBLE_OUTLINE * 2} strokeLinejoin="round" />
+      <BubbleShape b={a} />
+      <BubbleShape b={b} />
+      <polygon points={neck} fill="#fff" stroke="none" />
+    </g>
+  );
+}
+
+/** つなげられる形か（点線・フラッシュ・擬音はつながない） */
+export function canLink(b: Bubble) {
+  return !['dotted', 'flash', 'uni', 'sfx'].includes(b.shape);
 }

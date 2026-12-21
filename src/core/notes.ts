@@ -4,7 +4,7 @@
 // 言葉で補う。座標・百分率・大きさの数値は書かない（仕様8-2・37）。
 // 吹き出しに入れたセリフは最後の【セリフ一覧】にまとめる（1.18.0〜。ChatGPT が完成原稿に書き込む）。
 // ============================================================
-import { cameraName, PANEL_BGS, speakerLabel } from './ops';
+import { cameraName, isSfx, PANEL_BGS, SFX_STYLES, speakerLabel, VOICES } from './ops';
 import { figureCorners, figureGeometry } from './figureModel';
 import { bbox } from './geometry';
 import { panelLabels, readingOrder } from './labels';
@@ -14,6 +14,7 @@ import type { Bubble, Character, Figure, FigureView, Page, ProjectDoc, Rect } fr
 const SHAPE_NAMES: Record<string, string> = {
   ellipse: '楕円', round: '角丸', jagged: 'ギザギザ（叫び）', rect: '四角（ナレーション）', cloud: '雲形（心の声）',
   dotted: '点線（小声）', wavy: '波線（動揺）', flash: 'フラッシュ', uni: 'ウニフラッシュ',
+  double: '二重線（特別な声・強調）', electric: '稲妻（電話・機械の声）',
 };
 
 export const COMMON_INSTRUCTIONS = [
@@ -34,6 +35,7 @@ export const COMMON_INSTRUCTIONS = [
   '補助情報シートの「顔の向き」は、画像ネームの十字線と同じ意味です（左右は画面から見た向き）。表情はテキストネームに従ってください。',
   '【視線】補助情報シートのコマに「視線」の行があれば、その人物の顔と目を、見る相手の方へ向けてください（「→読者」は読者の方を見る）。行がなければテキストネームに従ってください。会話のコマで、話している相手から目をそらして正面を向かせないでください。',
   '【背景の演出】画像ネームのコマの中のベタ・グラデーション・集中線・点の模様・黒く塗った人物は、演出の指定です。補助情報シートのコマに「背景」の行があれば、そのとおりに仕上げてください（「白場」は背景を描かず、人物と吹き出しだけにする）。「枠：なし」のコマは枠線を描かないでください。',
+  '【描き文字（擬音）】画像ネームの薄い点線の四角は、擬音（描き文字）を描く場所と大きさです。補助情報シートの「擬音」の行の言葉を、その書き方で、四角の大きさいっぱいに描いてください。点線の四角そのものは描かないでください。',
   '画像ネームの人物の頭にある十字線は顔の向きを示す目印です。画像ネームに記載のない編集ガイド、人物ID、補助記号とあわせて、漫画に描き込まないでください。',
 ].join('\n');
 
@@ -157,12 +159,34 @@ export function panelBubbles(doc: ProjectDoc, pid: string): { id: string; label:
   const p = doc.panels[pid];
   const area = bbox(p.points);
   const list = p.memberIds
-    .filter((id) => doc.bubbles[id])
+    .filter((id) => doc.bubbles[id] && !isSfx(doc.bubbles[id]))
     .map((id) => ({ id, box: boxOf(doc, id)!, word: '' }))
     .map((i) => ({ ...i, word: placeWord(i.box, area, true) }));
   return disambiguate(list)
     .sort((a, b) => b.box.x + b.box.w / 2 - (a.box.x + a.box.w / 2) || a.box.y - b.box.y)
     .map((b) => ({ id: b.id, label: b.label }));
+}
+
+/** コマの擬音の置き場所（右から左、上から下） */
+function panelSfx(doc: ProjectDoc, pid: string): string[] {
+  return doc.panels[pid].memberIds
+    .filter((id) => isSfx(doc.bubbles[id]))
+    .sort((a, b) => {
+      const x = doc.bubbles[a], y = doc.bubbles[b];
+      return y.x + y.w / 2 - (x.x + x.w / 2) || x.y - y.y;
+    });
+}
+
+/** 吹き出しの書き添え（声の大きさ・画面外の声・はみ出し・つなげた吹き出し） */
+function bubbleExtras(doc: ProjectDoc, b: Bubble): string {
+  const ex: string[] = [];
+  const v = VOICES.find((x) => x.id === b.voice);
+  if (v?.sheet) ex.push(`声：${v.sheet}`);
+  if (b.offscreen) ex.push('画面外の声（話している人はこのコマに描かない。しっぽは枠の外へ）');
+  else if (b.overflow) ex.push('枠から少しはみ出して置く');
+  const to = b.linkTo ? doc.bubbles[b.linkTo] : null;
+  if (to) ex.push('となりの吹き出しとつなげた形（同じ人の続けたセリフ）');
+  return ex.length ? `／${ex.join('／')}` : '';
 }
 
 export interface NotesFileNames {
@@ -182,7 +206,17 @@ export function pageNotes(doc: ProjectDoc, pageId: string, files?: NotesFileName
 
   L.push(`【補助情報シート】${doc.name}　${pageNo}ページ目${files ? `（画像ネーム：${files.page}）` : ''}`);
   L.push('※画像ネームだけでは分からないことを補う資料です。配置・大きさ・構図は画像ネームを見てください。');
-  const hasDialogue = page.layerOrder.some((id) => doc.bubbles[id] && dialogueLine(doc.bubbles[id]));
+  const hasDialogue = page.layerOrder.some((id) => doc.bubbles[id] && !isSfx(doc.bubbles[id]) && dialogueLine(doc.bubbles[id]));
+  // 擬音の番号（S1・S2…）：コマの読む順、コマの中は右から左
+  const sfxNo = new Map<string, string>();
+  for (const pid of order) for (const id of panelSfx(doc, pid)) sfxNo.set(id, `S${sfxNo.size + 1}`);
+  for (const id of page.layerOrder) if (isSfx(doc.bubbles[id]) && !sfxNo.has(id)) sfxNo.set(id, `S${sfxNo.size + 1}`);
+  const sfxLine = (id: string, where: string) => {
+    const b = doc.bubbles[id];
+    const st = SFX_STYLES.find((x) => x.id === (b.sfxStyle ?? 'bold'));
+    const word = b.dialogue?.trim().replace(/\n+/g, '') || '（言葉は未入力。テキストネームの効果音に従う）';
+    return `・擬音 ${sfxNo.get(id)}：${where}の点線の四角に「${word}」（${st?.sheet ?? '描き文字'}。四角の大きさで描く）`;
+  };
   L.push(
     hasDialogue
       ? '※「キャラID」「話者ID」はセリフではありません。セリフは最後の【セリフ一覧】に従ってください（一覧にない吹き出しはテキストネーム）。'
@@ -218,7 +252,7 @@ export function pageNotes(doc: ProjectDoc, pageId: string, files?: NotesFileName
     const items: Item[] = p.memberIds
       .map((id) => {
         const box = boxOf(doc, id);
-        const kind = doc.figures[id] ? 'figure' : doc.bubbles[id] ? 'bubble' : doc.parts[id] ? 'part' : null;
+        const kind = doc.figures[id] ? 'figure' : doc.bubbles[id] && !isSfx(doc.bubbles[id]) ? 'bubble' : doc.parts[id] ? 'part' : null;
         return box && kind ? { id, kind, box, layer: layerIndex.get(id) ?? 0 } : null;
       })
       .filter((x): x is Item => !!x);
@@ -267,8 +301,12 @@ export function pageNotes(doc: ProjectDoc, pageId: string, files?: NotesFileName
     const bubbles = panelBubbles(doc, pid);
     bubbles.forEach((bb) => {
       const b = doc.bubbles[bb.id];
-      L.push(`・［吹き出し］位置：${bb.label}／形：${SHAPE_NAMES[b.shape] ?? b.shape}／${speakerPart(doc, b)}`);
+      L.push(`・［吹き出し］位置：${bb.label}／形：${SHAPE_NAMES[b.shape] ?? b.shape}／${speakerPart(doc, b)}${bubbleExtras(doc, b)}`);
     });
+    for (const id of panelSfx(doc, pid)) {
+      const b = doc.bubbles[id];
+      L.push(sfxLine(id, placeWord({ x: b.x, y: b.y, w: b.w, h: b.h }, area, true)));
+    }
     if (!figs.length && !parts.length && !bubbles.length) L.push('・人物・吹き出しなし（背景・情景のコマ）');
 
     // 枠またぎ（ほかのコマにもかかっているもの）
@@ -298,7 +336,12 @@ export function pageNotes(doc: ProjectDoc, pageId: string, files?: NotesFileName
     for (const id of loose) {
       if (doc.figures[id]) L.push(`・人物＝${charName(doc.figures[id].characterId)}`);
       else if (doc.bubbles[id]) {
-        L.push(`・［吹き出し］形：${SHAPE_NAMES[doc.bubbles[id].shape]}／${speakerPart(doc, doc.bubbles[id])}`);
+        const b = doc.bubbles[id];
+        const box = { x: b.x, y: b.y, w: b.w, h: b.h };
+        const over = order.filter((o) => overlapRatio(box, bbox(doc.panels[o].points)) > 0.05).map((o) => labels.get(o) ?? 'コマ');
+        const at = over.length >= 2 ? `${over.join('と')}をまたぐ位置` : over.length === 1 ? `${over[0]}のあたり` : 'コマの外';
+        if (isSfx(b)) L.push(sfxLine(id, at));
+        else L.push(`・［吹き出し］位置：${at}／形：${SHAPE_NAMES[b.shape] ?? b.shape}／${speakerPart(doc, b)}${bubbleExtras(doc, b)}`);
       } else if (doc.parts[id]) L.push(`・アップ：${partName(doc.parts[id].kind)}`);
     }
     L.push('');
@@ -316,7 +359,7 @@ export function pageNotes(doc: ProjectDoc, pageId: string, files?: NotesFileName
     });
     for (const id of loose) {
       const b = doc.bubbles[id];
-      const line = b ? dialogueLine(b) : null;
+      const line = b && !isSfx(b) ? dialogueLine(b) : null;
       if (b && line) L.push(`・どのコマにも属さない吹き出し（${speakerWho(doc, b)}）：「${line}」`);
     }
     L.push('');
@@ -335,7 +378,7 @@ export const INSTRUCTIONS_FILE = 'common-instructions.txt';
 // ============================================================
 const SHAPE_SHORT: Record<string, string> = {
   ellipse: '吹き出し', round: '吹き出し', jagged: 'ギザギザ', rect: '四角', cloud: '雲形',
-  dotted: '点線', wavy: '波線', flash: 'フラッシュ', uni: 'ウニフラッシュ',
+  dotted: '点線', wavy: '波線', flash: 'フラッシュ', uni: 'ウニフラッシュ', double: '二重線', electric: '稲妻',
 };
 
 export function textNameTemplate(doc: ProjectDoc, pageId: string): string {
@@ -369,7 +412,8 @@ function panelTemplateLines(doc: ProjectDoc, pid: string, label: string, withMem
     const who = sp.kind === 'unset' ? '話者未設定' : sp.text;
     L.push(`・${bb.label}の${SHAPE_SHORT[b.shape] ?? '吹き出し'}（${who}）「${dialogueLine(b) ?? ''}」`);
   }
-  L.push('演出・効果音：');
+  const words = p.memberIds.filter((id) => isSfx(doc.bubbles[id])).map((id) => doc.bubbles[id].dialogue?.trim()).filter(Boolean);
+  L.push(`演出・効果音：${words.length ? words.map((w) => `擬音「${w}」`).join('／') : ''}`);
   return L;
 }
 

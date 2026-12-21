@@ -122,7 +122,7 @@ export function nextStep(doc: ProjectDoc, opts: { preferPageId?: string | null; 
   // ⑤ 吹き出し（吹き出しがないページ。セリフのないページもあるので飛ばせる）
   for (const pid of ordered) {
     if (skips.has(`bubbles:${pid}`)) continue;
-    const has = Object.values(doc.bubbles).some((b) => b.pageId === pid);
+    const has = Object.values(doc.bubbles).some((b) => b.pageId === pid && b.shape !== 'sfx');
     if (!has) {
       return make('bubbles', {
         title: `${pno(pid)}に吹き出しがありません。セリフのあるコマに置きましょう`,
