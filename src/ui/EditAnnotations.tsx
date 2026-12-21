@@ -107,6 +107,20 @@ export function EditAnnotations({ doc, page, scale }: { doc: ProjectDoc; page: P
       })}
       {page.layerOrder.map((id) => {
         const b = doc.bubbles[id];
+        if (b && b.shape === 'sfx') {
+          // 擬音の置き場所：言葉を横書きで薄く（画像ネームには描かない）
+          const word = b.dialogue?.trim() || '擬音';
+          const fs = Math.max(8, Math.min(b.h * 0.55, (b.w * 0.9) / Math.max(1, Array.from(word).length)));
+          return (
+            <g key={id} pointerEvents="none">
+              <text x={b.x + b.w / 2} y={b.y + b.h / 2 + fs * 0.35} fontSize={fs} fontWeight={800} fill="#c0306a" opacity={0.75} textAnchor="middle" fontFamily="-apple-system,sans-serif"
+                transform={b.sfxStyle === 'slant' ? `rotate(-10 ${b.x + b.w / 2} ${b.y + b.h / 2})` : undefined}>
+                {word}
+              </text>
+              <Badge x={b.x + b.w - size * 0.4} y={b.y + size * 0.4} label="音" size={size} muted={false} />
+            </g>
+          );
+        }
         if (b) {
           const sp = b.speakerId ? chars.get(b.speakerId) : null;
           const label = sp ? sp.label : b.narration ? 'ナ' : '?';

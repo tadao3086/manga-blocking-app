@@ -267,6 +267,7 @@ export function duplicatePanel(doc: ProjectDoc, panelId: string, targetPageId: s
     if (isBubble || first < 0) target.layerOrder.push(id);
     else target.layerOrder.splice(first, 0, id);
   };
+  const bubMap = new Map<string, string>();
   for (const id of srcPage.layerOrder) {
     if (!src.memberIds.includes(id)) continue;
     const f = doc.figures[id], b = doc.bubbles[id], pt = doc.parts[id];
@@ -278,6 +279,7 @@ export function duplicatePanel(doc: ProjectDoc, panelId: string, targetPageId: s
     } else if (b) {
       const n = newId('bub');
       doc.bubbles[n] = { ...JSON.parse(JSON.stringify(b)), id: n, pageId: targetPageId, panelId: nid, x: b.x + off, y: b.y + off, tail: mv(b.tail), locked: false };
+      bubMap.set(id, n);
       copy.memberIds.push(n);
       place(n, true);
     } else if (pt) {
@@ -286,6 +288,14 @@ export function duplicatePanel(doc: ProjectDoc, panelId: string, targetPageId: s
       copy.memberIds.push(n);
       place(n, false);
     }
+  }
+  // つなげた吹き出し：いっしょに複製した相手どうしだけ、つなぎを付け替える
+  for (const n of bubMap.values()) {
+    const nb = doc.bubbles[n];
+    if (!nb.linkTo) continue;
+    const to = bubMap.get(nb.linkTo);
+    if (to) nb.linkTo = to;
+    else delete nb.linkTo;
   }
   return nid;
 }

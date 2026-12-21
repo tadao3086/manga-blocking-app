@@ -6,7 +6,7 @@
 import { useId } from 'react';
 import { bbox, centroid, insetPolygon, pointsToSvg } from '../core/geometry';
 import type { Page, PanelBg, ProjectDoc, Vec } from '../core/types';
-import { BubbleShape } from './BubbleShape';
+import { BubbleShape, canLink, LinkedBubbles } from './BubbleShape';
 import { FigureShape } from './FigureShape';
 import { PartShape } from './PartShape';
 import { PaperContext } from './paper';
@@ -37,6 +37,13 @@ export function PageArt({ doc, page, only, guides }: { doc: ProjectDoc; page: Pa
     return c ? <g key={id} clipPath={c}>{inner}</g> : <g key={id}>{inner}</g>;
   };
   const bgPanels = panelIds.filter((id) => doc.panels[id]?.bg);
+  // つなげた吹き出し（1.36.0）：つなぐ側の順番で2つまとめて描き、相手は単独では描かない
+  const linkOf = (id: string) => {
+    const b = doc.bubbles[id];
+    const to = b?.linkTo ? doc.bubbles[b.linkTo] : null;
+    return b && to && to.pageId === b.pageId && canLink(b) && canLink(to) && (!members || members.has(to.id)) ? to : null;
+  };
+  const linkedTargets = new Set(layer.map((id) => linkOf(id)?.id).filter((x): x is string => !!x));
   return (
     <g>
       <defs>
@@ -85,7 +92,12 @@ export function PageArt({ doc, page, only, guides }: { doc: ProjectDoc; page: Pa
         const fig = doc.figures[id];
         if (fig) return wrap(id, fig.panelId, <FigureShape fig={fig} />, silhouetteOf(fig.panelId));
         const b = doc.bubbles[id];
-        if (b) return wrap(id, b.panelId, <BubbleShape b={b} />);
+        if (b) {
+          if (linkedTargets.has(id) && !linkOf(id)) return null;
+          const to = linkOf(id);
+          const free = b.overflow || b.offscreen || (to && (to.overflow || to.offscreen));
+          return wrap(id, free ? null : b.panelId, to ? <LinkedBubbles a={b} b={to} /> : <BubbleShape b={b} />);
+        }
         const pt = doc.parts[id];
         if (pt) return wrap(id, pt.panelId, <PartShape p={pt} />, silhouetteOf(pt.panelId));
         return null;
