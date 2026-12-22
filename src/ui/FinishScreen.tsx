@@ -7,7 +7,7 @@
 // ============================================================
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  BORDER_MAX, BORDER_MIN, borderPx, DEFAULT_BORDER, dragShape, fillRange, finishFileName, imageIdsOf, limitSize, movePiece,
+  dragShape, fillRange, finishFileName, imageIdsOf, limitSize, movePiece,
   newPiece, newRangePoints, pieceShape, rangeUnder, recropPiece, scalePiece,
   type FinishImageRef, type FinishPage, type FinishPiece, type FinishRange,
 } from '../core/finish';
@@ -92,7 +92,6 @@ function useImageUrls(ids: string[]) {
 
 export function FinishArt({ page, urls, uid }: { page: FinishPage; urls: Record<string, string>; uid: string }) {
   const { width, height } = page.base;
-  const bw = borderPx({ width, height }, page.border);
   return (
     <>
       <rect x={0} y={0} width={width} height={height} fill="#fff" />
@@ -106,7 +105,6 @@ export function FinishArt({ page, urls, uid }: { page: FinishPage; urls: Record<
             {urls[f.image.id] && (
               <image href={urls[f.image.id]} x={f.rect.x} y={f.rect.y} width={f.rect.w} height={f.rect.h} preserveAspectRatio="none" clipPath={`url(#fp${uid}${f.id})`} />
             )}
-            {page.border.on && <polygon points={pts} fill="none" stroke="#111" strokeWidth={bw} strokeLinejoin="miter" />}
           </g>
         );
       })}
@@ -138,7 +136,6 @@ async function renderPng(page: FinishPage): Promise<Blob> {
   ctx.fillStyle = '#fff';
   ctx.fillRect(0, 0, width, height);
   ctx.drawImage(await load(page.base.id), 0, 0, width, height);
-  const bw = borderPx({ width, height }, page.border);
   const path = (pts: Vec[]) => {
     ctx.beginPath();
     pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
@@ -151,19 +148,11 @@ async function renderPng(page: FinishPage): Promise<Blob> {
   }
   for (const f of page.pieces) {
     const img = await load(f.image.id);
-    const shape = pieceShape(f);
     ctx.save();
-    path(shape);
+    path(pieceShape(f));
     ctx.clip();
     ctx.drawImage(img, f.rect.x, f.rect.y, f.rect.w, f.rect.h);
     ctx.restore();
-    if (page.border.on) {
-      path(shape);
-      ctx.lineWidth = bw;
-      ctx.lineJoin = 'miter';
-      ctx.strokeStyle = '#111';
-      ctx.stroke();
-    }
   }
   const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, 'image/png'));
   if (!blob) throw new Error('toBlob');
@@ -211,7 +200,7 @@ function FinishList({ projectId, pages, setPages, toast, missing }: {
     try {
       const base = await importImage(file);
       const now = Date.now();
-      const p: FinishPage = { id: newId('fin'), projectId, createdAt: now, updatedAt: now, base, ranges: [], pieces: [], border: { ...DEFAULT_BORDER } };
+      const p: FinishPage = { id: newId('fin'), projectId, createdAt: now, updatedAt: now, base, ranges: [], pieces: [] };
       await saveFinishPage(p);
       setPages([...pages, p]);
       navigate({ name: 'finish', projectId, finishId: p.id });
@@ -307,7 +296,7 @@ type Gesture =
   | null;
 
 /** 戻す・進めるで入れ替わる中身 */
-type Snap = Pick<FinishPage, 'ranges' | 'pieces' | 'border'> & { draft: Draft };
+type Snap = Pick<FinishPage, 'ranges' | 'pieces'> & { draft: Draft };
 
 const CORNERS = [0, 1, 2, 3];
 
@@ -320,7 +309,6 @@ function FinishEditor({ initial, index, projectName, toast }: {
   const [page, setPageState] = useState(initial);
   const [sel, setSel] = useState<Selected>(null);
   const [draft, setDraftState] = useState<Draft>(null);
-  const [sheet, setSheet] = useState(false);
   const [busy, setBusy] = useState(false);
   /** 切り取り画面。pieceId があれば乗せたコマの切り取り直し（fresh は、画像を選び直したとき） */
   const [cropping, setCropping] = useState<{ image: FinishImageRef; pieceId?: string; fresh: boolean } | null>(null);
@@ -354,7 +342,7 @@ function FinishEditor({ initial, index, projectName, toast }: {
   const draftNow = useRef<Draft>(null);
   /** この画面で使った画像。戻すで復活することがあるので、消すのは画面を離れるときにまとめて行う */
   const seen = useRef(new Set(imageIdsOf(initial)));
-  const snap = (): Snap => ({ ranges: latest.current.ranges, pieces: latest.current.pieces, border: latest.current.border, draft: draftNow.current });
+  const snap = (): Snap => ({ ranges: latest.current.ranges, pieces: latest.current.pieces, draft: draftNow.current });
   const put = (next: FinishPage, d: Draft) => {
     draftNow.current = d;
     setDraftState(d);
@@ -367,7 +355,7 @@ function FinishEditor({ initial, index, projectName, toast }: {
   };
   const history = useHistory<Snap>(snap, ({ draft: d, ...v }) => {
     const c = latest.current;
-    put(c.ranges === v.ranges && c.pieces === v.pieces && c.border === v.border ? c : { ...c, ...v }, d);
+    put(c.ranges === v.ranges && c.pieces === v.pieces ? c : { ...c, ...v }, d);
     setSel((x) => (d || !x || !(x.kind === 'range' ? v.ranges : v.pieces).some((o) => o.id === x.id) ? null : x));
   });
   useUndoKeys(history, !cropping);
@@ -646,7 +634,6 @@ function FinishEditor({ initial, index, projectName, toast }: {
         <div className="tool-row finish-tools">
           <button className={`tool-btn finish-range ${started ? '' : 'primary'}`} onClick={startRange}><Icon name="shape" /><span>範囲を指定する</span></button>
           <button className="tool-btn" disabled={busy} onClick={() => pick()}><Icon name="photo" /><span>コマを乗せる</span></button>
-          <button className="tool-btn" onClick={() => setSheet(true)}><Icon name="panel" /><span>枠線</span></button>
           <button className={`tool-btn ${started ? 'primary' : ''}`} disabled={busy} onClick={doExport}><Icon name="download" /><span>書き出し</span></button>
         </div>
       </div>
@@ -735,25 +722,6 @@ function FinishEditor({ initial, index, projectName, toast }: {
           onDone={doneCrop}
           onClose={closeCrop}
         />
-      )}
-      {sheet && (
-        <Sheet title="枠線" onClose={() => setSheet(false)} clear>
-          <p className="hint">乗せたコマのふちに黒い線を引きます。</p>
-          <label className="menu-item switch-row">
-            <Icon name="shape" /> 枠線を引く
-            <input type="checkbox" checked={page.border.on} onChange={(e) => { const on = e.target.checked; setPage((p) => ({ ...p, border: { ...p.border, on } })); }} />
-          </label>
-          <label className="align-size">
-            <span>太さ</span>
-            <input
-              type="range" aria-label="枠線の太さ" disabled={!page.border.on}
-              min={BORDER_MIN * 1000} max={BORDER_MAX * 1000} step={0.5} value={page.border.width * 1000}
-              onChange={(e) => { const width = Number(e.target.value) / 1000; setPage((p) => ({ ...p, border: { ...p.border, width } }), 'border'); }}
-              onPointerDown={history.cut} onKeyDown={history.cut}
-            />
-            <span>{Math.round(borderPx(size, page.border))}px</span>
-          </label>
-        </Sheet>
       )}
     </div>
   );

@@ -30,12 +30,6 @@ export interface FinishPiece {
   rect: Rect;
 }
 
-export interface FinishBorder {
-  on: boolean;
-  /** 枠線の太さ（ページの幅に対する割合） */
-  width: number;
-}
-
 export interface FinishPage {
   id: string;
   projectId: string;
@@ -46,14 +40,10 @@ export interface FinishPage {
   ranges: FinishRange[];
   /** 乗せたコマ（後ろのものほど上に重なる） */
   pieces: FinishPiece[];
-  border: FinishBorder;
 }
 
 /** 読み込む画像の長辺の上限（iPhone の Safari で書き出せる大きさに収める） */
 export const FINISH_MAX_SIDE = 4096;
-export const DEFAULT_BORDER: FinishBorder = { on: true, width: 0.004 };
-export const BORDER_MIN = 0.001;
-export const BORDER_MAX = 0.02;
 /** 範囲・乗せたコマの一番小さい幅と、一番大きい幅（ページの幅に対する割合） */
 const MIN_FRAME = 0.03;
 const MAX_PIECE = 4;
@@ -193,11 +183,6 @@ export function dragShape(area: Size, from: Vec[], idxs: number[], dx: number, d
   const area0 = turn(from), area1 = turn(points);
   if (box.w < min || box.h < min || Math.abs(area1) < min * min || Math.sign(area1) !== Math.sign(area0)) return null;
   return points;
-}
-
-/** 枠線の太さ（ページのピクセル） */
-export function borderPx(page: Size, border: FinishBorder): number {
-  return Math.max(1, page.width * Math.min(BORDER_MAX, Math.max(BORDER_MIN, border.width)));
 }
 
 /** 書き出しのファイル名 */

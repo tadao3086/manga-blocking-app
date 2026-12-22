@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { bbox } from '../geometry';
 import {
-  borderPx, containRect, coverRect, DEFAULT_BORDER, dragShape, fillRange, finishFileName, limitSize, movePiece,
+  containRect, coverRect, dragShape, fillRange, finishFileName, limitSize, movePiece,
   newPiece, newRangePoints, pieceShape, rangeUnder, recropPiece, scalePiece,
 } from '../finish';
 
@@ -75,9 +75,7 @@ describe('完成ページの仕上げ直し（1.40.0）', () => {
     expect(rangeUnder([far, range], f)?.id).toBe('r');
     expect(rangeUnder([], f)).toBeUndefined();
   });
-  it('枠線の太さとファイル名', () => {
-    expect(borderPx(page, DEFAULT_BORDER)).toBeCloseTo(4);
-    expect(borderPx(page, { on: true, width: 1 })).toBeCloseTo(20);
+  it('ファイル名', () => {
     expect(finishFileName('作る側へ / 第1話', 0)).toBe('作る側へ_第1話_仕上げ1.png');
   });
 });
