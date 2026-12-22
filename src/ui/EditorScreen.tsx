@@ -46,6 +46,8 @@ import { bbox } from '../core/geometry';
 import { croppedSize, FULL_CROP, fitInBox, fitUnderlay, rectAfterCrop, rectAfterReplace, scaleUnderlay, UNDERLAY_MAX_SCALE, UNDERLAY_MIN_SCALE, underlayScale } from '../core/underlay';
 import { AspectPicker, TemplatePicker } from './TemplatePicker';
 import { HistoryButtons, SaveBadge } from './common';
+import { KenpinSheet, type KenpinViewKind } from './KenpinSheet';
+import { KenpinView } from './KenpinView';
 
 type SheetKind =
   | null | 'page' | 'template' | 'aspect'
@@ -53,7 +55,7 @@ type SheetKind =
   | 'add-part' | 'part-kind' | 'part-char'
   | 'shape' | 'speaker' | 'chars'
   | 'bleed' | 'dup-panel' | 'more' | 'camera' | 'textname' | 'tn-template' | 'split' | 'panel-bg' | 'sfx'
-  | 'underlay' | 'underlay-remove' | 'underlay-crop';
+  | 'underlay' | 'underlay-remove' | 'underlay-crop' | 'kenpin';
 
 const logScale = (v: number) => Math.round(Math.log(v) * 100) / 100;
 
@@ -79,6 +81,7 @@ export function EditorScreen({
   const [cropMode, setCropMode] = useState(false);
   const [shapeMode, setShapeMode] = useState<{ link: boolean } | null>(null);
   const [pressList, setPressList] = useState<string[] | null>(null);
+  const [kenpinView, setKenpinView] = useState<KenpinViewKind | null>(null);
   const pageIndex = doc.pageOrder.indexOf(pageId);
   const underlays = useUnderlays(doc.id, pageId);
   const [underlayId, setUnderlayId] = useState<string | null>(null);
@@ -591,6 +594,9 @@ export function EditorScreen({
             <Icon name="right" size={20} />
           </button>
         </div>
+        <button className="kenpin-btn" onClick={() => { setSelectedId(null); setSheet('kenpin'); }}>
+          検品
+        </button>
         <HistoryButtons store={store} />
         <SaveBadge store={store} />
       </header>
@@ -920,6 +926,8 @@ export function EditorScreen({
           </div>
         </Sheet>
       )}
+      {sheet === 'kenpin' && <KenpinSheet onView={(v) => { setSheet(null); setKenpinView(v); }} onClose={() => setSheet(null)} />}
+      {kenpinView && <KenpinView doc={doc} pageId={pageId} kind={kenpinView} onClose={() => setKenpinView(null)} />}
       {sheet === 'dup-panel' && selPanel && (
         <Sheet title="コマを複製" onClose={() => setSheet(null)}>
           <p className="hint">中の人物・パーツ・吹き出しも一緒に複製します。複製したコマは別々に編集できます。</p>
