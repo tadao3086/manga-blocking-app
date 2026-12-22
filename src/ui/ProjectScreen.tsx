@@ -102,6 +102,14 @@ export function ProjectScreen({ store, toast }: { store: ProjectStore; toast: (t
         >
           <Icon name="upload" /> 書き出し（作画AI用の画像ネーム）
         </button>
+        {/* 完成ページの仕上げ直し（1.40.0）：描いたマンガのコマに、別に描いたコマの画像をはめ込む */}
+        <button
+          className="btn wide finish-entry"
+          data-tour="project-finish"
+          onClick={() => navigate({ name: 'finish', projectId: doc.id })}
+        >
+          <Icon name="photo" /> 完成ページの仕上げ直し
+        </button>
       </main>
 
       {sheet?.kind === 'add' && (

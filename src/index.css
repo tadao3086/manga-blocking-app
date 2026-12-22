@@ -994,3 +994,29 @@ button:disabled { opacity: 0.35; cursor: default; }
 /* コマのバー：「完了」は必要な幅だけにして、ほかのボタンを多く見せる */
 .tool-row .tool-scroll + .tool-btn { flex: 0 0 60px; }
 .tool-scroll .tool-btn { flex: 1 0 64px; padding-inline: 2px; }
+
+/* 完成ページの仕上げ直し（1.40.0） */
+.btn.finish-entry { margin-top: 0; margin-bottom: 16px; justify-content: center; gap: 6px; }
+.finish-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-top: 8px; }
+.finish-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.finish-open { display: block; width: 100%; background: #e9ecea; border-radius: 8px; padding: 6px; }
+.finish-thumb { display: block; width: 100%; height: 180px; }
+.finish-name { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.finish-add { min-height: 220px; }
+.finish-svg { touch-action: none; }
+/* 見る大きさ（− 100% ＋） */
+.zoom-control { flex: none; display: flex; align-items: center; height: 40px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); overflow: hidden; }
+.zoom-control button { height: 100%; min-width: 38px; padding: 0; display: flex; align-items: center; justify-content: center; background: none; color: inherit; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.zoom-control button:active { background: var(--accent-soft); }
+.zoom-control .zoom-pct { min-width: 50px; font-size: 13px; font-weight: 700; }
+.undo-buttons { flex: none; display: flex; }
+.finish-topbar { gap: 4px; }
+@media (max-width: 379px) { .finish-topbar .topbar-title .title-text { display: none; } }
+.finish-crop-note { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.finish-crop-note .hint { flex: 1; margin: 0; text-align: left; }
+.finish-crop-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: calc(var(--safe-top) + 10px) 14px 6px; }
+.finish-crop-head h2 { padding: 0; text-align: left; }
+.finish-crop-svg { width: 100%; height: 100%; touch-action: none; display: block; }
+.tool-row .finish-range { flex: 1.6 1 0; }
+.finish-tools .tool-btn { padding-inline: 2px; }
+

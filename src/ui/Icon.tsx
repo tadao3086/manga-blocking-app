@@ -34,6 +34,8 @@ const paths: Record<string, string> = {
   flip: 'M12 3v18M8 7L3 12l5 5V7zM16 7l5 5-5 5V7z',
   hand: 'M8 13V5.5a1.5 1.5 0 013 0V11M11 10V4a1.5 1.5 0 013 0v6M14 10V5.5a1.5 1.5 0 013 0V13c0 4-2.5 8-7 8-3 0-4.5-1.5-6-4l-1.5-3a1.5 1.5 0 012.5-1.5L8 14',
   swap: 'M4 8h14l-4-4M20 16H6l4 4',
+  photo: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9.5h.01',
+  shrink: 'M4 9h5V4M20 15h-5v5M15 4v5h5M9 20v-5H4',
   resize: 'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7',
   zoom: 'M11 4a7 7 0 110 14 7 7 0 010-14zM21 21l-5-5M11 8v6M8 11h6',
   shape: 'M4 18L8 5l12 3-3 12z',

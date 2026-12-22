@@ -5,6 +5,7 @@ const ExportScreen = lazy(() => import('./ui/ExportScreen').then((m) => ({ defau
 import { ProjectStore } from './state/projectStore';
 import { loadProject, requestPersistence } from './storage/db';
 import { EditorScreen } from './ui/EditorScreen';
+import { FinishScreen } from './ui/FinishScreen';
 
 import { GuideScreen } from './ui/GuideScreen';
 import { HomeScreen } from './ui/HomeScreen';
@@ -128,6 +129,8 @@ export default function App() {
       />
       </Suspense>
     );
+  } else if (route.name === 'finish') {
+    content = <FinishScreen key={route.finishId ?? 'list'} store={store} finishId={route.finishId} toast={toast} />;
   } else if (route.name === 'panel') {
     content = <EditorScreen key={`${route.pageId}-${route.panelId}`} store={store} pageId={route.pageId} focusPanelId={route.panelId} toast={toast} />;
   } else {
