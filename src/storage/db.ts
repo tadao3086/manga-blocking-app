@@ -1,12 +1,12 @@
 // ============================================================
-// 端末内保存（IndexedDB）。作品データはサーバーに送らない。
+// 端末内保存（IndexedDB）。サーバーに送るのは、本人の MANGA MASTER BASE とつないだときのクラウド保存（state/cloud.ts）だけ。
 // ============================================================
 import { openDB, type IDBPDatabase } from 'idb';
 import { migrateProject } from '../core/migrate';
 import type { ProjectDoc, ProjectSummary } from '../core/types';
 
 /** 端末に保存された古い形式のデータも、読み込むときに新しい形式へ変換する */
-function upgrade(raw: unknown): ProjectDoc {
+export function upgradeProject(raw: unknown): ProjectDoc {
   try {
     return migrateProject(raw);
   } catch (e) {
@@ -28,7 +28,7 @@ interface MetaRecord {
 
 let dbp: Promise<IDBPDatabase> | null = null;
 
-function db() {
+export function projectsDb() {
   if (!dbp) {
     dbp = openDB(DB_NAME, DB_VERSION, {
       upgrade(d) {
@@ -41,47 +41,47 @@ function db() {
 }
 
 export async function listProjects(): Promise<ProjectSummary[]> {
-  const all = (await (await db()).getAll('projects')) as ProjectDoc[];
+  const all = (await (await projectsDb()).getAll('projects')) as ProjectDoc[];
   return all
     .map((p) => ({ id: p.id, name: p.name, updatedAt: p.updatedAt, pageCount: p.pageOrder.length }))
     .sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
 export async function loadProject(id: string): Promise<ProjectDoc | undefined> {
-  const raw = await (await db()).get('projects', id);
-  return raw ? upgrade(raw) : undefined;
+  const raw = await (await projectsDb()).get('projects', id);
+  return raw ? upgradeProject(raw) : undefined;
 }
 
 export async function saveProject(doc: ProjectDoc): Promise<void> {
-  await (await db()).put('projects', doc);
+  await (await projectsDb()).put('projects', doc);
 }
 
 export async function deleteProject(id: string): Promise<void> {
-  const d = await db();
+  const d = await projectsDb();
   await d.delete('projects', id);
   await d.delete('meta', id);
 }
 
 export async function markExported(projectId: string): Promise<void> {
   const rec: MetaRecord = { projectId, lastExportAt: Date.now(), snoozeUntil: null };
-  await (await db()).put('meta', rec);
+  await (await projectsDb()).put('meta', rec);
 }
 
 export async function snoozeBackup(projectId: string, until: number): Promise<void> {
-  const d = await db();
+  const d = await projectsDb();
   const cur = ((await d.get('meta', projectId)) as MetaRecord | undefined) ?? { projectId, lastExportAt: null };
   await d.put('meta', { ...cur, snoozeUntil: until });
 }
 
 export async function getAllMeta(): Promise<Map<string, MetaRecord>> {
-  const all = (await (await db()).getAll('meta')) as MetaRecord[];
+  const all = (await (await projectsDb()).getAll('meta')) as MetaRecord[];
   return new Map(all.map((m) => [m.projectId, m]));
 }
 
 export type { MetaRecord };
 
 export async function getMeta(projectId: string): Promise<MetaRecord | undefined> {
-  return (await (await db()).get('meta', projectId)) as MetaRecord | undefined;
+  return (await (await projectsDb()).get('meta', projectId)) as MetaRecord | undefined;
 }
 
 /** ブラウザに「この保存データを消さないで」と依頼する（効くかはブラウザ次第） */
@@ -98,6 +98,6 @@ export async function requestPersistence(): Promise<boolean> {
 }
 
 export async function loadAllProjects(): Promise<ProjectDoc[]> {
-  const all = ((await (await db()).getAll('projects')) as unknown[]).map(upgrade);
+  const all = ((await (await projectsDb()).getAll('projects')) as unknown[]).map(upgradeProject);
   return all.sort((a, b) => b.updatedAt - a.updatedAt);
 }

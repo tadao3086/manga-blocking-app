@@ -52,12 +52,15 @@ export function loadOrigins(): Record<string, MmbOrigin> {
     return {};
   }
 }
-export function rememberOrigin(projectId: string, o: MmbOrigin) {
+export function saveOrigins(all: Record<string, MmbOrigin>) {
   try {
-    localStorage.setItem(ORIGIN_KEY, JSON.stringify({ ...loadOrigins(), [projectId]: o }));
+    localStorage.setItem(ORIGIN_KEY, JSON.stringify(all));
   } catch {
     /* 覚えられなくても受け取りは続ける */
   }
+}
+export function rememberOrigin(projectId: string, o: MmbOrigin) {
+  saveOrigins({ ...loadOrigins(), [projectId]: o });
 }
 
 export class MmbLinkError extends Error {

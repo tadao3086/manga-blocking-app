@@ -69,7 +69,7 @@ export function UnderlaySheet({ list, current, busy, onSelect, onAdd, onHideAll,
         {many && <button className={`btn ${allHidden ? 'btn-on' : ''}`} onClick={() => onHideAll(!allHidden)}>{allHidden ? '全部表示する' : '全部隠す'}</button>}
         <button className={`btn underlay-remove ${many ? '' : 'wide'}`} onClick={onRemove}><Icon name="trash" size={18} />{many ? `${name}を消す` : '下敷きを消す'}</button>
       </div>
-      <p className="hint">下敷きは作業用です。書き出すPNGとバックアップには入りません（この端末の中だけに保存）。</p>
+      <p className="hint">下敷きは作業用です。書き出すPNGとバックアップには入りません。</p>
     </Sheet>
   );
 }

@@ -26,7 +26,7 @@ export function BackupReminder({
   return (
     <div className="notice-card backup-notice" role="status">
       <strong>バックアップをおすすめします</strong>
-      <p>作品はこの端末の中だけに保存されています。端末の故障や消去に備えて、ファイルに書き出しておきましょう（{BACKUP_REMIND_DAYS}日ごとにお知らせします）。</p>
+      <p>作品はこの端末の中だけに保存されています。<b>ホーム画面のアイコンを消すと、作品も消えます。</b>ファイルに書き出しておきましょう（{BACKUP_REMIND_DAYS}日ごとにお知らせします）。</p>
       {items.map(({ doc, st }) => (
         <div key={doc.id} className="backup-row">
           <span>

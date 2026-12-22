@@ -17,7 +17,7 @@ export interface FinishImageData {
 }
 
 let dbp: Promise<IDBPDatabase> | null = null;
-function db() {
+export function finishDb() {
   if (!dbp) {
     dbp = openDB('manga-name-tool-finish', 1, {
       upgrade(d) {
@@ -32,43 +32,50 @@ function db() {
 
 /** その作品の仕上げページ（作った順） */
 export async function listFinishPages(projectId: string): Promise<FinishPage[]> {
-  const all = (await (await db()).getAll('pages')) as FinishPage[];
+  const all = (await (await finishDb()).getAll('pages')) as FinishPage[];
   return all.filter((p) => p.projectId === projectId).sort((a, b) => a.createdAt - b.createdAt);
 }
 
 export async function saveFinishPage(p: FinishPage) {
-  await (await db()).put('pages', p);
+  await (await finishDb()).put('pages', p);
 }
 
 export async function saveFinishImage(img: FinishImageData) {
-  await (await db()).put('images', img);
+  await (await finishDb()).put('images', img);
 }
 
 export async function loadFinishImage(id: string): Promise<FinishImageData | undefined> {
-  return (await (await db()).get('images', id)) as FinishImageData | undefined;
+  return (await (await finishDb()).get('images', id)) as FinishImageData | undefined;
 }
 
 export async function removeFinishImages(ids: string[]) {
   if (!ids.length) return;
-  const tx = (await db()).transaction('images', 'readwrite');
+  const tx = (await finishDb()).transaction('images', 'readwrite');
   await Promise.all([...ids.map((id) => tx.store.delete(id)), tx.done]);
 }
 
 /** 仕上げページを消す（使っていた画像も消す） */
 export async function removeFinishPage(p: FinishPage) {
   const ids = imageIdsOf(p);
-  const tx = (await db()).transaction(['pages', 'images'], 'readwrite');
+  const tx = (await finishDb()).transaction(['pages', 'images'], 'readwrite');
   await Promise.all([tx.objectStore('pages').delete(p.id), ...ids.map((id) => tx.objectStore('images').delete(id)), tx.done]);
+}
+
+/** 作品を消したとき：その作品の仕上げページも消す */
+export async function removeFinishOf(projectId: string) {
+  for (const p of await listFinishPages(projectId)) await removeFinishPage(p);
 }
 
 /**
  * 消した作品の仕上げページと、どこからも使われていない画像を片づける（容量をためないため）。
  * 入れてから1日たたない画像は、保存が間に合っていないだけかもしれないので残す。
  */
-export async function cleanFinish(projectIds: string[], now = Date.now()) {
+export async function cleanFinish(projectIds: string[], cloud = false, now = Date.now()) {
   const alive = new Set(projectIds);
-  const d = await db();
+  const d = await finishDb();
   const pages = (await d.getAll('pages')) as FinishPage[];
+  // クラウド保存を使っているときは、作品がまだ届いていないだけかもしれないので、作品の無い仕上げページは残す（作品を消したときに一緒に消す）
+  if (cloud) for (const p of pages) alive.add(p.projectId);
   for (const p of pages) if (!alive.has(p.projectId)) await removeFinishPage(p);
   const used = new Set(
     pages.filter((p) => alive.has(p.projectId)).flatMap(imageIdsOf),

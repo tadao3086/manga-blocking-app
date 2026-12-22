@@ -28,6 +28,9 @@ export class ProjectStore {
   private saveTimer: number | null = null;
   private listeners = new Set<() => void>();
   private snapshot: ProjectState;
+  /** まだ端末に保存していない変更がある */
+  private unsaved = false;
+  private editedAt = 0;
 
   constructor(doc: ProjectDoc) {
     this.doc = doc;
@@ -127,6 +130,8 @@ export class ProjectStore {
   // ---- 自動保存 ----
   private afterChange() {
     this.saveStatus = 'saving';
+    this.unsaved = true;
+    this.editedAt = Date.now();
     this.emit();
     if (this.saveTimer) clearTimeout(this.saveTimer);
     this.saveTimer = window.setTimeout(() => void this.flush(), SAVE_DELAY);
@@ -137,13 +142,44 @@ export class ProjectStore {
       clearTimeout(this.saveTimer);
       this.saveTimer = null;
     }
+    // 変更が無ければ書かない（クラウドから取り込んだ新しい中身を、古い中身で上書きしないため）
+    if (!this.unsaved) return this.saving; // 書いている途中なら、終わるのを待つ
+    this.unsaved = false;
+    this.saving = this.write();
+    await this.saving;
+  }
+  private saving: Promise<void> = Promise.resolve();
+  private async write() {
+    const doc = this.doc;
     try {
-      await saveProject(this.doc);
-      this.saveStatus = 'saved';
+      await saveProject(doc);
+      if (!this.unsaved) this.saveStatus = 'saved';
     } catch (e) {
       console.error(e);
+      this.unsaved = true;
       this.saveStatus = 'error';
     }
+    this.emit();
+  }
+
+  /** 保存待ちも操作の途中もない（クラウドの変更を取り込んでよい） */
+  get isClean() {
+    return !this.unsaved && !this.txBase && this.saveStatus !== 'saving';
+  }
+  /** 最後に直してからの時間（ミリ秒） */
+  get idleMs() {
+    return Date.now() - this.editedAt;
+  }
+  /** クラウドから取り込んだ中身に替える（null＝ほかの端末で消された）。取り消しの記録は、前の中身のものなので空にする */
+  removed = false;
+  replace(doc: ProjectDoc | null) {
+    if (!doc) {
+      this.removed = true;
+      return;
+    }
+    this.doc = doc;
+    this.past = [];
+    this.future = [];
     this.emit();
   }
 

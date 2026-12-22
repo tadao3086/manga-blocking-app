@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { MmbLinkError, loadLink, mmbDone, mmbGet, mmbHello, mmbList, parseLinkPaste, rememberOrigin, saveLink, type MmbBoxItem, type MmbLink } from '../core/mmbLink';
 import { findSameProject, readProjectFile, saveImported } from './backup';
+import { syncAll, syncNow } from '../state/cloud';
+import { CloudPanel } from './CloudSave';
 import { Icon } from './Icon';
 import { navigate } from './router';
 import { Sheet } from './Sheet';
@@ -126,6 +128,7 @@ export function MmbLinkSheet({ onClose, onChanged, toast }: { onClose: () => voi
       setText('');
       toast(h.waiting ? `つながりました。届いた下書きが${h.waiting}件あります` : 'つながりました');
       onChanged();
+      void syncAll(); // すぐクラウド保存を始める
     } catch (e) {
       setErr((e as Error).message);
     } finally {
@@ -140,6 +143,7 @@ export function MmbLinkSheet({ onClose, onChanged, toast }: { onClose: () => voi
           <p className="mmb-ok">
             <Icon name="check" size={18} /> つながっています
           </p>
+          <CloudPanel />
           <p className="hint">
             つなぎ先：{new URL(link.base).host}
             <br />
@@ -147,7 +151,7 @@ export function MmbLinkSheet({ onClose, onChanged, toast }: { onClose: () => voi
           </p>
           {askForget ? (
             <div className="mmb-forget">
-              <p>この端末でのつなぎをやめますか？ 作品は消えません。MANGA MASTER BASE 側の連携コードも「取り消す」と、完全に使えなくなります。</p>
+              <p>この端末でのつなぎをやめますか？ この端末の作品は消えませんが、クラウド保存は止まります。MANGA MASTER BASE 側の連携コードも「取り消す」と、完全に使えなくなります。</p>
               <div className="row-btns">
                 <button className="btn" onClick={() => setAskForget(false)}>
                   やめない
@@ -157,6 +161,7 @@ export function MmbLinkSheet({ onClose, onChanged, toast }: { onClose: () => voi
                   onClick={() => {
                     saveLink(null);
                     setLink(null);
+                    void syncNow();
                     setAskForget(false);
                     toast('つなぐのをやめました');
                     onChanged();
@@ -186,9 +191,9 @@ export function MmbLinkSheet({ onClose, onChanged, toast }: { onClose: () => voi
             <li>MANGA MASTER BASE の話の画面で「MANGA BLOCKINGから画像ネームを取り込む」を押して、そのファイルを選ぶ</li>
           </ol>
           <details className="mmb-advanced">
-            <summary>自分専用の MANGA MASTER BASE を作った人は、連携コードでつなげます</summary>
+            <summary>クラウド保存を使う（自分専用の MANGA MASTER BASE を作った人）</summary>
             <p className="hint">
-              自分で作った MANGA MASTER BASE（しっかりコース）を使っている人だけの設定です。公開版の MANGA MASTER BASE（手軽コース）には、この設定はありません。つなぐと、ファイルを保存せずに受け渡しでき、ほかの端末へも作品を送れます。
+              自分で作った MANGA MASTER BASE（しっかりコース）を使っている人だけの設定です。公開版の MANGA MASTER BASE（手軽コース）には、この設定はありません。つなぐと、作品が自分の MANGA MASTER BASE に自動で保存され、アイコンを消しても戻せます。つないだ端末どうしは同じ中身になり、下書きの受け渡しもファイルなしでできます。
             </p>
             <ol className="mmb-steps">
               <li>MANGA MASTER BASE の「設定」→「MANGA BLOCKINGとの連携」で「連携コードを作る」</li>

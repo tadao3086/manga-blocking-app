@@ -4,6 +4,8 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 const ExportScreen = lazy(() => import('./ui/ExportScreen').then((m) => ({ default: m.ExportScreen })));
 import { ProjectStore } from './state/projectStore';
 import { loadProject, requestPersistence } from './storage/db';
+import { startCloud, syncIfWaiting, useCloud } from './state/cloud';
+import { openProject, setOpenProject } from './state/openProject';
 import { EditorScreen } from './ui/EditorScreen';
 import { FinishScreen } from './ui/FinishScreen';
 
@@ -109,6 +111,43 @@ export default function App() {
     };
   }, [store]);
 
+  // ---- クラウド保存（1.41.0）：編集の途中・シートを開いている・文字を入力している間は、ほかの端末の変更を取り込まない ----
+  useEffect(() => {
+    setOpenProject(store);
+    return () => setOpenProject(null);
+  }, [store]);
+  const routeRef = useRef(route);
+  routeRef.current = route;
+  useEffect(() => {
+    startCloud(() => {
+      const r = routeRef.current;
+      if (r.name === 'finish' && r.finishId) return false;
+      // つなぐ画面（クラウド保存の状態が出ている）だけは、開いたままでも取り込む
+      if ((document.querySelector('.sheet-backdrop') && !document.querySelector('.cloud-panel')) || document.activeElement?.matches('input, textarea')) return false;
+      const s = openProject();
+      return !s || (s.isClean && (r.name === 'project' || s.idleMs > 8000));
+    });
+  }, []);
+  useEffect(() => syncIfWaiting(), [route]);
+  const { applied } = useCloud();
+  // 取り込んだものが、いまの画面に関わるときだけ、画面を作り直す
+  const [cloudTick, setCloudTick] = useState(0);
+  useEffect(() => {
+    if (!applied.n) return;
+    const s = openProject();
+    if (s?.removed) {
+      toast(`「${s.current.name}」は、ほかの端末で削除されました`);
+      navigate({ name: 'home' }, { replace: true });
+      return;
+    }
+    const r = routeRef.current;
+    const id = 'projectId' in r ? r.projectId : null;
+    if (id && !applied.keys.some((k) => k === `projects/${id}` || k.includes(`/${id}/`) || k.startsWith('finish'))) return;
+    if ((r.name === 'editor' || r.name === 'panel') && s && !s.current.pages[r.pageId]) navigate({ name: 'project', projectId: r.projectId }, { replace: true });
+    if (id) toast('ほかの端末の変更を取り込みました');
+    setCloudTick((n) => n + 1);
+  }, [applied, toast]);
+
   let content: React.ReactNode;
   if (route.name === 'home') {
     content = <HomeScreen toast={toast} />;
@@ -130,11 +169,13 @@ export default function App() {
       </Suspense>
     );
   } else if (route.name === 'finish') {
-    content = <FinishScreen key={route.finishId ?? 'list'} store={store} finishId={route.finishId} toast={toast} />;
+    content = <FinishScreen key={`${route.finishId ?? 'list'}-${cloudTick}`} store={store} finishId={route.finishId} toast={toast} />;
+  } else if ((route.name === 'panel' || route.name === 'editor') && !store.current.pages[route.pageId]) {
+    content = <div className="screen loading">読み込み中…</div>;
   } else if (route.name === 'panel') {
-    content = <EditorScreen key={`${route.pageId}-${route.panelId}`} store={store} pageId={route.pageId} focusPanelId={route.panelId} toast={toast} />;
+    content = <EditorScreen key={`${route.pageId}-${route.panelId}-${cloudTick}`} store={store} pageId={route.pageId} focusPanelId={route.panelId} toast={toast} />;
   } else {
-    content = <EditorScreen key={route.pageId} store={store} pageId={route.pageId} toast={toast} />;
+    content = <EditorScreen key={`${route.pageId}-${cloudTick}`} store={store} pageId={route.pageId} toast={toast} />;
   }
 
   return (
