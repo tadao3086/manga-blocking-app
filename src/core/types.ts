@@ -209,10 +209,6 @@ export interface ProjectDoc {
   parts: Record<string, PartCloseup>;
   /** アプリに入っているサンプル作品の印（ホームの「サンプルをまとめて消す」で消える） */
   isSample?: boolean;
-  /** 読み方（点検の見開きの判定に使う。無ければSNSで1枚ずつ） */
-  reading?: 'sns' | 'book-right' | 'book-left';
-  /** 点検で「わざと」にした気づきの印 */
-  inspectSkip?: string[];
 }
 
 export interface ProjectSummary {

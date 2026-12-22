@@ -19,7 +19,7 @@ export const FRAME_STROKE = 5; // コマ枠線の太さ（ページ単位）
  * 1.35.0〜：コマの背景（白場・グラデ・ベタ・集中線・柄トーン・シルエット）と枠なしを描く。
  * guides：編集画面・サムネイル用。枠なしのコマを薄い点線で見せる（PNGには入れない）。
  */
-export function PageArt({ doc, page, only, guides, noBubbles }: { doc: ProjectDoc; page: Page; /** コマ1つだけ描く（コマごとのPNG用） */ only?: string; guides?: boolean; /** 吹き出しを描かない（点検の「絵だけで見る」） */ noBubbles?: boolean }) {
+export function PageArt({ doc, page, only, guides, noBubbles }: { doc: ProjectDoc; page: Page; /** コマ1つだけ描く（コマごとのPNG用） */ only?: string; guides?: boolean; /** 吹き出しを描かない（検品の「絵だけで見る」） */ noBubbles?: boolean }) {
   const panelIds = only ? page.panelIds.filter((id) => id === only) : page.panelIds;
   const members = only ? new Set(doc.panels[only]?.memberIds ?? []) : null;
   const layer = members ? page.layerOrder.filter((id) => members.has(id)) : page.layerOrder;

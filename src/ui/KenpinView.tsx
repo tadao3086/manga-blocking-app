@@ -1,25 +1,25 @@
 // 検品の見え方（2026-12-22〜）：セリフだけで読む・絵だけで見る・縮小して並べる
 import { useState } from 'react';
-import { bubblesInReadingOrder, readingOf, spreads } from '../core/inspect';
+import { bubblesInReadingOrder, READING_MODES, spreads, type ReadingMode } from '../core/kenpin';
 import { panelLabels, readingOrder } from '../core/labels';
 import { isSfx, speakerLabel } from '../core/ops';
 import type { ProjectDoc } from '../core/types';
 import { PageThumb } from '../render/PageArt';
 import { Icon } from './Icon';
-import type { InspectViewKind } from './InspectSheet';
+import type { KenpinViewKind } from './KenpinSheet';
 
-const TITLE: Record<InspectViewKind, string> = { lines: 'セリフだけで読む', art: '絵だけで見る', mini: '縮小して並べる' };
+const TITLE: Record<KenpinViewKind, string> = { lines: 'セリフだけで読む', art: '絵だけで見る', mini: '縮小して並べる' };
 
-export function InspectView({ doc, pageId, kind, onClose }: { doc: ProjectDoc; pageId: string; kind: InspectViewKind; onClose: () => void }) {
+export function KenpinView({ doc, pageId, kind, onClose }: { doc: ProjectDoc; pageId: string; kind: KenpinViewKind; onClose: () => void }) {
   return (
-    <div className="inspect-view" role="dialog" aria-label={TITLE[kind]}>
-      <div className="inspect-view-head">
+    <div className="kenpin-view" role="dialog" aria-label={TITLE[kind]}>
+      <div className="kenpin-view-head">
         <h2>{TITLE[kind]}</h2>
         <button className="icon-btn" onClick={onClose} aria-label="閉じる">
           <Icon name="close" />
         </button>
       </div>
-      <div className="inspect-view-body">{kind === 'lines' ? <Lines doc={doc} /> : kind === 'art' ? <Art doc={doc} pageId={pageId} /> : <Mini doc={doc} />}</div>
+      <div className="kenpin-view-body">{kind === 'lines' ? <Lines doc={doc} /> : kind === 'art' ? <Art doc={doc} pageId={pageId} /> : <Mini doc={doc} />}</div>
     </div>
   );
 }
@@ -94,7 +94,7 @@ function Art({ doc, pageId }: { doc: ProjectDoc; pageId: string }) {
 /** 縮小して並べ、最初に目が行く所・見せ場の位置・段の形のくり返しを見る */
 function Mini({ doc }: { doc: ProjectDoc }) {
   const [phone, setPhone] = useState(false);
-  const mode = readingOf(doc);
+  const [mode, setMode] = useState<ReadingMode>('sns');
   const no = (id: string | null) => (id ? doc.pageOrder.indexOf(id) + 1 : 0);
   const thumb = (id: string | null) =>
     id && doc.pages[id] ? (
@@ -111,10 +111,15 @@ function Mini({ doc }: { doc: ProjectDoc }) {
         {mode === 'sns' ? '1枚ずつ載せる順に並べました。' : '見開きの組で、右ページを右に並べました。'}
         最初に目が行く所と、最後に目が残る所、見せ場の位置や段の形が同じくり返しになっていないかを見ます。
       </p>
-      <div className="seg">
-        <button className={`seg-item ${!phone ? 'active' : ''}`} onClick={() => setPhone(false)}>
-          小さく並べる
-        </button>
+      <div className="seg kenpin-seg">
+        {READING_MODES.map((m) => (
+          <button key={m.id} className={`seg-item ${!phone && mode === m.id ? 'active' : ''}`} onClick={() => {
+              setMode(m.id);
+              setPhone(false);
+            }}>
+            {m.name}
+          </button>
+        ))}
         <button className={`seg-item ${phone ? 'active' : ''}`} onClick={() => setPhone(true)}>
           スマホで見る大きさ
         </button>
@@ -133,7 +138,7 @@ function Mini({ doc }: { doc: ProjectDoc }) {
         </div>
       ) : (
         <div className="mini-spreads">
-          {spreads(doc).map((s, i) => (
+          {spreads(doc, mode).map((s, i) => (
             <div key={i} className="mini-spread">
               {thumb(s.left)}
               {thumb(s.right)}
