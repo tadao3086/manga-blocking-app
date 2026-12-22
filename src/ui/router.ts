@@ -11,11 +11,15 @@ export type Route =
   | { name: 'project'; projectId: string }
   | { name: 'editor'; projectId: string; pageId: string }
   | { name: 'panel'; projectId: string; pageId: string; panelId: string }
-  | { name: 'export'; projectId: string; pageId?: string };
+  | { name: 'export'; projectId: string; pageId?: string }
+  | { name: 'finish'; projectId: string; finishId?: string };
 
 export function parseHash(hash: string): Route {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   if (parts[0] === 'guide') return { name: 'guide' };
+  if (parts[0] === 'p' && parts[1] && parts[2] === 'finish') {
+    return { name: 'finish', projectId: parts[1], finishId: parts[3] };
+  }
   if (parts[0] === 'p' && parts[1] && parts[2] === 'export') {
     return { name: 'export', projectId: parts[1], pageId: parts[3] };
   }
@@ -42,6 +46,8 @@ export function routeToHash(r: Route): string {
       return `#/p/${r.projectId}/page/${r.pageId}/panel/${r.panelId}`;
     case 'export':
       return r.pageId ? `#/p/${r.projectId}/export/${r.pageId}` : `#/p/${r.projectId}/export`;
+    case 'finish':
+      return r.finishId ? `#/p/${r.projectId}/finish/${r.finishId}` : `#/p/${r.projectId}/finish`;
   }
 }
 

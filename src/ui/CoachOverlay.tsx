@@ -52,6 +52,15 @@ function findSpotInner(step: SpotStep, resolve: (id: string) => string): Spot | 
     for (const el of els) {
       let r = el.getBoundingClientRect();
       if (r.width < 2 || r.height < 2) continue;
+      // コマのバーの横にずらす列（1.29.0）で隠れているボタンは、見える所までずらしてから測り直す
+      const strip = el.closest('.tool-scroll');
+      if (strip) {
+        const sr = strip.getBoundingClientRect();
+        if (r.left < sr.left - 1 || r.right > sr.right + 1) {
+          el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          r = el.getBoundingClientRect();
+        }
+      }
       const off = r.top < 0 || r.bottom > window.innerHeight || r.right < 0 || r.left > window.innerWidth;
       // シートの中で下に隠れているボタンは、見える所までスクロールしてから測り直す
       if (off && el.closest('.sheet')) {

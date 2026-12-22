@@ -5,11 +5,11 @@
 //  ・断ち切り（辺をページの端まで伸ばす）
 //  ・コマの複製（同じページ／別ページ）
 // ============================================================
-import { GUTTER_X, GUTTER_Y } from './constants';
+import { GUTTER_X, GUTTER_Y, MIN_PANEL_SIZE } from './constants';
 import { bbox } from './geometry';
 import { newId } from './ids';
 import { anchorOf } from './ops';
-import type { Panel, ProjectDoc, Vec } from './types';
+import type { Page, Panel, ProjectDoc, Rect, Vec } from './types';
 
 export interface VertexRef {
   panelId: string;
@@ -363,4 +363,117 @@ export function splitPanel(doc: ProjectDoc, panelId: string, dir: SplitDir): str
   }
   p.memberIds = stay;
   return np.id;
+}
+
+// ============================================================
+// コマの差し替え（1.29.0）：2つのコマの「中身」を入れ替える
+//  中身＝人物・パーツ・吹き出し（と、カメラ・背景・コマのメモ）。コマの枠（形・位置・枠なし・はみ出し許可・ロック）はそのまま
+//  中身は、入る先の枠にぴったり収まる大きさにする（縦横比はそのまま、まん中にそろえる）
+//  別のページのコマとも入れ替えられる。元の中身は捨てず、相手のコマへ移る
+// ============================================================
+
+/** from の枠の中身を to の枠にぴったり収める写し方（点の写し方と倍率） */
+export function fitMapping(from: Rect, to: Rect): { k: number; pt: (v: Vec) => Vec } {
+  const k = Math.min(to.w / Math.max(1, from.w), to.h / Math.max(1, from.h));
+  const fc = { x: from.x + from.w / 2, y: from.y + from.h / 2 };
+  const tc = { x: to.x + to.w / 2, y: to.y + to.h / 2 };
+  return { k, pt: (v) => ({ x: tc.x + (v.x - fc.x) * k, y: tc.y + (v.y - fc.y) * k }) };
+}
+
+/** 中身1つを動かして k 倍にする（人物・パーツは位置と大きさ、吹き出しは位置・幅・高さ・しっぽ） */
+export function transformMember(doc: ProjectDoc, id: string, pt: (v: Vec) => Vec, k: number) {
+  const f = doc.figures[id];
+  if (f) {
+    const p = pt(f);
+    f.x = p.x; f.y = p.y; f.scale *= k;
+    return;
+  }
+  const b = doc.bubbles[id];
+  if (b) {
+    const p = pt(b);
+    b.x = p.x; b.y = p.y; b.w *= k; b.h *= k;
+    b.tail = pt(b.tail);
+    return;
+  }
+  const pa = doc.parts[id];
+  if (pa) {
+    const p = pt(pa);
+    pa.x = p.x; pa.y = p.y; pa.scale *= k;
+  }
+}
+
+/** 差し替えできる相手か（同じコマ・ロック中のコマはできない） */
+export function canSwapPanels(doc: ProjectDoc, aId: string, bId: string): boolean {
+  const a = doc.panels[aId], b = doc.panels[bId];
+  return !!a && !!b && aId !== bId && !a.locked && !b.locked;
+}
+
+export function swapPanels(doc: ProjectDoc, aId: string, bId: string): boolean {
+  if (!canSwapPanels(doc, aId, bId)) return false;
+  const a = doc.panels[aId], b = doc.panels[bId];
+  const boxA = bbox(a.points), boxB = bbox(b.points);
+  const pageA = doc.pages[a.pageId], pageB = doc.pages[b.pageId];
+  // 重なり順のまま並べた中身（メンバーの記録にあって重なり順に無いものは後ろへ）
+  const ordered = (p: Panel, page: Page) => {
+    const set = new Set(p.memberIds);
+    const inOrder = page.layerOrder.filter((id) => set.has(id));
+    return [...inOrder, ...p.memberIds.filter((id) => !inOrder.includes(id))];
+  };
+  const fromA = ordered(a, pageA), fromB = ordered(b, pageB);
+  const toB = fitMapping(boxA, boxB), toA = fitMapping(boxB, boxA);
+  for (const id of fromA) transformMember(doc, id, toB.pt, toB.k);
+  for (const id of fromB) transformMember(doc, id, toA.pt, toA.k);
+  const setOwner = (id: string, panel: Panel) => {
+    const el = doc.figures[id] ?? doc.bubbles[id] ?? doc.parts[id];
+    if (!el) return;
+    el.panelId = panel.id;
+    el.pageId = panel.pageId;
+  };
+  for (const id of fromA) setOwner(id, b);
+  for (const id of fromB) setOwner(id, a);
+  a.memberIds = fromB;
+  b.memberIds = fromA;
+  // 別のページどうしなら、重なり順も移す（人物・パーツは吹き出しより奥へ）
+  if (pageA.id !== pageB.id) {
+    const moveLayers = (ids: string[], src: Page, dst: Page) => {
+      const set = new Set(ids);
+      src.layerOrder = src.layerOrder.filter((id) => !set.has(id));
+      for (const id of ids) {
+        const first = dst.layerOrder.findIndex((x) => !!doc.bubbles[x] && !set.has(x));
+        if (doc.bubbles[id] || first < 0) dst.layerOrder.push(id);
+        else dst.layerOrder.splice(first, 0, id);
+      }
+    };
+    moveLayers(fromA, pageA, pageB);
+    moveLayers(fromB, pageB, pageA);
+    // つなげた吹き出しは同じページどうしだけ。別のページに分かれたつなぎは外す
+    for (const bub of Object.values(doc.bubbles)) {
+      if (bub.linkTo && doc.bubbles[bub.linkTo]?.pageId !== bub.pageId) delete bub.linkTo;
+    }
+  }
+  // 中身についている設定（カメラ・背景・コマのメモ）も一緒に入れ替える
+  const camera = a.camera, bg = a.bg, textName = a.textName;
+  if (b.camera) a.camera = b.camera; else delete a.camera;
+  if (b.bg) a.bg = b.bg; else delete a.bg;
+  a.textName = b.textName;
+  if (camera) b.camera = camera; else delete b.camera;
+  if (bg) b.bg = bg; else delete b.bg;
+  b.textName = textName;
+  return true;
+}
+
+// ============================================================
+// コマの大きさ（1.30.0）：コマと中身（人物・パーツ・吹き出し）をいっしょに大きく・小さくする
+//  コマのまん中を基準にする。角の●で形を変えるときは、今までどおり枠だけが変わる
+// ============================================================
+export function scalePanel(doc: ProjectDoc, panelId: string, k: number): boolean {
+  const p = doc.panels[panelId];
+  if (!p || p.locked || !(k > 0) || k === 1) return false;
+  const b = bbox(p.points);
+  if (Math.min(b.w, b.h) * k < MIN_PANEL_SIZE) return false;
+  const c = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
+  const pt = (v: Vec): Vec => ({ x: c.x + (v.x - c.x) * k, y: c.y + (v.y - c.y) * k });
+  p.points = p.points.map(pt);
+  for (const id of p.memberIds) transformMember(doc, id, pt, k);
+  return true;
 }
