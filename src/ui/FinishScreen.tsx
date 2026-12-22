@@ -3,7 +3,7 @@
 //  完成ページ（ChatGPT などで描いたマンガ）のコマを範囲で囲んで消し、消えたページの上に、別に描いたコマを乗せる。
 //  乗せるコマは使う所を切り取り、ページの上で自由に動かしたり大きさを変えたりできる。
 //  仕上がりは、元の完成ページと同じ細かさの PNG 1枚で書き出す。
-//  画像は端末の中だけ（finishDb）。外部に送らない・バックアップに入れない。
+//  画像は端末の中（finishDb）と、つないだ人はクラウド保存。バックアップには入れない。
 // ============================================================
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -226,7 +226,7 @@ function FinishList({ projectId, pages, setPages, toast, missing }: {
           ChatGPT などで描いた完成ページを読み込み、差し替えたいコマを範囲で囲んで消し、消えたページの上に、別に描いたコマを乗せられます。乗せるコマは、使う所だけを切り取れます。
           仕上がりは、元と同じ細かさの画像1枚で書き出せます。
         </p>
-        <p className="hint">画像はこの端末の中だけに置きます。バックアップには入らないので、仕上がりは書き出して保存してください。</p>
+        <p className="hint">バックアップには入らないので、仕上がりは書き出して保存してください。</p>
         <div className="finish-grid">
           {pages.map((p, i) => (
             <div key={p.id} className="finish-card">

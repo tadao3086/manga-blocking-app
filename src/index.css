@@ -1020,3 +1020,9 @@ button:disabled { opacity: 0.35; cursor: default; }
 .tool-row .finish-range { flex: 1.6 1 0; }
 .finish-tools .tool-btn { padding-inline: 2px; }
 
+/* クラウド保存（1.41.0） */
+.cloud-panel { border: 1.5px solid #a9d68a; background: #f5fbef; border-radius: 12px; padding: 12px; margin: 10px 0; }
+.cloud-panel .hint { margin: 8px 0 0; }
+.cloud-state { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; color: #2f5d17; font-weight: 700; font-size: 14px; }
+.cloud-state.bad { color: var(--danger); }
+.notice-card + .notice-card { margin-top: 10px; }

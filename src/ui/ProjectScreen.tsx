@@ -8,7 +8,7 @@ import { useProject, type ProjectStore } from '../state/projectStore';
 import { exportProject } from './backup';
 import { Icon } from './Icon';
 import { NavBand } from './NavBand';
-import { loadOrigins } from '../core/mmbLink';
+import { loadLink, loadOrigins } from '../core/mmbLink';
 import { goBack, navigate } from './router';
 import { ConfirmSheet, Sheet, TextInputSheet } from './Sheet';
 import { AspectPicker, TemplatePicker } from './TemplatePicker';
@@ -217,9 +217,12 @@ export function ProjectScreen({ store, toast }: { store: ProjectStore; toast: (t
             >
               <Icon name="download" /> バックアップを書き出す（編集用ファイル）
             </button>
-            <button className="menu-item" onClick={() => setSheet({ kind: 'device' })}>
-              <Icon name="upload" /> ほかの端末へ送る（iPhone・Mac）
-            </button>
+            {/* つないでいれば、クラウド保存で自動で同じ中身になる */}
+            {!loadLink() && (
+              <button className="menu-item" onClick={() => setSheet({ kind: 'device' })}>
+                <Icon name="upload" /> ほかの端末へ送る（iPhone・Mac）
+              </button>
+            )}
             <button className="menu-item" onClick={() => setSheet({ kind: 'chars' })}>
               <Icon name="user" /> キャラ登録（この作品）
             </button>

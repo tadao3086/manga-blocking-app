@@ -30,7 +30,7 @@ export interface StoredUnderlay {
 }
 
 let dbp: Promise<IDBPDatabase> | null = null;
-function db() {
+export function underlayDb() {
   if (!dbp) {
     dbp = openDB('manga-name-tool-underlay', 1, {
       upgrade(d) {
@@ -45,7 +45,7 @@ function db() {
 
 /** そのページの下敷き（入れた順） */
 export async function loadUnderlays(projectId: string, pageId: string): Promise<StoredUnderlay[]> {
-  const d = await db();
+  const d = await underlayDb();
   // 「別の作品として読み込む」とページのIDが同じになるので、作品のIDも見る
   const mine = ((await d.getAll('settings')) as SettingsRecord[])
     .filter((r) => r.projectId === projectId && r.pageId === pageId)
@@ -65,7 +65,7 @@ export function newUnderlayId(projectId: string, pageId: string) {
 /** 入れる・差し替える。差し替えでは並び順を変えない */
 export async function saveUnderlay(projectId: string, pageId: string, u: StoredUnderlay) {
   const o: Owner = { key: u.id, projectId, pageId };
-  const tx = (await db()).transaction(['images', 'settings'], 'readwrite');
+  const tx = (await underlayDb()).transaction(['images', 'settings'], 'readwrite');
   const old = (await tx.objectStore('settings').get(u.id)) as SettingsRecord | undefined;
   await Promise.all([
     tx.objectStore('images').put({ ...u.image, ...o, savedAt: Date.now() } satisfies ImageRecord),
@@ -76,7 +76,7 @@ export async function saveUnderlay(projectId: string, pageId: string, u: StoredU
 
 /** 濃さ・位置などの保存。もう消した下敷きは作り直さない */
 export async function saveUnderlaySettings(changes: Map<string, UnderlaySettings>) {
-  const tx = (await db()).transaction('settings', 'readwrite');
+  const tx = (await underlayDb()).transaction('settings', 'readwrite');
   for (const [key, settings] of changes) {
     const old = (await tx.store.get(key)) as SettingsRecord | undefined;
     if (old) await tx.store.put({ ...old, ...settings } satisfies SettingsRecord);
@@ -86,7 +86,7 @@ export async function saveUnderlaySettings(changes: Map<string, UnderlaySettings
 
 async function removeKeys(keys: string[]) {
   if (!keys.length) return;
-  const tx = (await db()).transaction(['images', 'settings'], 'readwrite');
+  const tx = (await underlayDb()).transaction(['images', 'settings'], 'readwrite');
   await Promise.all([...keys.flatMap((k) => [tx.objectStore('images').delete(k), tx.objectStore('settings').delete(k)]), tx.done]);
 }
 
@@ -94,17 +94,25 @@ export async function removeUnderlay(id: string) {
   await removeKeys([id]);
 }
 
+/** 作品を消したとき：その作品の下敷きも消す */
+export async function removeUnderlaysOf(projectId: string) {
+  const all = (await (await underlayDb()).getAll('settings')) as SettingsRecord[];
+  await removeKeys(all.filter((r) => r.projectId === projectId).map((r) => r.key));
+}
+
 /**
  * もう無い作品・ページの下敷きを片づける（容量をためないため）。
  * ページの削除は取り消せるので、その場では消さず、ここでまとめて消す。
  * 入れてから1日たたないものは、作品の保存が間に合っていないだけかもしれないので残す。
  */
-export async function cleanUnderlays(projects: { id: string; pageOrder: string[] }[], now = Date.now()) {
+export async function cleanUnderlays(projects: { id: string; pageOrder: string[] }[], cloud = false, now = Date.now()) {
+  const known = new Set(projects.map((p) => p.id));
   const alive = new Set(projects.flatMap((p) => p.pageOrder.map((g) => `${p.id}/${g}`)));
-  const d = await db();
+  const d = await underlayDb();
   const dead: string[] = [];
   for (const { key, projectId, pageId } of (await d.getAll('settings')) as SettingsRecord[]) {
     if (alive.has(`${projectId}/${pageId}`)) continue;
+    if (cloud && !known.has(projectId)) continue; // 作品がまだ届いていないだけかもしれない（作品を消したときに一緒に消す）
     const rec = (await d.get('images', key)) as ImageRecord | undefined;
     if (!rec || now - rec.savedAt > 24 * 60 * 60 * 1000) dead.push(key);
   }

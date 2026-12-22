@@ -4,8 +4,11 @@ import { BUILD_ID, checkForUpdate, getPwaState, subscribePwa } from '../pwa';
 import { createProject } from '../core/ops';
 import type { ProjectDoc } from '../core/types';
 import { PageThumb } from '../render/PageArt';
-import { cleanUnderlays } from '../storage/underlayDb';
-import { cleanFinish } from '../storage/finishDb';
+import { cleanUnderlays, removeUnderlaysOf } from '../storage/underlayDb';
+import { cleanFinish, removeFinishOf } from '../storage/finishDb';
+import { loadLink } from '../core/mmbLink';
+import { useCloud } from '../state/cloud';
+import { cloudLine, CloudNotice } from './CloudSave';
 import { deleteProject, getAllMeta, loadAllProjects, saveProject, type MetaRecord } from '../storage/db';
 import { exportProject, findSameProject, readProjectFile, saveImported } from './backup';
 import { BackupReminder, remindersFor } from './BackupReminder';
@@ -40,6 +43,7 @@ export function HomeScreen({ toast }: { toast: (t: string) => void }) {
   const mmb = useMmbInbox();
   const box = useDeviceBox(mmb.link);
   const [linkSheet, setLinkSheet] = useState(false);
+  const cloud = useCloud();
   const [sampleDel, setSampleDel] = useState(false);
   const [sampleBusy, setSampleBusy] = useState(false);
   const addSamples = async () => {
@@ -72,14 +76,15 @@ export function HomeScreen({ toast }: { toast: (t: string) => void }) {
     loadAllProjects().then((all) => {
       setProjects(all);
       // 消した作品・ページの下敷きを片づける（失敗しても困らない）
-      cleanUnderlays(all).catch((e) => console.error('underlay clean failed', e));
-      cleanFinish(all.map((p) => p.id)).catch((e) => console.error('finish clean failed', e));
+      cleanUnderlays(all, !!loadLink()).catch((e) => console.error('underlay clean failed', e));
+      cleanFinish(all.map((p) => p.id), !!loadLink()).catch((e) => console.error('finish clean failed', e));
     }).catch(() => setProjects([]));
     getAllMeta().then(setMeta).catch(() => undefined);
   };
+  // 開いたとき・ほかの端末の変更を取り込んだとき
   useEffect(() => {
     reload();
-  }, []);
+  }, [cloud.applied.n]);
   // 古い版のサンプル（てんてこ舞い・空とぶ配達便など）が残っていたら消して、「作る側へ」に入れ替える
   const [oldChecked, setOldChecked] = useState(false);
   useEffect(() => {
@@ -140,9 +145,10 @@ export function HomeScreen({ toast }: { toast: (t: string) => void }) {
       <main className="scroll-area">
         <UpdateNotice />
         <FlowBar here={3} />
+        <CloudNotice onOpen={() => setLinkSheet(true)} />
         <MmbInboxCard link={mmb.link} items={mmb.items} error={mmb.error} toast={toast} onReceived={() => void mmb.refresh()} />
         <DeviceInboxCard link={mmb.link} groups={box.groups} toast={toast} onReceived={() => void box.refresh()} />
-        {projects && <BackupReminder items={remindersFor(projects.filter((p) => !isSampleProject(p)), meta)} toast={toast} onChanged={reload} />}
+        {projects && !mmb.link && <BackupReminder items={remindersFor(projects.filter((p) => !isSampleProject(p)), meta)} toast={toast} onChanged={reload} />}
         {projects && projects.length > 0 && (() => {
           const latest = projects.reduce((a, b) => (b.updatedAt > a.updatedAt ? b : a));
           return <NavBand doc={latest} prefix={`続き：${latest.name}`} toast={toast} />;
@@ -231,7 +237,7 @@ export function HomeScreen({ toast }: { toast: (t: string) => void }) {
         )}
         <button className={`mmb-entry ${mmb.link ? 'on' : ''}`} onClick={() => setLinkSheet(true)}>
           <Icon name={mmb.link ? 'check' : 'plus'} size={16} />
-          {mmb.link ? 'MANGA MASTER BASE とつながっています' : 'MANGA MASTER BASE との受け渡し（使う人だけ）'}
+          {mmb.link ? `クラウド保存：${cloudLine(cloud)}` : 'MANGA MASTER BASE との受け渡し・クラウド保存'}
         </button>
         {projects && projects.length > 0 && !projects.some(isSampleProject) && (
           <button className="text-link sample-add" disabled={sampleBusy} onClick={() => void addSamples()}>
@@ -239,11 +245,17 @@ export function HomeScreen({ toast }: { toast: (t: string) => void }) {
           </button>
         )}
         <p className="footnote">
-          作品データはこの端末のブラウザ内だけに保存されます（クラウド同期はありません）。
+          {mmb.link ? (
+            <>作品は、この端末と、つないだMANGA MASTER BASEの両方に自動で保存されます。アイコンを消す前は、すぐ上の「クラウド保存」が「保存済み」になっているか確かめてください。</>
+          ) : (
+            <>
+          作品データはこの端末のブラウザ内だけに保存されます。
           <br />
           大切な作品は、作品の「…」メニューの「バックアップを書き出す」で保存してください（7日たつとお知らせします）。
           <br />
           <b>ホーム画面のアイコンを削除すると、作品もいっしょに消えます</b>（アイコンを新しくするために入れ替えるときも同じです）。入れ替える前に、バックアップを書き出してください。
+            </>
+          )}
           <br />
           バージョン {APP_VERSION}
           {pwa.latest && pwa.latest.version !== APP_VERSION ? `（最新：${pwa.latest.version}）` : pwa.latest ? '（最新です）' : ''}
@@ -495,6 +507,7 @@ export function HomeScreen({ toast }: { toast: (t: string) => void }) {
             <>
               「{sheet.doc.name}」を削除します。
               <br />
+              {mmb.link && <>つないでいるほかの端末と、クラウドからも消えます。</>}
               <strong>元に戻せません。</strong>必要ならバックアップを書き出してから削除してください。
             </>
           }
@@ -503,6 +516,7 @@ export function HomeScreen({ toast }: { toast: (t: string) => void }) {
           onClose={() => setSheet(null)}
           onOk={async () => {
             await deleteProject(sheet.doc.id);
+            await Promise.all([removeFinishOf(sheet.doc.id), removeUnderlaysOf(sheet.doc.id)]).catch((e) => console.error('clean failed', e));
             toast('削除しました');
             reload();
           }}
