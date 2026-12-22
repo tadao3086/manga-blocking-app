@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { aspectById } from '../core/constants';
 import { panelLabels, readingOrder } from '../core/labels';
-import { bleed, duplicatePanel, splitPanel, type SplitDir } from '../core/panelOps';
+import { bleed, duplicatePanel, scalePanel, splitPanel, swapPanels, type SplitDir } from '../core/panelOps';
+import { SwapPanelSheet } from './SwapPanelSheet';
 import { GutterControl } from './GutterControl';
 import {
   addBubble, addFigure, nudgeNewFigure, addPanel, addPart, applyTemplate, changeAspect, deleteElement, deletePanel,
@@ -54,7 +55,7 @@ type SheetKind =
   | 'add-figure' | 'pose' | 'view' | 'fig-char' | 'framing'
   | 'add-part' | 'part-kind' | 'part-char'
   | 'shape' | 'speaker' | 'chars'
-  | 'bleed' | 'dup-panel' | 'more' | 'camera' | 'textname' | 'tn-template' | 'split' | 'panel-bg' | 'sfx'
+  | 'bleed' | 'dup-panel' | 'swap-panel' | 'more' | 'camera' | 'textname' | 'tn-template' | 'split' | 'panel-bg' | 'sfx'
   | 'underlay' | 'underlay-remove' | 'underlay-crop' | 'kenpin';
 
 const logScale = (v: number) => Math.round(Math.log(v) * 100) / 100;
@@ -80,6 +81,8 @@ export function EditorScreen({
   const [jointMode, setJointMode] = useState(false);
   const [cropMode, setCropMode] = useState(false);
   const [shapeMode, setShapeMode] = useState<{ link: boolean } | null>(null);
+  /** 大きさモード（1.30.0）：始めたときのコマの幅（％の基準） */
+  const [sizeMode, setSizeMode] = useState<{ baseW: number } | null>(null);
   const [pressList, setPressList] = useState<string[] | null>(null);
   const [kenpinView, setKenpinView] = useState<KenpinViewKind | null>(null);
   const pageIndex = doc.pageOrder.indexOf(pageId);
@@ -114,6 +117,7 @@ export function EditorScreen({
     setJointMode(false);
     setCropMode(false);
     setShapeMode(null);
+    setSizeMode(null);
   }, [selectedId]);
 
   // 拡大中のコマが消えたら（取り消しなど）ページ全体に戻る
@@ -320,6 +324,45 @@ export function EditorScreen({
         </div>
       </div>
     );
+  } else if (selPanel && sizeMode) {
+    const nowW = bbox(selPanel.points).w;
+    const pct = Math.round((nowW / sizeMode.baseW) * 100);
+    const scaleBy = (k: number) => {
+      let ok = false;
+      store.update((d) => void (ok = scalePanel(d, selPanel.id, k)));
+      if (!ok) toast(selPanel.locked ? 'ロック中のコマは大きさを変えられません' : 'これ以上は小さくできません');
+    };
+    bottom = (
+      <div className="context-bar">
+        <div className="context-title">
+          <span className="context-kind">大きさ</span>
+          <span className="context-name">コマと中のキャラ・吹き出しが一緒に変わります　{pct}%</span>
+        </div>
+        <label className="align-size">
+          <span>大きさ</span>
+          <input
+            type="range" aria-label="コマの大きさ" aria-valuetext={`${pct}%`}
+            min={30} max={300} step={1} value={Math.min(300, Math.max(30, pct))}
+            onPointerDown={() => store.begin()}
+            onChange={(e) => {
+              const target = (Number(e.target.value) / 100) * sizeMode.baseW;
+              const k = target / nowW;
+              store.live((d) => void scalePanel(d, selPanel.id, k));
+            }}
+            onPointerUp={() => store.commit()}
+            onPointerCancel={() => store.commit()}
+            onKeyUp={() => store.commit()}
+            onBlur={() => store.commit()}
+          />
+          <span>{pct}%</span>
+        </label>
+        <div className="tool-row">
+          <button className="tool-btn" disabled={selPanel.locked} onClick={() => scaleBy(1 / 1.1)}><Icon name="minus" /><span>小さく</span></button>
+          <button className="tool-btn" disabled={selPanel.locked} onClick={() => scaleBy(1.1)}><Icon name="plus" /><span>大きく</span></button>
+          <button className="tool-btn primary" data-tour="size-done" onClick={() => { store.commit(); setSizeMode(null); }}><Icon name="check" /><span>終了</span></button>
+        </div>
+      </div>
+    );
   } else if (selPanel && shapeMode) {
     bottom = (
       <div className="context-bar">
@@ -350,14 +393,18 @@ export function EditorScreen({
           </button>
         </div>
         <div className="tool-row">
-          {selPanel.id !== focusPanelId && (
-            <button className="tool-btn" data-tour="panel-zoom" onClick={() => openPanel(selPanel.id)}><Icon name="zoom" /><span>拡大</span></button>
-          )}
-          <button className="tool-btn" data-tour="panel-shape" onClick={() => setShapeMode({ link: true })}><Icon name="shape" /><span>形</span></button>
-          <button className="tool-btn" data-tour="panel-split" onClick={() => setSheet('split')}><Icon name="split" /><span>分割</span></button>
-          <button className={`tool-btn ${selPanel.bg || selPanel.frame === 'none' ? 'on' : ''}`} data-tour="panel-bg" onClick={() => setSheet('panel-bg')}><Icon name="bg" /><span>背景</span></button>
-          <button className="tool-btn" onClick={() => setSheet('dup-panel')}><Icon name="copy" /><span>複製</span></button>
-          <button className="tool-btn" data-tour="tool-more" onClick={() => setSheet('more')}><Icon name="more" /><span>その他</span></button>
+          <div className="tool-scroll">
+            {selPanel.id !== focusPanelId && (
+              <button className="tool-btn" data-tour="panel-zoom" onClick={() => openPanel(selPanel.id)}><Icon name="zoom" /><span>拡大</span></button>
+            )}
+            <button className="tool-btn" data-tour="panel-swap" onClick={() => setSheet('swap-panel')}><Icon name="swap" /><span>差し替え</span></button>
+            <button className="tool-btn" data-tour="panel-size" onClick={() => setSizeMode({ baseW: bbox(selPanel.points).w })}><Icon name="resize" /><span>大きさ</span></button>
+            <button className="tool-btn" data-tour="panel-shape" onClick={() => setShapeMode({ link: true })}><Icon name="shape" /><span>形</span></button>
+            <button className="tool-btn" data-tour="panel-split" onClick={() => setSheet('split')}><Icon name="split" /><span>分割</span></button>
+            <button className={`tool-btn ${selPanel.bg || selPanel.frame === 'none' ? 'on' : ''}`} data-tour="panel-bg" onClick={() => setSheet('panel-bg')}><Icon name="bg" /><span>背景</span></button>
+            <button className="tool-btn" onClick={() => setSheet('dup-panel')}><Icon name="copy" /><span>複製</span></button>
+            <button className="tool-btn" data-tour="tool-more" onClick={() => setSheet('more')}><Icon name="more" /><span>その他</span></button>
+          </div>
           <button className="tool-btn primary" data-tour="tool-done" onClick={() => setSelectedId(null)}><Icon name="check" /><span>完了</span></button>
         </div>
       </div>
@@ -928,6 +975,19 @@ export function EditorScreen({
       )}
       {sheet === 'kenpin' && <KenpinSheet onView={(v) => { setSheet(null); setKenpinView(v); }} onClose={() => setSheet(null)} />}
       {kenpinView && <KenpinView doc={doc} pageId={pageId} kind={kenpinView} onClose={() => setKenpinView(null)} />}
+      {sheet === 'swap-panel' && selPanel && (
+        <SwapPanelSheet
+          doc={doc}
+          panelId={selPanel.id}
+          onClose={() => setSheet(null)}
+          onPick={(other, name) => {
+            let ok = false;
+            store.update((d) => void (ok = swapPanels(d, selPanel.id, other)));
+            setSheet(null);
+            toast(ok ? `${name} と中身を入れ替えました（↶ で戻せます）` : '差し替えできませんでした（ロック中のコマがあります）');
+          }}
+        />
+      )}
       {sheet === 'dup-panel' && selPanel && (
         <Sheet title="コマを複製" onClose={() => setSheet(null)}>
           <p className="hint">中の人物・パーツ・吹き出しも一緒に複製します。複製したコマは別々に編集できます。</p>
