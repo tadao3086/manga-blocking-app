@@ -46,6 +46,9 @@ import { bbox } from '../core/geometry';
 import { croppedSize, FULL_CROP, fitInBox, fitUnderlay, rectAfterCrop, rectAfterReplace, scaleUnderlay, UNDERLAY_MAX_SCALE, UNDERLAY_MIN_SCALE, underlayScale } from '../core/underlay';
 import { AspectPicker, TemplatePicker } from './TemplatePicker';
 import { HistoryButtons, SaveBadge } from './common';
+import { activeFindings } from '../core/inspect';
+import { InspectSheet, type InspectViewKind } from './InspectSheet';
+import { InspectView } from './InspectView';
 
 type SheetKind =
   | null | 'page' | 'template' | 'aspect'
@@ -53,7 +56,7 @@ type SheetKind =
   | 'add-part' | 'part-kind' | 'part-char'
   | 'shape' | 'speaker' | 'chars'
   | 'bleed' | 'dup-panel' | 'more' | 'camera' | 'textname' | 'tn-template' | 'split' | 'panel-bg' | 'sfx'
-  | 'underlay' | 'underlay-remove' | 'underlay-crop';
+  | 'underlay' | 'underlay-remove' | 'underlay-crop' | 'inspect';
 
 const logScale = (v: number) => Math.round(Math.log(v) * 100) / 100;
 
@@ -79,6 +82,7 @@ export function EditorScreen({
   const [cropMode, setCropMode] = useState(false);
   const [shapeMode, setShapeMode] = useState<{ link: boolean } | null>(null);
   const [pressList, setPressList] = useState<string[] | null>(null);
+  const [inspectView, setInspectView] = useState<InspectViewKind | null>(null);
   const pageIndex = doc.pageOrder.indexOf(pageId);
   const underlays = useUnderlays(doc.id, pageId);
   const [underlayId, setUnderlayId] = useState<string | null>(null);
@@ -120,6 +124,9 @@ export function EditorScreen({
   }, [focusPanelId, focusExists, page, doc.id, pageId]);
 
   const labels = useMemo(() => (page ? panelLabels(page.panelIds.map((id) => doc.panels[id])) : new Map<string, string>()), [doc.panels, page]);
+  // ネームの点検（このページで「わざと」にしていない気づきの数）
+  const findings = useMemo(() => (page ? activeFindings(doc) : []), [doc, page]);
+  const pageFindings = findings.filter((f) => f.pageId === pageId).length;
   const charOf = (id: string | null) => (id ? doc.characters.find((c) => c.id === id) : undefined);
   const where = (panelId: string | null) => (panelId ? labels.get(panelId) ?? 'コマ' : 'コマの外');
 
@@ -591,6 +598,9 @@ export function EditorScreen({
             <Icon name="right" size={20} />
           </button>
         </div>
+        <button className="inspect-btn" aria-label={`点検（このページ ${pageFindings}件）`} onClick={() => { setSelectedId(null); setSheet('inspect'); }}>
+          点検{pageFindings > 0 && <span className="inspect-count">{pageFindings}</span>}
+        </button>
         <HistoryButtons store={store} />
         <SaveBadge store={store} />
       </header>
@@ -920,6 +930,23 @@ export function EditorScreen({
           </div>
         </Sheet>
       )}
+      {sheet === 'inspect' && (
+        <InspectSheet
+          doc={doc}
+          pageId={pageId}
+          onReading={(m) => store.update((d) => void (d.reading = m))}
+          onSkip={(key) => store.update((d) => void (d.inspectSkip = [...(d.inspectSkip ?? []), key]))}
+          onUnskipAll={() => store.update((d) => void (d.inspectSkip = []))}
+          onGo={(f) => {
+            setSheet(null);
+            if (f.pageId !== pageId) navigate({ name: 'editor', projectId: doc.id, pageId: f.pageId }, { replace: true });
+            else setSelectedId(f.panelIds[0] ?? null);
+          }}
+          onView={(v) => { setSheet(null); setInspectView(v); }}
+          onClose={() => setSheet(null)}
+        />
+      )}
+      {inspectView && <InspectView doc={doc} pageId={pageId} kind={inspectView} onClose={() => setInspectView(null)} />}
       {sheet === 'dup-panel' && selPanel && (
         <Sheet title="コマを複製" onClose={() => setSheet(null)}>
           <p className="hint">中の人物・パーツ・吹き出しも一緒に複製します。複製したコマは別々に編集できます。</p>

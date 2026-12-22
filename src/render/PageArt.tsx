@@ -19,7 +19,7 @@ export const FRAME_STROKE = 5; // コマ枠線の太さ（ページ単位）
  * 1.35.0〜：コマの背景（白場・グラデ・ベタ・集中線・柄トーン・シルエット）と枠なしを描く。
  * guides：編集画面・サムネイル用。枠なしのコマを薄い点線で見せる（PNGには入れない）。
  */
-export function PageArt({ doc, page, only, guides }: { doc: ProjectDoc; page: Page; /** コマ1つだけ描く（コマごとのPNG用） */ only?: string; guides?: boolean }) {
+export function PageArt({ doc, page, only, guides, noBubbles }: { doc: ProjectDoc; page: Page; /** コマ1つだけ描く（コマごとのPNG用） */ only?: string; guides?: boolean; /** 吹き出しを描かない（点検の「絵だけで見る」） */ noBubbles?: boolean }) {
   const panelIds = only ? page.panelIds.filter((id) => id === only) : page.panelIds;
   const members = only ? new Set(doc.panels[only]?.memberIds ?? []) : null;
   const layer = members ? page.layerOrder.filter((id) => members.has(id)) : page.layerOrder;
@@ -93,6 +93,7 @@ export function PageArt({ doc, page, only, guides }: { doc: ProjectDoc; page: Pa
         if (fig) return wrap(id, fig.panelId, <FigureShape fig={fig} />, silhouetteOf(fig.panelId));
         const b = doc.bubbles[id];
         if (b) {
+          if (noBubbles) return null;
           if (linkedTargets.has(id) && !linkOf(id)) return null;
           const to = linkOf(id);
           const free = b.overflow || b.offscreen || (to && (to.overflow || to.offscreen));
@@ -146,10 +147,10 @@ function PanelBackground({ points, bg, clip, gradient, tone, seed }: { points: V
 }
 
 /** サムネイル（一覧用） */
-export function PageThumb({ doc, page, className }: { doc: ProjectDoc; page: Page; className?: string }) {
+export function PageThumb({ doc, page, className, noBubbles }: { doc: ProjectDoc; page: Page; className?: string; noBubbles?: boolean }) {
   return (
     <svg className={className} viewBox={`0 0 ${page.width} ${page.height}`} preserveAspectRatio="xMidYMid meet">
-      <PageArt doc={doc} page={page} guides />
+      <PageArt doc={doc} page={page} guides noBubbles={noBubbles} />
     </svg>
   );
 }
