@@ -6,6 +6,7 @@
 // ============================================================
 import { APP_VERSION } from './constants';
 import { COMMON_INSTRUCTIONS, pageNotes, pasteText } from './notes';
+import { pageNo } from './pageNo';
 import type { ProjectDoc } from './types';
 
 export const MMB_RETURN_FORMAT = 'mmb-name-return';
@@ -38,10 +39,11 @@ export function buildMmbReturn(doc: ProjectDoc, images: { pageId: string; fileNa
     appVersion: APP_VERSION,
     exportedAt: now.toISOString(),
     project: { id: doc.id, name: doc.name },
-    pages: doc.pageOrder.map((pid, i) => {
+    pages: doc.pageOrder.map((pid) => {
+      const no = pageNo(doc, pid); // 話の中の番号（3ページ目だけの作品なら3）
       const img = images.find((x) => x.pageId === pid);
-      if (!img) throw new Error(`P${i + 1} の画像がありません。`);
-      return { page: i + 1, image: img.dataUrl, text: pageText(doc, pid, img.fileName) };
+      if (!img) throw new Error(`P${no} の画像がありません。`);
+      return { page: no, image: img.dataUrl, text: pageText(doc, pid, img.fileName) };
     }),
   };
 }

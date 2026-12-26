@@ -1,7 +1,9 @@
 // MANGA MASTER BASE との連携（使う人だけ）。
 // 本人が MANGA MASTER BASE で作った「連携コード」を1回貼ると、その人の MANGA MASTER BASE の受け渡し箱から
-// 画像ネームの下書きを受け取れる。つなぐ先は貼ったコードの住所だけ（ほかの所には送らない）。
+// コマ割りの下書き（棒人間で編集できる作品ファイル）を受け取れる。つなぐ先は貼ったコードの住所だけ（ほかの所には送らない）。
 // 連携コードはこの端末の中（localStorage）だけに置き、作品のバックアップには入れない。
+import type { MmbOrigin, ProjectDoc } from './types';
+
 const KEY = 'mnt-mmb-link';
 const ORIGIN_KEY = 'mnt-mmb-origin';
 
@@ -44,7 +46,7 @@ export function saveLink(l: MmbLink | null) {
 }
 
 /** 受け取った作品が、MANGA MASTER BASE のどの作品・話のものか（あとで送り返すときに使う） */
-export type MmbOrigin = Pick<MmbBoxItem['meta'], 'workId' | 'workTitle' | 'episodeId' | 'episodeNumber'>;
+export type { MmbOrigin };
 export function loadOrigins(): Record<string, MmbOrigin> {
   try {
     return (JSON.parse(localStorage.getItem(ORIGIN_KEY) ?? '{}') as Record<string, MmbOrigin>) ?? {};
@@ -58,6 +60,14 @@ export function rememberOrigin(projectId: string, o: MmbOrigin) {
   } catch {
     /* 覚えられなくても受け取りは続ける */
   }
+}
+
+/** この作品がどの話から来たか（端末の控え → 作品ファイルに入っている印 の順に見る） */
+export function originOf(doc: Pick<ProjectDoc, 'id' | 'mmb'>, all: Record<string, MmbOrigin> = loadOrigins()): MmbOrigin | undefined {
+  const o = all[doc.id];
+  if (o?.episodeId || !doc.mmb) return o;
+  const { workId, workTitle, episodeId, episodeNumber } = doc.mmb;
+  return { workId, workTitle, episodeId, episodeNumber };
 }
 
 export class MmbLinkError extends Error {

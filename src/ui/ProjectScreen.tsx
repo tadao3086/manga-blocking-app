@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react';
 import { getMeta, type MetaRecord } from '../storage/db';
 import { BackupReminder, remindersFor } from './BackupReminder';
 import { aspectById } from '../core/constants';
+import { hasPageNos, pageNo, pageNos, setPageNo } from '../core/pageNo';
 import { addPage, deletePage, duplicatePage, movePage } from '../core/ops';
 import { PageThumb } from '../render/PageArt';
 import { useProject, type ProjectStore } from '../state/projectStore';
 import { exportProject } from './backup';
 import { Icon } from './Icon';
 import { NavBand } from './NavBand';
-import { loadOrigins } from '../core/mmbLink';
+import { originOf } from '../core/mmbLink';
 import { goBack, navigate } from './router';
 import { ConfirmSheet, Sheet, TextInputSheet } from './Sheet';
 import { AspectPicker, TemplatePicker } from './TemplatePicker';
@@ -16,7 +17,7 @@ import { HistoryButtons, SaveBadge } from './common';
 import { CharacterManageSheet } from './ElementSheets';
 import { DeviceSendSheet } from './DeviceTransfer';
 
-type SheetState = null | { kind: 'chars' } | { kind: 'add' } | { kind: 'page'; pageId: string } | { kind: 'delete'; pageId: string } | { kind: 'menu' } | { kind: 'rename' } | { kind: 'device' };
+type SheetState = null | { kind: 'chars' } | { kind: 'add' } | { kind: 'page'; pageId: string } | { kind: 'delete'; pageId: string } | { kind: 'pageno'; pageId: string } | { kind: 'menu' } | { kind: 'rename' } | { kind: 'device' };
 
 export function ProjectScreen({ store, toast }: { store: ProjectStore; toast: (t: string) => void }) {
   const { doc } = useProject(store);
@@ -51,7 +52,7 @@ export function ProjectScreen({ store, toast }: { store: ProjectStore; toast: (t
         <NavBand doc={doc} toast={toast} where="editor" />
         {(() => {
           // MANGA MASTER BASE の話から来た作品なら、どの話かと、検収・採用の場所を案内する（リンクでは開かない）
-          const o = loadOrigins()[doc.id];
+          const o = originOf(doc);
           if (!o?.workTitle) return null;
           return (
             <p className="flow-origin">
@@ -65,15 +66,15 @@ export function ProjectScreen({ store, toast }: { store: ProjectStore; toast: (t
           onChanged={() => setMetaTick((n) => n + 1)}
         />
         <div className="page-grid">
-          {doc.pageOrder.map((pid, i) => {
+          {doc.pageOrder.map((pid) => {
             const page = doc.pages[pid];
             return (
               <div key={pid} className="page-card">
-                <button className="page-open" data-tour="page-open" onClick={() => openPage(pid)} aria-label={`${i + 1}ページ目を編集`}>
+                <button className="page-open" data-tour="page-open" onClick={() => openPage(pid)} aria-label={`${pageNo(doc, pid)}ページ目を編集`}>
                   <PageThumb doc={doc} page={page} className="page-thumb" />
                 </button>
                 <div className="page-card-foot">
-                  <span className="page-no">P{i + 1}</span>
+                  <span className="page-no">P{pageNo(doc, pid)}</span>
                   <span className="page-aspect">{aspectById(page.aspectId).label}</span>
                   <button className="icon-btn small" data-tour="page-menu" aria-label="ページメニュー" onClick={() => setSheet({ kind: 'page', pageId: pid })}>
                     <Icon name="more" size={20} />
@@ -122,7 +123,7 @@ export function ProjectScreen({ store, toast }: { store: ProjectStore; toast: (t
             onPick={(tid) => {
               store.update((d) => void addPage(d, addAspect, tid));
               setSheet(null);
-              toast(`P${store.current.pageOrder.length} を追加しました`);
+              toast(`P${pageNos(store.current).at(-1)} を追加しました`);
             }}
           />
         </Sheet>
@@ -130,8 +131,9 @@ export function ProjectScreen({ store, toast }: { store: ProjectStore; toast: (t
 
       {sheet?.kind === 'page' && (() => {
         const idx = doc.pageOrder.indexOf(sheet.pageId);
+        const no = pageNo(doc, sheet.pageId);
         return (
-          <Sheet title={`P${idx + 1} のメニュー`} onClose={() => setSheet(null)}>
+          <Sheet title={`P${no} のメニュー`} onClose={() => setSheet(null)}>
             <div className="menu-list">
               <button className="menu-item" onClick={() => { setSheet(null); openPage(sheet.pageId); }}>
                 <Icon name="edit" /> 編集する
@@ -141,7 +143,7 @@ export function ProjectScreen({ store, toast }: { store: ProjectStore; toast: (t
                 onClick={() => {
                   store.update((d) => void duplicatePage(d, sheet.pageId));
                   setSheet(null);
-                  toast(`P${idx + 1} を複製しました（すぐ後ろに追加）`);
+                  toast(`P${no} を複製しました（すぐ後ろに追加）`);
                 }}
               >
                 <Icon name="copy" /> 複製する
@@ -166,6 +168,11 @@ export function ProjectScreen({ store, toast }: { store: ProjectStore; toast: (t
               >
                 <Icon name="right" /> 1つ後ろへ移動
               </button>
+              {(hasPageNos(doc) || originOf(doc)) && (
+                <button className="menu-item" onClick={() => setSheet({ kind: 'pageno', pageId: sheet.pageId })}>
+                  <Icon name="edit" /> ページ番号を変える
+                </button>
+              )}
               <button
                 data-tour="page-delete" className="menu-item danger"
                 disabled={doc.pageOrder.length <= 1}
@@ -182,13 +189,32 @@ export function ProjectScreen({ store, toast }: { store: ProjectStore; toast: (t
       {sheet?.kind === 'delete' && (
         <ConfirmSheet
           title="ページを削除"
-          message={<>P{doc.pageOrder.indexOf(sheet.pageId) + 1} を削除します。（直後なら「↶ 取り消し」で戻せます）</>}
+          message={<>P{pageNo(doc, sheet.pageId)} を削除します。（直後なら「↶ 取り消し」で戻せます）</>}
           okLabel="削除する"
           danger
           onClose={() => setSheet(null)}
           onOk={() => {
             store.update((d) => deletePage(d, sheet.pageId));
             toast('ページを削除しました');
+          }}
+        />
+      )}
+
+      {sheet?.kind === 'pageno' && (
+        <TextInputSheet
+          title="ページ番号を変える"
+          initial={String(pageNo(doc, sheet.pageId))}
+          note="MANGA MASTER BASE の話の、何ページ目かを入れてください。送り返すときも、この番号のページに入ります。"
+          okLabel="変える"
+          numeric
+          onClose={() => setSheet(null)}
+          onOk={(v) => {
+            const n = Number(v.normalize('NFKC'));
+            if (!Number.isInteger(n) || n < 1 || n > 999) return toast('1から999までの数を入れてください');
+            if (n === pageNo(doc, sheet.pageId)) return;
+            let ok = false;
+            store.update((d) => void (ok = setPageNo(d, sheet.pageId, n)));
+            toast(ok ? `P${n} に変えました（↶ で戻せます）` : `P${n} は、ほかのページが使っています`);
           }}
         />
       )}

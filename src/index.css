@@ -804,6 +804,13 @@ button:disabled { opacity: 0.35; cursor: default; }
 .mmb-item-title { font-weight: 700; font-size: 14px; overflow-wrap: anywhere; }
 .mmb-item-text small { color: var(--muted); font-size: 12px; }
 .mmb-inbox li .btn { flex: none; min-height: 40px; padding: 0 16px; }
+.mmb-bases { display: grid; gap: 6px; margin: 0 0 12px; }
+.mmb-base { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 12px; border: 1.5px solid var(--line); border-radius: 10px; }
+.mmb-base.on { border-color: #4f8f2a; background: #f5fbef; }
+.mmb-base input { flex: none; width: 20px; height: 20px; }
+.mmb-base span, .menu-item:has(.mmb-choice) { height: auto; padding-top: 10px; padding-bottom: 10px; }
+.mmb-choice { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.mmb-base small, .mmb-choice small { color: var(--muted); font-size: 12px; line-height: 1.5; }
 .mmb-entry { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin: 24px 0 0; padding: 10px 12px; min-height: 44px; border: 1.5px dashed #c9c4b6; border-radius: var(--radius); background: transparent; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
 .mmb-entry.on { border-style: solid; border-color: #a9d68a; color: #2f5d17; background: #f5fbef; }
 .mmb-steps { margin: 4px 0 10px; padding-left: 1.4em; font-size: 14px; line-height: 1.7; }

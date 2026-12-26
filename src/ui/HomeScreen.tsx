@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { APP_VERSION } from '../core/constants';
+import { pagesText } from '../core/mmbMerge';
+import { isGappy, pageNos } from '../core/pageNo';
 import { BUILD_ID, checkForUpdate, getPwaState, subscribePwa } from '../pwa';
 import { createProject } from '../core/ops';
 import type { ProjectDoc } from '../core/types';
@@ -7,7 +9,7 @@ import { PageThumb } from '../render/PageArt';
 import { cleanUnderlays } from '../storage/underlayDb';
 import { cleanFinish } from '../storage/finishDb';
 import { deleteProject, getAllMeta, loadAllProjects, saveProject, type MetaRecord } from '../storage/db';
-import { exportProject, findSameProject, readProjectFile, saveImported } from './backup';
+import { exportProject, findSameProject, readProjectOrDraft, saveImported } from './backup';
 import { BackupReminder, remindersFor } from './BackupReminder';
 import { Icon } from './Icon';
 import { NavBand } from './NavBand';
@@ -21,6 +23,7 @@ import { startCourse as startCourseNow } from './courseStart';
 import { navigate } from './router';
 import { ConfirmSheet, Sheet, TextInputSheet } from './Sheet';
 import { MmbInboxCard, MmbLinkSheet, useMmbInbox } from './MmbLink';
+import { useMmbReceive } from './MmbReceive';
 import { DeviceInboxCard, useDeviceBox } from './DeviceTransfer';
 import { SAMPLE_PROJECT_FILES, isSampleProject, oldSampleProjects, sampleFromRaw } from '../core/samples';
 import { addDefaultPuppets } from '../core/puppets';
@@ -38,6 +41,7 @@ export function HomeScreen({ toast }: { toast: (t: string) => void }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [courses, setCourses] = useState(false);
   const mmb = useMmbInbox();
+  const mmbReceive = useMmbReceive(toast);
   const box = useDeviceBox(mmb.link);
   const [linkSheet, setLinkSheet] = useState(false);
   const [sampleDel, setSampleDel] = useState(false);
@@ -140,7 +144,7 @@ export function HomeScreen({ toast }: { toast: (t: string) => void }) {
       <main className="scroll-area">
         <UpdateNotice />
         <FlowBar here={3} />
-        <MmbInboxCard link={mmb.link} items={mmb.items} error={mmb.error} toast={toast} onReceived={() => void mmb.refresh()} />
+        <MmbInboxCard link={mmb.link} items={mmb.items} error={mmb.error} toast={toast} receive={mmbReceive.receive} onReceived={() => void mmb.refresh()} />
         <DeviceInboxCard link={mmb.link} groups={box.groups} toast={toast} onReceived={() => void box.refresh()} />
         {projects && <BackupReminder items={remindersFor(projects.filter((p) => !isSampleProject(p)), meta)} toast={toast} onChanged={reload} />}
         {projects && projects.length > 0 && (() => {
@@ -186,7 +190,7 @@ export function HomeScreen({ toast }: { toast: (t: string) => void }) {
                       {p.name}
                     </div>
                     <div className="project-sub">
-                      {p.pageOrder.length}ページ ・ {fmt(p.updatedAt)}
+                      {p.pageOrder.length}ページ{isGappy(p) ? `（${pagesText(pageNos(p))}）` : ''} ・ {fmt(p.updatedAt)}
                     </div>
                   </div>
                 </button>
@@ -353,7 +357,12 @@ export function HomeScreen({ toast }: { toast: (t: string) => void }) {
           e.target.value = '';
           if (!f) return;
           try {
-            const doc = await readProjectFile(f);
+            const { doc, draft } = await readProjectOrDraft(f);
+            if (draft) {
+              // MANGA MASTER BASE の話の下書き：同じ話の作品に、正しいページ番号で足す
+              if (await mmbReceive.receive(doc, draft)) reload();
+              return;
+            }
             const same = await findSameProject(doc);
             if (same) {
               // 同じ作品がすでにある：上書きするか、別の作品として残すかを選んでもらう
@@ -369,6 +378,7 @@ export function HomeScreen({ toast }: { toast: (t: string) => void }) {
         }}
       />
 
+      {mmbReceive.sheet}
       {linkSheet && <MmbLinkSheet onClose={() => setLinkSheet(false)} onChanged={() => void mmb.refresh()} toast={toast} />}
       {sheet?.kind === 'new' && (
         <TextInputSheet

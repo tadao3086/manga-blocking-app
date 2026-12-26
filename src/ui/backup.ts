@@ -4,7 +4,8 @@
 import { APP_VERSION } from '../core/constants';
 import { newId } from '../core/ids';
 import { migrateProject } from '../core/migrate';
-import type { ProjectDoc } from '../core/types';
+import { draftOriginOf } from '../core/mmbMerge';
+import type { MmbOrigin, ProjectDoc } from '../core/types';
 import { listProjects, markExported, saveProject } from '../storage/db';
 
 function stamp(d = new Date()) {
@@ -52,6 +53,11 @@ export async function exportProject(doc: ProjectDoc): Promise<'shared' | 'downlo
 
 /** 読み込み①：ファイルを読んで中身を確かめる（まだ保存しない） */
 export async function readProjectFile(file: File): Promise<ProjectDoc> {
+  return (await readProjectOrDraft(file)).doc;
+}
+
+/** 読み込み①：MANGA MASTER BASE の話の下書きなら、どの話かも返す（同じ話の作品に足すため） */
+export async function readProjectOrDraft(file: File): Promise<{ doc: ProjectDoc; draft: MmbOrigin | null }> {
   const text = await file.text();
   let raw: unknown;
   try {
@@ -59,7 +65,8 @@ export async function readProjectFile(file: File): Promise<ProjectDoc> {
   } catch {
     throw new Error('ファイルの形式が正しくありません（JSONではありません）。');
   }
-  return migrateProject(raw);
+  const doc = migrateProject(raw);
+  return { doc, draft: draftOriginOf(raw, doc) };
 }
 
 /** 同じ作品（同じID）が端末にあれば、その情報を返す */

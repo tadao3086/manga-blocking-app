@@ -1,9 +1,9 @@
 // MANGA MASTER BASE との受け渡し：ホームの「届いた下書き」と、ファイルでの受け渡しの案内・連携コードでつなぐ・やめるの画面
 import { useCallback, useEffect, useState } from 'react';
-import { MmbLinkError, loadLink, mmbDone, mmbGet, mmbHello, mmbList, parseLinkPaste, rememberOrigin, saveLink, type MmbBoxItem, type MmbLink } from '../core/mmbLink';
-import { findSameProject, readProjectFile, saveImported } from './backup';
+import { MmbLinkError, loadLink, mmbDone, mmbGet, mmbHello, mmbList, parseLinkPaste, saveLink, type MmbBoxItem, type MmbLink } from '../core/mmbLink';
+import type { MmbOrigin, ProjectDoc } from '../core/types';
+import { readProjectOrDraft } from './backup';
 import { Icon } from './Icon';
-import { navigate } from './router';
 import { Sheet } from './Sheet';
 
 const PENDING = 'mnt-mmb-pending-done'; // 受け取ったのに箱から消せなかったもの（次につながったとき消す）
@@ -53,7 +53,7 @@ export function useMmbInbox() {
   return { link, items, error, refresh };
 }
 
-export function MmbInboxCard({ link, items, error, toast, onReceived }: { link: MmbLink | null; items: MmbBoxItem[]; error: string | null; toast: (t: string) => void; onReceived: () => void }) {
+export function MmbInboxCard({ link, items, error, toast, receive, onReceived }: { link: MmbLink | null; items: MmbBoxItem[]; error: string | null; toast: (t: string) => void; receive: (doc: ProjectDoc, origin: MmbOrigin) => Promise<boolean>; onReceived: () => void }) {
   const [busy, setBusy] = useState<string | null>(null);
   if (!link) return null;
   if (error)
@@ -68,14 +68,13 @@ export function MmbInboxCard({ link, items, error, toast, onReceived }: { link: 
     setBusy(it.id);
     try {
       const full = await mmbGet(link, it.id);
-      const doc = await readProjectFile(new File([full.body], 'mmb-draft.json', { type: 'application/json' }));
-      const saved = await saveImported(doc, (await findSameProject(doc)) ? 'copy' : 'new');
-      rememberOrigin(saved.id, { workId: it.meta.workId, workTitle: it.meta.workTitle, episodeId: it.meta.episodeId, episodeNumber: it.meta.episodeNumber });
+      const { doc, draft } = await readProjectOrDraft(new File([full.body], 'mmb-draft.json', { type: 'application/json' }));
+      const { workId, workTitle, episodeId, episodeNumber } = it.meta;
+      // 同じ話の作品があれば、そこに足す。「やめる」を選んだら、受け渡し箱に残しておく
+      if (!(await receive(doc, draft ?? { workId, workTitle, episodeId, episodeNumber }))) return setBusy(null);
       // 読み込めたら、受け渡し箱から消す（消せなくても作品は開ける。次につながったとき消す）
       await mmbDone(link, it.id).catch(() => setPendingDone([...pendingDone(), it.id]));
-      toast(`「${saved.name}」を受け取りました`);
       onReceived();
-      navigate({ name: 'project', projectId: saved.id });
     } catch (e) {
       toast((e as Error).message);
       setBusy(null);
@@ -143,7 +142,7 @@ export function MmbLinkSheet({ onClose, onChanged, toast }: { onClose: () => voi
           <p className="hint">
             つなぎ先：{new URL(link.base).host}
             <br />
-            MANGA MASTER BASE の受信箱で「MANGA BLOCKINGへ送る」を押すと、このアプリのホームに「届いた下書き」が出ます。
+            MANGA MASTER BASE の振り分け窓口で「MANGA BLOCKINGへ送る」を押すと、このアプリのホームに「届いた下書き」が出ます。1ページずつ送っても、同じ話の作品に、正しいページ番号で足していきます。
           </p>
           {askForget ? (
             <div className="mmb-forget">
@@ -177,7 +176,7 @@ export function MmbLinkSheet({ onClose, onChanged, toast }: { onClose: () => voi
           <p className="hint">MANGA MASTER BASE とは、ファイルで受け渡します。つなぐ設定は要りません。</p>
           <h3 className="mmb-sub">MANGA MASTER BASE → このアプリ</h3>
           <ol className="mmb-steps">
-            <li>MANGA MASTER BASE の受信箱で、届いた「画像ネームの下書き」の「ファイルで保存」を押す</li>
+            <li>MANGA MASTER BASE の振り分け窓口で、届いた「コマ割りの下書き（棒人間で編集できます）」の「ファイルで保存」を押す</li>
             <li>このアプリのホーム右上の「読み込み」を押して、そのファイルを選ぶ</li>
           </ol>
           <h3 className="mmb-sub">このアプリ → MANGA MASTER BASE</h3>

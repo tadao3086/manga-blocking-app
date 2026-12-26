@@ -56,6 +56,19 @@ export async function saveProject(doc: ProjectDoc): Promise<void> {
   await (await db()).put('projects', doc);
 }
 
+/**
+ * 作品を読んで直して書く（1つの処理の中で行うので、途中でほかの書き込みがまざらない）。
+ * fn が null を返したら何も書かない。作品が無ければ undefined
+ */
+export async function updateProject(id: string, fn: (doc: ProjectDoc) => ProjectDoc | null): Promise<ProjectDoc | undefined> {
+  const tx = (await db()).transaction('projects', 'readwrite');
+  const raw = await tx.store.get(id);
+  const next = raw ? fn(upgrade(raw)) : null;
+  if (next) await tx.store.put(next);
+  await tx.done;
+  return next ?? undefined;
+}
+
 export async function deleteProject(id: string): Promise<void> {
   const d = await db();
   await d.delete('projects', id);

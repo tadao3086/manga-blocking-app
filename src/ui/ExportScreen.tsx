@@ -3,13 +3,14 @@
 // 3-A：画像ネームPNG（ページ全体＋コマごと） 3-B：補助情報シート・共通作画指示文　（ZIPは 3-C）
 // ============================================================
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { pageNo } from '../core/pageNo';
 import { panelLabels, readingOrder } from '../core/labels';
 import { COMMON_INSTRUCTIONS, DRAW_AIS, INSTRUCTIONS_FILE, NB3_FIX_TEMPLATE, charactersOnPages, instructionsFor, notesFileName, pageNotes, pasteText, templateFileName, textNameTemplate, type DrawAI } from '../core/notes';
 import { polygonArea } from '../core/geometry';
 import { TemplateCard } from './GuideScreen';
 import { blobToDataUrl, exportFullPage, exportPageImages, EXPORT_LONG_SIDE, pageFileName, panelFileName, panelShortIds, type ExportImage } from '../export/pngExport';
 import { buildMmbReturn, mmbReturnFileName, splitByPage } from '../core/mmbReturn';
-import { loadLink, loadOrigins, mmbSend } from '../core/mmbLink';
+import { loadLink, mmbSend, originOf } from '../core/mmbLink';
 import { shareOrDownload } from '../export/share';
 import { useProject, type ProjectStore } from '../state/projectStore';
 import { Icon } from './Icon';
@@ -57,7 +58,7 @@ export function ExportScreen({
   const [sending, setSending] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const link = loadLink();
-  const origin = loadOrigins()[doc.id];
+  const origin = originOf(doc);
 
   const pages = target === 'all' ? doc.pageOrder : [target];
 
@@ -70,7 +71,7 @@ export function ExportScreen({
     try {
       for (let i = 0; i < pages.length; i++) {
         const pid = pages[i];
-        const no = doc.pageOrder.indexOf(pid) + 1;
+        const no = pageNo(doc, pid);
         const imgs = await exportPageImages(doc, pid, (d, t) => setProgress(`P${no} を作成中… ${d}/${t}`));
         all.push(...imgs);
       }
@@ -162,10 +163,10 @@ export function ExportScreen({
   const notes = useMemo(
     () =>
       pages.map((pid) => {
-        const idx = doc.pageOrder.indexOf(pid);
+        const no = pageNo(doc, pid);
         const shorts = panelShortIds(doc.pages[pid]);
-        const panels = new Map([...shorts].map(([id, sh]) => [id, panelFileName(idx, sh)]));
-        return { pageId: pid, fileName: notesFileName(idx), text: pageNotes(doc, pid, { page: pageFileName(idx), panels }) };
+        const panels = new Map([...shorts].map(([id, sh]) => [id, panelFileName(no, sh)]));
+        return { pageId: pid, fileName: notesFileName(no), text: pageNotes(doc, pid, { page: pageFileName(no), panels }) };
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [doc, target],
@@ -209,9 +210,9 @@ export function ExportScreen({
           <button className={`chip ${target === 'all' ? 'active' : ''}`} onClick={() => setTarget('all')}>
             すべてのページ
           </button>
-          {doc.pageOrder.map((pid, i) => (
+          {doc.pageOrder.map((pid) => (
             <button key={pid} className={`chip ${target === pid ? 'active' : ''}`} onClick={() => setTarget(pid)}>
-              P{i + 1}
+              P{pageNo(doc, pid)}
             </button>
           ))}
         </div>
@@ -227,7 +228,7 @@ export function ExportScreen({
           const build = async () => {
             const imgs: { pageId: string; fileName: string; dataUrl: string }[] = [];
             for (let i = 0; i < doc.pageOrder.length; i++) {
-              setSending(`P${i + 1} を作成中… ${i + 1}/${doc.pageOrder.length}`);
+              setSending(`P${pageNo(doc, doc.pageOrder[i])} を作成中… ${i + 1}/${doc.pageOrder.length}`);
               const im = await exportFullPage(doc, doc.pageOrder[i]);
               imgs.push({ pageId: im.pageId, fileName: im.fileName, dataUrl: await blobToDataUrl(im.blob) });
             }
@@ -274,9 +275,9 @@ export function ExportScreen({
                     try {
                       const parts = splitByPage(await build());
                       const batch = `snd_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
-                      for (const part of parts) {
+                      for (const [i, part] of parts.entries()) {
                         at = part.pages[0].page;
-                        setSending(`P${at} を送っています… ${at}/${parts.length}`);
+                        setSending(`P${at} を送っています… ${i + 1}/${parts.length}`);
                         await mmbSend(link, {
                           title: `${doc.name} ${at}p`,
                           meta: { kind: 'name-return', ...(origin ?? {}), page: at, pageCount: parts.length, batch, projectName: doc.name },
@@ -307,13 +308,13 @@ export function ExportScreen({
         <h3 className="export-head">テキストネームのひな形</h3>
         <p className="hint">コピーしてメモなどに貼り、表情・しぐさとセリフを埋めます。埋めたものを{ai.sub}に渡します（このひな形自体は書き出しに入りません）。</p>
         {pages.map((pid) => {
-          const idx = doc.pageOrder.indexOf(pid);
+          const no = pageNo(doc, pid);
           const text = textNameTemplate(doc, pid);
-          const fn = templateFileName(idx);
+          const fn = templateFileName(no);
           return (
             <details key={pid} className="text-card" open={pages.length === 1}>
               <summary>
-                P{idx + 1}　<small>{fn}</small>
+                P{no}　<small>{fn}</small>
               </summary>
               <TemplateCard text={text} toast={toast} onSave={() => void shareOrDownload([textFile(fn, text)], fn)} />
             </details>
@@ -331,10 +332,10 @@ export function ExportScreen({
               const text = pasteText(
                 instructionsFor(drawAI),
                 pages.map((pid) => {
-                  const idx = doc.pageOrder.indexOf(pid);
+                  const no = pageNo(doc, pid);
                   const shorts = panelShortIds(doc.pages[pid]);
-                  const panels = new Map([...shorts].map(([id, sh]) => [id, panelFileName(idx, sh)] as const).filter(([, fn]) => picked.has(fn)));
-                  return pageNotes(doc, pid, { page: pageFileName(idx), panels });
+                  const panels = new Map([...shorts].map(([id, sh]) => [id, panelFileName(no, sh)] as const).filter(([, fn]) => picked.has(fn)));
+                  return pageNotes(doc, pid, { page: pageFileName(no), panels });
                 }),
               );
               return (
@@ -404,8 +405,8 @@ export function ExportScreen({
             </button>
             <div className="export-grid">
               {sorted.map((img) => {
-                const pageNo = doc.pageOrder.indexOf(img.pageId) + 1;
-                const name = img.kind === 'page' ? `P${pageNo} ページ全体` : `P${pageNo} ${info.get(img.panelId!)?.label ?? 'コマ'}`;
+                const no = pageNo(doc, img.pageId);
+                const name = img.kind === 'page' ? `P${no} ページ全体` : `P${no} ${info.get(img.panelId!)?.label ?? 'コマ'}`;
                 const on = picked.has(img.fileName);
                 return (
                   <div key={img.fileName} className={`export-card ${on ? 'picked' : ''}`}>
@@ -441,7 +442,7 @@ export function ExportScreen({
             {notes.map((n) => (
               <details key={n.pageId} className="text-card" open={notes.length === 1}>
                 <summary>
-                  P{doc.pageOrder.indexOf(n.pageId) + 1}　<small>{n.fileName}</small>
+                  P{pageNo(doc, n.pageId)}　<small>{n.fileName}</small>
                 </summary>
                 <pre className="text-preview">{n.text}</pre>
                 <div className="text-actions">
