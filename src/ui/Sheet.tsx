@@ -65,12 +65,17 @@ export function TextInputSheet({
   initial,
   placeholder,
   okLabel,
+  note,
+  numeric,
   onOk,
   onClose,
 }: {
   title: string;
   initial: string;
   placeholder?: string;
+  note?: string;
+  /** 数字のキーボードを出す */
+  numeric?: boolean;
   okLabel: string;
   onOk: (v: string) => void;
   onClose: () => void;
@@ -86,7 +91,8 @@ export function TextInputSheet({
           onClose();
         }}
       >
-        <input className="text-input" name="v" defaultValue={initial} placeholder={placeholder} autoFocus maxLength={60} />
+        {note && <p className="sheet-text">{note}</p>}
+        <input className="text-input" name="v" defaultValue={initial} placeholder={placeholder} autoFocus maxLength={60} inputMode={numeric ? 'numeric' : undefined} />
         <div className="sheet-actions">
           <button type="button" className="btn" onClick={onClose}>
             やめる

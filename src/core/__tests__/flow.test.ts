@@ -4,7 +4,7 @@ import { FLOW_STEPS } from '../../ui/FlowBar';
 
 describe('マンガづくりの工程', () => {
   it('5段で、③が MANGA BLOCKING、④は外のAI（ホーム画面のアプリが無い）', () => {
-    expect(FLOW_STEPS.map((s) => s.name)).toEqual(['キャラ', '話・文字', '画像ネーム', '作画', '検収・採用']);
+    expect(FLOW_STEPS.map((s) => s.name)).toEqual(['キャラ', '話・文字', 'コマ割り', '作画', '検収・採用']);
     expect(FLOW_STEPS[2].home).toBe('M.BLOCKING');
     expect(FLOW_STEPS[3].home).toBeNull();
     expect(FLOW_STEPS[1].home).toBe('M.M.BASE');

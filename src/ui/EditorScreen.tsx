@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { aspectById } from '../core/constants';
+import { isGappy, pageNo } from '../core/pageNo';
 import { panelLabels, readingOrder } from '../core/labels';
 import { bleed, duplicatePanel, scalePanel, splitPanel, swapPanels, type SplitDir } from '../core/panelOps';
 import { SwapPanelSheet } from './SwapPanelSheet';
@@ -634,8 +635,8 @@ export function EditorScreen({
             <Icon name="left" size={20} />
           </button>
           <span className="page-nav-label">
-            P{pageIndex + 1}
-            <small>/{doc.pageOrder.length}</small>
+            P{pageNo(doc, pageId)}
+            {!isGappy(doc) && <small>/{doc.pageOrder.length}</small>}
           </span>
           <button className="icon-btn small" data-tour="page-next-arrow" aria-label="次のページ" disabled={pageIndex >= doc.pageOrder.length - 1} onClick={() => goPage(1)}>
             <Icon name="right" size={20} />
@@ -992,7 +993,7 @@ export function EditorScreen({
         <Sheet title="コマを複製" onClose={() => setSheet(null)}>
           <p className="hint">中の人物・パーツ・吹き出しも一緒に複製します。複製したコマは別々に編集できます。</p>
           <div className="menu-list">
-            {doc.pageOrder.map((pid, i) => (
+            {doc.pageOrder.map((pid) => (
               <button
                 key={pid}
                 className="menu-item"
@@ -1006,11 +1007,11 @@ export function EditorScreen({
                     setSelectedId(nid);
                     toast('このページに複製しました（少しずらして置きました）');
                   } else {
-                    toast(`P${i + 1} の同じ位置に複製しました`);
+                    toast(`P${pageNo(doc, pid)} の同じ位置に複製しました`);
                   }
                 }}
               >
-                <Icon name="copy" /> {pid === pageId ? `このページ（P${i + 1}）に複製` : `P${i + 1} に複製`}
+                <Icon name="copy" /> {pid === pageId ? `このページ（P${pageNo(doc, pid)}）に複製` : `P${pageNo(doc, pid)} に複製`}
               </button>
             ))}
           </div>

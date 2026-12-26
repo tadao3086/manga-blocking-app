@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { bubblesInReadingOrder, READING_MODES, spreads, type ReadingMode } from '../core/kenpin';
 import { panelLabels, readingOrder } from '../core/labels';
 import { isSfx, speakerLabel } from '../core/ops';
+import { isGappy, pageNo } from '../core/pageNo';
 import type { ProjectDoc } from '../core/types';
 import { PageThumb } from '../render/PageArt';
 import { Icon } from './Icon';
@@ -29,14 +30,14 @@ function Lines({ doc }: { doc: ProjectDoc }) {
   return (
     <>
       <p className="hint">読む順（コマは右上から、吹き出しは右から左・上から下）に並べました。話す順番と、だれの声かがわかるか、同じ言葉が重なっていないかを見ます。</p>
-      {doc.pageOrder.map((pid, i) => {
+      {doc.pageOrder.map((pid) => {
         const page = doc.pages[pid];
         if (!page) return null;
         const panels = page.panelIds.map((id) => doc.panels[id]).filter(Boolean);
         const labels = panelLabels(panels);
         return (
           <section key={pid} className="lines-page">
-            <h3>P{i + 1}</h3>
+            <h3>P{pageNo(doc, pid)}</h3>
             {readingOrder(panels).map((id) => {
               const bubs = bubblesInReadingOrder(doc, id);
               return (
@@ -80,7 +81,7 @@ function Art({ doc, pageId }: { doc: ProjectDoc; pageId: string }) {
           前のページ
         </button>
         <span>
-          P{idx + 1}/{doc.pageOrder.length}
+          P{pageNo(doc, pid)}{isGappy(doc) ? `（${idx + 1}/${doc.pageOrder.length}枚目）` : `/${doc.pageOrder.length}`}
         </span>
         <button className="btn btn-small" disabled={idx >= doc.pageOrder.length - 1} onClick={() => setPid(doc.pageOrder[idx + 1])}>
           次のページ
@@ -95,7 +96,7 @@ function Art({ doc, pageId }: { doc: ProjectDoc; pageId: string }) {
 function Mini({ doc }: { doc: ProjectDoc }) {
   const [phone, setPhone] = useState(false);
   const [mode, setMode] = useState<ReadingMode>('sns');
-  const no = (id: string | null) => (id ? doc.pageOrder.indexOf(id) + 1 : 0);
+  const no = (id: string | null) => (id ? pageNo(doc, id) : 0);
   const thumb = (id: string | null) =>
     id && doc.pages[id] ? (
       <figure className="mini-page">

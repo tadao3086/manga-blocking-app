@@ -8,6 +8,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { figureCorners } from '../core/figureModel';
 import { bbox } from '../core/geometry';
 import { partCorners } from '../core/partModel';
+import { pageNo } from '../core/pageNo';
 import type { Page, ProjectDoc, Rect, Vec } from '../core/types';
 import { PageArt } from '../render/PageArt';
 
@@ -35,12 +36,12 @@ export function panelShortIds(page: Page): Map<string, string> {
   return new Map(page.panelIds.map((id) => [id, id.replace(/^pnl_/, '')]));
 }
 
-export function pageFileName(pageIndex: number) {
-  return `page-${pad3(pageIndex + 1)}-full.png`;
+export function pageFileName(no: number) {
+  return `page-${pad3(no)}-full.png`;
 }
 
-export function panelFileName(pageIndex: number, shortId: string) {
-  return `page-${pad3(pageIndex + 1)}-panel-${shortId}.png`;
+export function panelFileName(no: number, shortId: string) {
+  return `page-${pad3(no)}-panel-${shortId}.png`;
 }
 
 function union(a: Rect, b: Rect): Rect {
@@ -121,16 +122,16 @@ export async function exportPageImages(
   onProgress?: (done: number, total: number) => void,
 ): Promise<ExportImage[]> {
   const page = doc.pages[pageId];
-  const pageIndex = doc.pageOrder.indexOf(pageId);
+  const no = pageNo(doc, pageId);
   const shorts = panelShortIds(page);
   const total = 1 + page.panelIds.length;
   const out: ExportImage[] = [];
   const full = buildSvg(doc, page, { x: 0, y: 0, w: page.width, h: page.height });
-  out.push({ kind: 'page', pageId, fileName: pageFileName(pageIndex), width: full.width, height: full.height, blob: await svgToPng(full.svg, full.width, full.height) });
+  out.push({ kind: 'page', pageId, fileName: pageFileName(no), width: full.width, height: full.height, blob: await svgToPng(full.svg, full.width, full.height) });
   onProgress?.(1, total);
   for (const pid of page.panelIds) {
     const s = buildSvg(doc, page, panelCropRect(doc, pid), pid);
-    out.push({ kind: 'panel', pageId, panelId: pid, fileName: panelFileName(pageIndex, shorts.get(pid)!), width: s.width, height: s.height, blob: await svgToPng(s.svg, s.width, s.height) });
+    out.push({ kind: 'panel', pageId, panelId: pid, fileName: panelFileName(no, shorts.get(pid)!), width: s.width, height: s.height, blob: await svgToPng(s.svg, s.width, s.height) });
     onProgress?.(out.length, total);
   }
   return out;
@@ -139,9 +140,9 @@ export async function exportPageImages(
 /** ページ全体の画像だけを作る（MANGA MASTER BASE へ送るとき用。コマごとの画像は作らない） */
 export async function exportFullPage(doc: ProjectDoc, pageId: string): Promise<ExportImage> {
   const page = doc.pages[pageId];
-  const pageIndex = doc.pageOrder.indexOf(pageId);
+  const no = pageNo(doc, pageId);
   const full = buildSvg(doc, page, { x: 0, y: 0, w: page.width, h: page.height });
-  return { kind: 'page', pageId, fileName: pageFileName(pageIndex), width: full.width, height: full.height, blob: await svgToPng(full.svg, full.width, full.height) };
+  return { kind: 'page', pageId, fileName: pageFileName(no), width: full.width, height: full.height, blob: await svgToPng(full.svg, full.width, full.height) };
 }
 
 export function blobToDataUrl(b: Blob): Promise<string> {

@@ -4,6 +4,7 @@
 // 「このままでOK」で飛ばしたものは skips（`手順:ID` の集まり）で受け取る。
 // ============================================================
 import { panelLabels, readingOrder } from './labels';
+import { pageNo } from './pageNo';
 import type { ProjectDoc } from './types';
 
 export type StepKey = 'chars' | 'panels' | 'figures' | 'who' | 'bubbles' | 'export';
@@ -45,7 +46,7 @@ export function nextStep(doc: ProjectDoc, opts: { preferPageId?: string | null; 
   const pages = doc.pageOrder.filter((id) => doc.pages[id]);
   // いま開いているページを先に調べる（同じ手順の中で）
   const ordered = opts.preferPageId && pages.includes(opts.preferPageId) ? [opts.preferPageId, ...pages.filter((p) => p !== opts.preferPageId)] : pages;
-  const pno = (pageId: string) => `P${pages.indexOf(pageId) + 1}`;
+  const pno = (pageId: string) => `P${pageNo(doc, pageId)}`;
   const first = pages[0];
   const make = (step: StepKey, rest: Omit<NextStep, 'index' | 'step'>): NextStep => ({ index: STEPS.findIndex((s) => s.key === step), step, ...rest });
 

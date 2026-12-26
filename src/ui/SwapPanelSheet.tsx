@@ -4,6 +4,7 @@
 // ============================================================
 import { bbox } from '../core/geometry';
 import { panelLabels, readingOrder } from '../core/labels';
+import { pageNo } from '../core/pageNo';
 import type { ProjectDoc } from '../core/types';
 import { PageArt } from '../render/PageArt';
 import { Sheet } from './Sheet';
@@ -43,16 +44,16 @@ export function SwapPanelSheet({
   onClose: () => void;
 }) {
   const me = doc.panels[panelId];
-  const myPageNo = doc.pageOrder.indexOf(me.pageId) + 1;
+  const myPageNo = pageNo(doc, me.pageId);
   const myLabels = panelLabels(doc.pages[me.pageId].panelIds.map((id) => doc.panels[id]));
   const myName = `P${myPageNo}・${myLabels.get(panelId) ?? 'コマ'}`;
   // 作業用に足したページ（後ろのページ）ほど使うので、後ろのページから並べる
   const groups = doc.pageOrder
-    .map((pid, i) => {
+    .map((pid) => {
       const panels = doc.pages[pid].panelIds.map((id) => doc.panels[id]);
       const labels = panelLabels(panels);
       const ids = readingOrder(panels).filter((id) => id !== panelId);
-      return { pid, no: i + 1, ids, labels };
+      return { pid, no: pageNo(doc, pid), ids, labels };
     })
     .filter((g) => g.ids.length > 0)
     .reverse();
